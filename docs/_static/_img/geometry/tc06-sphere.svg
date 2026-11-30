@@ -6,8 +6,8 @@
     text {font:11px "IBM Plex Mono",monospace;text-anchor:middle;dominant-baseline:middle;fill:#17212b;stroke:none;paint-order:stroke;}
   </style>
   <defs>
-    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="5.25" markerHeight="3" viewBox="0 0 5.25 3" refX="5.25" refY="1.5" orient="auto-start-reverse">
-      <path d="M0,0 L5.25,1.5 L0,3 Z" fill="#17212b" stroke="none"/>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="5.25" markerHeight="5.1" viewBox="0 0 5.25 5.1" refX="5.25" refY="2.55" orient="auto-start-reverse">
+      <path d="M0,0 L5.25,2.55 L0,5.1 Z" fill="#17212b" stroke="none"/>
     </marker>
     <pattern id="section" width="5" height="5" patternUnits="userSpaceOnUse">
       <path d="M-1,1 L1,-1 M0,5 L5,0 M4,6 L6,4" stroke="#46525d" stroke-width=".64"/>
