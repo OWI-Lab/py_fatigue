@@ -42,6 +42,8 @@
 
 body { background: transparent; }
 
+/* Match the Handbook's 0.75rem prose on its 115% root. */
+.docs-embedded-notebook { font-size: 86.25%; }
 .docs-embedded-notebook body { color-scheme: inherit; }
 
 .docs-embedded-notebook #root > .contents > .absolute {
@@ -79,7 +81,9 @@ html:has(marimo-server-token[data-token="static"])
   padding: 0;
 }
 
-.docs-embedded-notebook .markdown h1 { font-size: 1.65rem; }
+.docs-embedded-notebook .markdown h1 { font-size: 1.5rem; }
+.docs-embedded-notebook .markdown h2 { font-size: 1.33rem; }
+.docs-embedded-notebook .markdown h3 { font-size: 1.17rem; }
 
 [data-docs-theme="light"] { --notebook-color-scheme: light; }
 
