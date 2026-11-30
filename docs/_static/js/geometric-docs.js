@@ -33,6 +33,24 @@
     header.querySelector(".md-header__source")?.after(link);
   }
 
+  const footerBar = workspace && document.querySelector(".md-footer-meta__inner");
+  if (header && footerBar) {
+    const masthead = header.closest(".md-header");
+    const main = workspace.closest(".md-main__inner");
+    const footer = footerBar.closest(".md-footer");
+    function sizeWorkspace() {
+      const headerHeight = masthead.getBoundingClientRect().height;
+      const contentGap = parseFloat(getComputedStyle(main).marginBlockStart);
+      const footerHeight = footerBar.getBoundingClientRect().bottom - footer.getBoundingClientRect().top;
+      const occupied = Math.ceil(headerHeight + contentGap + footerHeight);
+      document.body.style.setProperty("--docs-workspace-offset", `${occupied}px`);
+    }
+    sizeWorkspace();
+    const resize = new ResizeObserver(sizeWorkspace);
+    resize.observe(masthead);
+    resize.observe(footerBar);
+  }
+
   const scrollwrap = sidebar?.querySelector(".md-sidebar__scrollwrap");
   for (const scroll of document.querySelectorAll(".md-sidebar > .md-sidebar__scrollwrap")) {
     const panel = document.createElement("div");

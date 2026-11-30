@@ -329,7 +329,7 @@
 body:has(.marimo-workspace) {
   --docs-frame-width: 90rem;
   --docs-header-height: 2.45rem;
-  --docs-workspace-height: calc(100dvh - var(--docs-header-height));
+  --docs-workspace-height: calc(100dvh - var(--docs-workspace-offset, var(--docs-header-height)));
 }
 body:has(.marimo-workspace) .md-grid { max-width: var(--docs-frame-width); }
 body:has(.marimo-workspace) .md-sidebar__scrollwrap { overscroll-behavior-y: contain; }
@@ -359,13 +359,13 @@ body:has(.marimo-workspace) .md-sidebar__scrollwrap { overscroll-behavior-y: con
   display: flex;
   align-items: center;
   gap: .45rem;
-  margin-inline: 1.55rem;
+  margin-inline: 1.55rem .65rem;
   color: var(--md-default-fg-color--light);
   font: italic .65rem/1.35 var(--md-code-font-family);
 }
 
 .marimo-notebook-topic-label::after {
-  flex: 1;
+  flex: 1 0 .9rem;
   border-block-start: 1px solid var(--color-border);
   content: "";
 }
