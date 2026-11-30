@@ -108,6 +108,8 @@ pub enum GrowthError {
         cycles: f64,
     },
     NonFinite,
+    UnattainableRate,
+    InverseBudget,
 }
 
 fn positive(value: f64) -> bool {
@@ -373,6 +375,54 @@ impl Nasgro {
 
     pub fn growth_rate(self, length: f64, k_min: f64, k_max: f64) -> Result<f64, GrowthError> {
         self.rate_for_length(Some(length), k_min, k_max, 1.0)
+    }
+
+    /// Invert a growth rate for the intensity range at a fixed load ratio.
+    pub fn sif_for_rate(
+        self,
+        length: Option<f64>,
+        target: f64,
+        ratio: f64,
+    ) -> Result<f64, GrowthError> {
+        if !self.valid() {
+            return Err(GrowthError::Material);
+        }
+        if length.is_some_and(|size| !positive(size))
+            || !target.is_finite()
+            || target < 0.0
+            || !(0.0..1.0).contains(&ratio)
+        {
+            return Err(GrowthError::Load);
+        }
+        if target == 0.0 {
+            return Ok(0.0);
+        }
+
+        let mut lower = 0.0_f64;
+        let mut upper = self.toughness;
+        // Halving can span the full f64 exponent range, including subnormals.
+        for _ in 0..2100 {
+            let middle = lower.midpoint(upper);
+            if middle == lower || middle == upper {
+                if upper == self.toughness {
+                    return Err(GrowthError::UnattainableRate);
+                }
+                let minimum = ratio * upper;
+                self.rate_for_length(length, minimum, upper, 1.0)?;
+                return Ok(upper - minimum);
+            }
+            let minimum = ratio * middle;
+            if minimum == middle {
+                lower = middle;
+                continue;
+            }
+            match self.rate_for_length(length, minimum, middle, 1.0) {
+                Ok(rate) if rate < target => lower = middle,
+                Ok(_) | Err(GrowthError::NonFinite) => upper = middle,
+                Err(error) => return Err(error),
+            }
+        }
+        Err(GrowthError::InverseBudget)
     }
 
     pub(crate) fn rate_for_length(

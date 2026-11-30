@@ -22,10 +22,15 @@ import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 
 # py_fatigue imports
-from .._rust import evaluate_curve, nasgro_long_crack_rate, nasgro_rate
+from .._rust import (
+    evaluate_curve,
+    nasgro_long_crack_rate,
+    nasgro_rate,
+    nasgro_sif,
+)
 from ..plotting import PlotMixin, _CurveScale, _plot_curve
 from ..utils import make_axes, calc_slope_intercept
 from ..material.sn_curve import (
@@ -1087,6 +1092,61 @@ class NasgroCurve(PlotMixin):
         """Evaluate growth at a crack dimension and two stress intensities."""
         return nasgro_rate(astuple(self), length, k_min, k_max)
 
+    def get_sif(
+        self,
+        growth_rate: ArrayLike,
+        *,
+        length: float | None = None,
+        stress_ratio: float = 0.0,
+    ) -> float | NDArray[np.float64]:
+        """Invert the growth law for the stress-intensity range ΔK.
+
+        Parameters
+        ----------
+        growth_rate : array_like
+            Finite, nonnegative growth rates in mm per cycle.
+        length : float, optional
+            Fixed crack dimension in mm. Omit for the long-crack limit.
+        stress_ratio : float, optional
+            Fixed ratio K_min / K_max in [0, 1). The default is zero.
+
+        Returns
+        -------
+        float or numpy.ndarray
+            ΔK in MPa √mm, with the shape of the supplied rates. A zero
+            rate returns zero. Recover K_max as ΔK / (1 - stress_ratio).
+
+        Raises
+        ------
+        ValueError
+            An input is outside its domain, or a rate cannot be attained
+            below the material's toughness.
+        ArithmeticError
+            The forward law exceeds floating-point range at the solution.
+
+        Examples
+        --------
+        >>> material = NasgroCurve(
+        ...     1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3
+        ... )
+        >>> rate = material.get_growth_rate(4.0, 20.0, 100.0)
+        >>> round(material.get_sif(rate, length=4.0, stress_ratio=0.2), 8)
+        80.0
+        """
+        rates = np.asarray(growth_rate, dtype=np.float64)
+        parameters = astuple(self)
+        if rates.ndim == 0:
+            return nasgro_sif(parameters, length, rates.item(), stress_ratio)
+        values = np.fromiter(
+            (
+                nasgro_sif(parameters, length, rate, stress_ratio)
+                for rate in rates.flat
+            ),
+            dtype=np.float64,
+            count=rates.size,
+        )
+        return values.reshape(rates.shape)
+
     def plot(
         self,
         length: float | None = None,
@@ -1095,7 +1155,7 @@ class NasgroCurve(PlotMixin):
         fig: Figure | None = None,
         ax: Axes | None = None,
         *,
-        scale: _CurveScale = "semilogy",
+        scale: _CurveScale = "loglog",
     ) -> tuple[Figure, Axes]:
         """Plot NASGRO growth rate against maximum stress intensity.
 
@@ -1117,7 +1177,7 @@ class NasgroCurve(PlotMixin):
         fig, ax : matplotlib.figure.Figure and matplotlib.axes.Axes, optional
             Existing figure and axes for overlays.
         scale : {"loglog", "semilogx", "semilogy"}, optional
-            Axis scales, by default "semilogy". Use "semilogx" to display
+            Axis scales, by default "loglog". Use "semilogx" to display
             zero growth on a linear rate axis.
 
         Returns

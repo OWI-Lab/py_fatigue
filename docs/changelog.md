@@ -3,7 +3,8 @@
 ## 3.1.0rc1
 
 - Consolidate Paris, Walker, piecewise Paris and NASGRO curve definitions
-  in the material API.
+  in the material API. Add NASGRO inversion at a fixed stress ratio and
+  default all crack growth curve plots to logarithmic axes.
 - Move ordered geometries into plate, cylinder, sphere and threaded
   modules and add axis-free NASFLA reference SVGs in IBM Plex Mono. See the
   [3.1 import changes](user/migrate-v3.md#move-geometry-and-material-imports-for-31).

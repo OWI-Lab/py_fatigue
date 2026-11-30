@@ -103,7 +103,7 @@ class NasgroPlot(InputModel):
     length: Positive | None = None
     k_min: Nonnegative = 0.0
     k_max: Positive | EvaluationPoints | None = None
-    scale: Scale = "semilogy"
+    scale: Scale = "loglog"
 
 
 class ParisPlot(InputModel):

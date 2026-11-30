@@ -14,6 +14,15 @@ both stress extrema expressed as stress intensities. Its native rate
 law includes Newman's crack closure, the threshold and toughness terms.
 See the [ordered crack growth material inputs](../damage/ordered_crack_growth.md#material-inputs).
 
+Use `NasgroCurve.get_sif(rate, length=a, stress_ratio=R)` to recover
+ΔK at a specified crack dimension and load ratio. Omit `length`
+for the long-crack limit. The returned range is in MPa √mm. For a
+positive rate, recover the endpoints as `K_max = ΔK / (1 - R)`
+and `K_min = R * K_max`.
+
+The curve plots default to logarithmic scales on both axes. For NASGRO,
+use `scale="semilogx"` to display zero rates below the threshold.
+
 ::: py_fatigue.material.crack_growth_curve.ParisCurve
 
 ::: py_fatigue.material.crack_growth_curve.WalkerCurve

@@ -133,9 +133,10 @@ fig.savefig("surface-crack.svg", bbox_inches="tight")
 
 ### NASFLA geometry schematics
 
-These axis-free SVGs preserve the specimen views, crack outlines,
+These axis-free SVGs redraw the specimen views, crack outlines,
 dimension arrows and loading diagrams from the August 2022 NASFLA
-catalog. The labels use IBM Plex Mono. Use the load and geometry limits
+catalog. The figures use closed, filled arrowheads and IBM Plex Mono labels.
+Use the load and geometry limits
 above when running an analysis.
 [SwRI NASFLA geometry catalog](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf)
 

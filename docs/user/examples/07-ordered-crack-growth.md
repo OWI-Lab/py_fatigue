@@ -104,7 +104,7 @@ A scalar `k_max` sets a shorter sweep endpoint. Supply an array to evaluate
 exact sample points, or a one-element array to show one point. With explicit
 samples, `k_min` can be one value or an array paired with `k_max`.
 Use `scale="semilogx"` to show zero growth below threshold, or
-`scale="semilogy"` for the default logarithmic growth-rate axis.
+`scale="loglog"` for the default logarithmic axes.
 
 To compare results on shared axes, use `other_result.plot(ax=ax,
 label="Surface crack")`. The plot uses the accepted points in

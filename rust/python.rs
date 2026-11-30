@@ -428,6 +428,12 @@ fn growth_error(error: GrowthError) -> PyErr {
         GrowthError::HistoryCapacity => pyo3::exceptions::PyMemoryError::new_err(
             "Crack-growth history exceeds its allocated capacity",
         ),
+        GrowthError::UnattainableRate => {
+            PyValueError::new_err("growth rate cannot be attained below toughness")
+        }
+        GrowthError::InverseBudget => pyo3::exceptions::PyRuntimeError::new_err(
+            "NASGRO inversion exhausted its iteration budget",
+        ),
         GrowthError::NonFinite => pyo3::exceptions::PyArithmeticError::new_err(
             "crack growth produced a non-finite numerical result",
         ),
@@ -464,6 +470,18 @@ fn nasgro_rate(parameters: [f64; 9], length: f64, k_min: f64, k_max: f64) -> PyR
 fn nasgro_long_crack_rate(parameters: [f64; 9], k_min: f64, k_max: f64) -> PyResult<f64> {
     nasgro(parameters)
         .rate_for_length(None, k_min, k_max, 1.0)
+        .map_err(growth_error)
+}
+
+#[pyfunction]
+fn nasgro_sif(
+    parameters: [f64; 9],
+    length: Option<f64>,
+    growth_rate: f64,
+    stress_ratio: f64,
+) -> PyResult<f64> {
+    nasgro(parameters)
+        .sif_for_rate(length, growth_rate, stress_ratio)
         .map_err(growth_error)
 }
 
@@ -544,6 +562,7 @@ fn _rust(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(plate_factors, module)?)?;
     module.add_function(wrap_pyfunction!(plate_net_section_stress, module)?)?;
     module.add_function(wrap_pyfunction!(nasgro_rate, module)?)?;
+    module.add_function(wrap_pyfunction!(nasgro_sif, module)?)?;
     module.add_function(wrap_pyfunction!(nasgro_long_crack_rate, module)?)?;
     module.add_function(wrap_pyfunction!(ordered_growth, module)?)
 }

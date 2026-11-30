@@ -114,7 +114,7 @@ def test_nasgro_plots_the_long_crack_reference_by_default() -> None:
         growth, limit = ax.lines
         samples = growth.get_xydata()
         below_threshold = samples[:, 0] <= curve.threshold_zero
-        assert ax.get_yscale() == "log"
+        assert (ax.get_xscale(), ax.get_yscale()) == ("log", "log")
         assert np.all(samples[below_threshold, 1] == 0.0)
         assert np.all(samples[~below_threshold, 1] > 0.0)
         assert samples[-1, 0] < curve.toughness
