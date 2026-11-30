@@ -31,6 +31,9 @@ _ECHARTS_FONT = """
 <style>
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap");
 html, body { margin: 0; background: transparent; }
+@media (max-width: 900px) {
+  .box > .chart-container { width: 100% !important; }
+}
 </style>
 """
 

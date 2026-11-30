@@ -1,4 +1,4 @@
-# 1. S–N curves { #2. }
+# S–N curves { #2. }
 
 [Jump to the worked notebook](#worked-notebook)
 
@@ -273,7 +273,7 @@ Output:
 
 ## Worked notebook
 
-[Open notebook](../../20-sn_curves_and_miner_damage.html) ·
-[Edit the notebook locally](08-example-notebooks.md)
+[Open notebook](../../notebooks/sn-curves-and-miner-damage.html) ·
+[Edit the notebook locally](../notebooks.md)
 
-<iframe class="docs-notebook" src="../../20-sn_curves_and_miner_damage.html" title="S–N curves and Miner damage" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../notebooks/sn-curves-and-miner-damage.html" title="S–N curves and Miner damage" loading="lazy"></iframe>

@@ -20,7 +20,7 @@ $$
 
 A geometry can use another front dimension in the reference factor.
 Use its documented convention for $Y_i$ rather than applying the square
-root twice when calling `stress_intensity()`. The NASGRO material law and
+root twice when calling `stress_intensity()`. The NASGRO equation and
 the current geometry define $da_i/dN$. Conceptually the advance over
 a trial increment is $\Delta a_i\approx (da_i/dN)\Delta N$.
 The integrator compares a full step with two half steps and reduces the
@@ -63,6 +63,6 @@ The estimate is conditional on that continuation.
 [More crack growth examples](examples.md) embeds the longer load
 history and the through- and surface-crack comparisons.
 
-<iframe class="docs-notebook" src="../../../../33-ordered_crack_growth.html" title="Plate crack growth" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../notebooks/crack-growth.html" title="Plate crack growth" loading="lazy"></iframe>
 
-[Full crack growth walkthrough](../../../examples/07-ordered-crack-growth.md).
+[Full crack growth walkthrough](../../../examples/crack-growth-analysis.md).

@@ -1,7 +1,7 @@
-# 3. Connect to hosted MCP
+# Connect to hosted MCP { #3-connect-to-hosted-mcp }
 
 Use an MCP client with Streamable HTTP and bearer-token support.
-You can also [run MCP locally without a token](02-run-locally.md).
+You can also [run MCP locally without a token](run-locally.md).
 
 ## Request a token
 
@@ -99,7 +99,7 @@ keep the token out of shared project settings and Git.
 Check for the active indicator beside `py-fatigue-hosted` in
 **Settings → AI → MCP Servers**. Open the Agent Panel and mention the
 server by name when you try the
-[inline stress-history example](04-analyze-stress-history.md).
+[inline stress-history example](analyze-stress-history.md).
 [Zed MCP setup](https://zed.dev/docs/ai/mcp#as-custom-servers)
 
 ## Verify the connection
@@ -109,9 +109,9 @@ List the server’s tools in your client. You should see
 get HTTP `401`, check your token and how the client loads it.
 
 Tool availability follows the server version. Use the
-[local 0.2.0 setup](02-run-locally.md) if the hosted instance
+[local 0.2.0 setup](run-locally.md) if the hosted instance
 does not advertise the newer tools. Hosted requests use inline samples
 or synthetic specifications. PNG and ECharts results are returned to
 the client without writing files on the host.
 
-Continue with the [inline stress history example](04-analyze-stress-history.md).
+Continue with the [inline stress history example](analyze-stress-history.md).

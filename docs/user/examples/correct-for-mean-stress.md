@@ -1,4 +1,4 @@
-# 5. Correct for mean stress { #6. }
+# Correct for mean stress { #6. }
 
 [Compare mean stress models](../guide/mean-stress.md#compare-corrections).
 The worked examples use a full resolved spectrum and compare model
@@ -36,4 +36,4 @@ load history.
 
 ## Worked notebook
 
-<iframe class="docs-notebook" src="../../21-mean_stress_and_equivalent_loads.html" title="Mean stress corrections and equivalent loads" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../notebooks/mean-stress-and-equivalent-loads.html" title="Mean stress corrections and equivalent loads" loading="lazy"></iframe>

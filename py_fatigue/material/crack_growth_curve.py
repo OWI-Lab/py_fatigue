@@ -1068,7 +1068,7 @@ class WalkerCurve(ParisCurve):
 
 @dataclass(frozen=True)
 class NasgroCurve(PlotMixin):
-    """NASGRO 3.0 rate law for nonnegative stress ratios.
+    """NASGRO 3.0 equation for nonnegative stress ratios.
 
     Supply the calibrated C and n, threshold and toughness exponents p and q,
     long-crack threshold at R=0, threshold fanning constant, fixed toughness,
@@ -1099,7 +1099,7 @@ class NasgroCurve(PlotMixin):
         length: float | None = None,
         stress_ratio: float = 0.0,
     ) -> float | NDArray[np.float64]:
-        """Invert the growth law for the stress-intensity range ΔK.
+        """Invert the NASGRO equation for the stress-intensity range ΔK.
 
         Parameters
         ----------
@@ -1122,7 +1122,7 @@ class NasgroCurve(PlotMixin):
             An input is outside its domain, or a rate cannot be attained
             below the material's toughness.
         ArithmeticError
-            The forward law exceeds floating-point range at the solution.
+            The equation exceeds floating-point range at the solution.
 
         Examples
         --------

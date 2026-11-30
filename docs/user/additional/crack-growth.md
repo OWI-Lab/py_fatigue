@@ -1,21 +1,23 @@
-# 3. How crack growth works
+# How crack growth works { #3-how-crack-growth-works }
 
 <span id="3-how-ordered-crack-growth-works"></span>
 
 Sequential loading determines the crack dimensions at the start of the
 next block. The geometry converts each applied load to stress intensity,
-and the material law uses that intensity to advance the crack.
+and the NASGRO equation uses that intensity to advance the crack.
 
-## NASGRO growth law
+## NASGRO equation
+
+<span id="nasgro-growth-law"></span>
 
 [`NasgroCurve`][py_fatigue.material.crack_growth_curve.NasgroCurve] evaluates growth at a
 crack-front point from the crack length and the two mode-I stress intensity
 extrema. The user supplies the material coefficient and exponent, crack-opening
-parameters, threshold parameters, and toughness. The threshold in the rate
-law can depend on load ratio and finite crack size. See the
-[material inputs](../../api/damage/ordered_crack_growth.md#material-inputs).
+parameters, threshold parameters, and toughness. The threshold in the
+equation can depend on load ratio and finite crack size. See the
+[material inputs](../../api/damage/crack-growth.md#material-inputs).
 
-### NASGRO equation
+### Rate and effective stress intensity
 
 For a tensile cycle with $0 \le K_\min < K_\max < K_c$, define the load
 ratio $R=K_\min/K_\max$ and the opening fraction $f=K_\mathrm{op}/K_\max$.
@@ -26,7 +28,7 @@ $$
 = \frac{1-f}{1-R}\Delta K = (1-f)K_\max.
 $$
 
-The NASGRO growth law gives the crack advance per cycle.
+The NASGRO equation gives the crack advance per cycle.
 
 $$
 \frac{da}{dN}
@@ -178,8 +180,8 @@ flowchart TD
     classDef flowResult fill:#d9eade,stroke:#548167,color:#1b4735
 ```
 
-See the [geometry and material sources](relevant_guidelines.md#crack-growth-and-stress-intensity-references)
-and [crack growth example](../examples/07-ordered-crack-growth.md).
+See the [geometry and material sources](engineering-guidelines.md#crack-growth-and-stress-intensity-references)
+and [crack growth example](../examples/crack-growth-analysis.md).
 
 ## Crack geometry and front
 
@@ -187,7 +189,7 @@ A **through crack** spans the thickness. A **surface crack** opens onto a
 free surface and has a front inside the material. Several solutions advance
 two front points independently. The geometry defines depth, half-length,
 and the order of the reported intensities. See the
-[geometry families and validity limits](../../api/damage/ordered_crack_growth.md#what-each-new-name-does).
+[geometry families and validity limits](../../api/damage/crack-growth.md#what-each-new-name-does).
 
 For a semi-elliptical plate crack, a point with angle $\phi$ along the
 front has position $x=c\cos\phi$ across the surface and depth

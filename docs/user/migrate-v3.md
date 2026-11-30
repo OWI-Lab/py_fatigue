@@ -40,7 +40,7 @@ Remove calls to `warmup_numba()`. The Rust kernels ship already compiled.
 Use ordinary Python or NumPy inputs in place of `to_numba_dict()`.
 Replace imports of `jit_sn_curve_residuals` and other removed
 Numba-specific helpers where your own code relied on them. If you call
-low-level helpers directly, check their signatures in the [API index](../api/01-index.md).
+low-level helpers directly, check their signatures in the [API index](../api/index.md).
 
 Compare the outputs of a representative workload in both environments
 before switching a production analysis. Include the counted cycles and
@@ -52,10 +52,10 @@ residuals, plus the damage or final crack size you use downstream.
   a supported measured or generated stress history directly.
 - Continue to use Matplotlib through `.plot()`. Where available,
   `.echarts()` provides an interactive view of the same analysis.
-- Use [crack growth](examples/07-ordered-crack-growth.md) when
+- Use [crack growth](examples/crack-growth-analysis.md) when
   the inputs are an explicit sequence of load blocks, a NASGRO material
   fit, and a supported geometry.
-- Open the [marimo notebook catalogue](examples/08-example-notebooks.md) for
+- Open the [marimo notebook catalogue](notebooks.md) for
   current examples and tutorials.
 
 

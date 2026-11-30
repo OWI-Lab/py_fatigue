@@ -5,7 +5,7 @@
 ## Fatigue
 
 Progressive deterioration of a material under cyclic loading. See
-[fatigue loading in wind turbines](02-rainflow-and-residuals.md#fatigue-loading-in-wind-turbines).
+[fatigue loading in wind turbines](rainflow-and-residuals.md#fatigue-loading-in-wind-turbines).
 
 ## Stress ranges
 
@@ -58,14 +58,15 @@ $$\frac{da}{dN} = C(\Delta K)^m$$
 
 The exponent $m$ is the slope in log–log coordinates. $C$ is the coefficient
 in the chosen unit system. A Walker model adjusts the growth rate for the
-load ratio. See the [crack-growth curve guide](../examples/02-crack-growth-curves.md).
+load ratio. See the [crack-growth curve guide](../examples/crack-growth-curves.md).
 
-## NASGRO growth law
+## NASGRO equation
 
-A crack-growth law that uses the crack size and the minimum and maximum
-mode-I stress intensities. See [how the NASGRO equation works](03-understand-ordered-crack-growth.md#nasgro-equation).
+<span id="nasgro-growth-law"></span>
 
-<span id="nasgro-equation"></span>
+A crack-growth equation that uses the crack size and the minimum and maximum
+mode-I stress intensities. See [how the NASGRO equation works](crack-growth.md#nasgro-equation).
+
 <span id="threshold-crack-opening-and-toughness"></span>
 <span id="from-geometry-and-load-to-stress-intensity"></span>
 <span id="advancing-two-front-dimensions"></span>
@@ -73,13 +74,13 @@ mode-I stress intensities. See [how the NASGRO equation works](03-understand-ord
 ## Crack geometry and front
 
 The geometry defines the flaw shape. The front is the boundary of the
-crack within the material. See [crack geometry and intensity](03-understand-ordered-crack-growth.md#crack-geometry-and-front).
+crack within the material. See [crack geometry and intensity](crack-growth.md#crack-geometry-and-front).
 
 ## Ordered load block and termination
 
 A load block is a repeated pair of stress extrema and its cycle count.
 A termination records why the ordered solver stopped. See
-[ordered loads and stop reasons](03-understand-ordered-crack-growth.md#ordered-load-block-and-termination).
+[ordered loads and stop reasons](crack-growth.md#ordered-load-block-and-termination).
 
 <span id="tabulated-geometry-factor"></span>
 
@@ -92,7 +93,7 @@ Extracting fatigue cycles and their stress ranges from a stress history.
 ## Rainflow
 
 A family of cycle-counting methods that use ordered stress reversals.
-See the [rainflow explanation and worked trace](02-rainflow-and-residuals.md#rainflowchart).
+See the [rainflow explanation and worked trace](rainflow-and-residuals.md#rainflowchart).
 
 <span id="rainflowchart"></span>
 
@@ -118,7 +119,7 @@ $$
 $$
 
 For a multi-branch curve, use the slope and intercept of the branch
-containing the stress range. See the [S–N curve guide](../examples/01-sn-curves.md).
+containing the stress range. See the [S–N curve guide](../examples/sn-curves.md).
 
 ## Damage Equivalent Moment
 
@@ -155,4 +156,4 @@ A timestamp is a time information that is associated with a particular segmented
 
 Low-frequency fatigue dynamics. The term refers to larger, slower
 load excursions that can span multiple recording windows. See
-[how LFFD recovery combines residuals](02-rainflow-and-residuals.md#lffd).
+[how LFFD recovery combines residuals](rainflow-and-residuals.md#lffd).

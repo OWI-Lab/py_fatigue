@@ -280,7 +280,7 @@ def ordered_crack_growth(
     controls: SolverControls,
     export_csv: StrictBool = False,
 ) -> CrackGrowthSummary:
-    """Simulate tensile crack growth with a calibrated NASGRO law.
+    """Simulate tensile crack growth with a calibrated NASGRO equation.
 
     Supply applied blocks, a local CSV, or a synthetic load specification.
     Use MPa, mm, and MPa sqrt(mm). A final state at a toughness or geometry

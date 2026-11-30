@@ -1,11 +1,11 @@
-# 4. Analyze a stress history
+# Analyze a stress history { #4-analyze-a-stress-history }
 
 Analyze 48 ordered stress samples from a synthetic operating record. The
 stress fluctuates around a changing mean, with larger excursions during
 parts of the record. You will count the cycles, then estimate their
 Palmgren–Miner damage with an illustrative S–N curve.
 
-Start with a connected [local](02-run-locally.md) or [hosted](03-connect-hosted.md)
+Start with a connected [local](run-locally.md) or [hosted](connect-hosted.md)
 MCP client.
 
 ## Count rainflow cycles
@@ -61,5 +61,5 @@ For a direct call, pass the same 48 samples under `source.stress`.
 
 Expect total damage of about **`1.4062865e-6`** from all ten rows. For a
 longer record and the full contribution table, try
-[analyzing and exporting a CSV](05-analyze-local-csv.md). To reproduce the
-same 48-sample calculation in Python, follow [Getting started](../user/01-absolute-noob.md).
+[analyzing and exporting a CSV](analyze-local-csv.md). To reproduce the
+same 48-sample calculation in Python, follow [Getting started](../user/getting-started.md).

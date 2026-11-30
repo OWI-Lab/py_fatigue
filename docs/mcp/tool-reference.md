@@ -1,4 +1,4 @@
-# 8. MCP tool reference
+# MCP tool reference { #8-mcp-tool-reference }
 
 <span id="6-mcp-tool-reference"></span>
 
@@ -49,12 +49,12 @@ mm for lengths, and MPa·√mm for stress intensity.
 
 | Argument | Contents |
 | --- | --- |
-| `geometry` | A `case` code and that geometry's constructor inputs. See the [case list and validity limits](../api/damage/ordered_crack_growth.md#what-each-new-name-does). |
-| `curve` | The calibrated [NASGRO parameters](../api/damage/ordered_crack_growth.md#material-inputs). |
+| `geometry` | A `case` code and that geometry's constructor inputs. See the [case list and validity limits](../api/damage/crack-growth.md#what-each-new-name-does). |
+| `curve` | The calibrated [NASGRO parameters](../api/damage/crack-growth.md#material-inputs). |
 | `loads` | Blocks in application order, each with `minimum`, `maximum`, and `cycles`. |
-| `controls` | `max_cycle_step`, `length_tolerance`, `cycle_tolerance`, and `max_trials`. See the [solver controls](../api/damage/ordered_crack_growth.md#solver-controls-and-result). |
+| `controls` | `max_cycle_step`, `length_tolerance`, `cycle_tolerance`, and `max_trials`. See the [solver controls](../api/damage/crack-growth.md#solver-controls-and-result). |
 
-See the [SC07 worked example](07-propagate-sc07.md) for a complete request.
+See the [SC07 worked example](propagate-sc07.md) for a complete request.
 
 `termination` reports `spectrum_exhausted`, `toughness`, or
 `geometry_limit`. The final state is the last accepted point. It may be
@@ -78,12 +78,12 @@ reversals for ASTM rainflow counting to return cycle rows.
 | `remaining_turning_points` | Number of points left in the recounted residual sequence. |
 | `row_count`, `preview` | Recovered row count and up to five rows with range, mean stress, and weight. |
 
-See the [four-window example](06-recover-lffd.md). Use MCP 0.2.0
+See the [four-window example](recover-lffd.md). Use MCP 0.2.0
 or a server that lists this tool.
 
 ## Use local CSV files
 
-CSV inputs and exports require the [local stdio setup](02-run-locally.md).
+CSV inputs and exports require the [local stdio setup](run-locally.md).
 
 Replace an inline list with a relative file reference such as
 `{"csv_path":"measurements/run-01.csv"}`. Files use UTF-8, commas, and a
@@ -131,7 +131,7 @@ means, and residuals while keeping cycle weights. Use consecutive,
 non-overlapping windows for residual recovery. Inspect `lffd_solved`
 to confirm recovery ran. For Miner damage from these exact cycles,
 supply a source of `kind: "cycle_count"` with the same `stress` and
-`method`. See [the worked addition](09-count-and-combine-cycles.md).
+`method`. See [the worked addition](count-and-combine-cycles.md).
 
 ## Evaluate an S–N curve
 
@@ -191,4 +191,4 @@ saved by the client.
 | `nasgro_curve` | Growth rate versus maximum intensity, with optional length, minimum intensity, and maximum-intensity sweep or query samples. |
 | `paris_curve`, `walker_curve` | Growth curves with optional paired observations. Use coefficients for their intercepts. |
 
-See the [usage prompts](01-overview.md#usage-prompts) for examples.
+See the [usage prompts](overview.md#usage-prompts) for examples.

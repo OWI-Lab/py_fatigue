@@ -1,11 +1,11 @@
-# 5. Analyze and export a CSV
+# Analyze and export a CSV { #5-analyze-and-export-a-csv }
 
 Use a local MCP client to analyze a 240-sample synthetic stress record
 and save the damage contribution from every counted row.
 
 ## Prepare the input
 
-[Configure both CSV directories](02-run-locally.md#configure-csv-directories).
+[Configure both CSV directories](run-locally.md#configure-csv-directories).
 Download [stress-history.csv](samples/stress-history.csv) and save it under
 that name in your input directory. The file has one column, `stress`,
 with values in MPa in acquisition order.

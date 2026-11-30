@@ -168,4 +168,4 @@ The embedded notebook shows the damage histories and compares the
 effective stress from the applied blocks with the S–N curve. Its
 effective-stress axis runs from 0 to 150 MPa.
 
-<iframe class="docs-notebook" src="../../../../22-nonlinear_damage.html" title="Damage evolution by model and block order" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../notebooks/nonlinear-damage.html" title="Damage evolution by model and block order" loading="lazy"></iframe>

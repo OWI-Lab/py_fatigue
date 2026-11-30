@@ -29,11 +29,11 @@ Count stress cycles, estimate fatigue damage, and predict crack growth with Pyth
 
     Perform complex crack propagation analysis.
 
-- **[Interactive notebooks](user/examples/08-example-notebooks.md)**
+- **[Interactive notebooks](user/notebooks.md)**
 
     Run complete analyses and compare results with AFGROW examples.
 
-- **[MCP for fatigue analysis](mcp/01-overview.md){ .home-wide-link }**
+- **[MCP for fatigue analysis](mcp/overview.md){ .home-wide-link }**
 
     Run fatigue calculations through an MCP client using inline data or local CSV files.
 
@@ -104,7 +104,7 @@ print(f"Total Miner damage: {damage.sum():.3g}")
 
 Grow a through crack in a plate under repeated tensile loading. This example uses an illustrative NASGRO fit and returns the final crack half-length in mm.
 
-[Work through a crack growth analysis](user/guide/crack-propagation/ordered-growth/index.md)
+[Work through a crack growth analysis](user/guide/crack-propagation/analysis/index.md)
 
 </div>
 
@@ -147,7 +147,7 @@ print(f"Final crack half-length: {result.history[-1].sizes[0]:.3f} mm")
 
 Use the companion package to count cycles, calculate Miner damage, recover cycles across windows, or simulate crack growth.
 
-[Set up MCP and try an example](mcp/01-overview.md)
+[Set up MCP and try an example](mcp/overview.md)
 
 </div>
 
@@ -166,9 +166,9 @@ rows and the total cycle weight.
 
 ## Reference and background
 
-- [API reference](api/01-index.md)
+- [API reference](api/index.md)
 - [Glossary](user/additional/glossary.md)
-- [Engineering guidelines](user/additional/relevant_guidelines.md)
+- [Engineering guidelines](user/additional/engineering-guidelines.md)
 - [Architecture](architecture.md)
 - [Development guidelines](development.md)
 

@@ -64,7 +64,7 @@ windows can differ from the damage of the concatenated time series.
 [Marsh et al., rainflow residue processing](https://strathprints.strath.ac.uk/54828/1/Marsh_etal_IJF2016_Rainflow_residue_processing_techniques_for_accurate_fatigue_damage.pdf).
 
 
-The [rainflow background](../additional/02-rainflow-and-residuals.md) covers
+The [rainflow background](../additional/rainflow-and-residuals.md) covers
 the wind turbine application.
 ### Why window damage changes
 

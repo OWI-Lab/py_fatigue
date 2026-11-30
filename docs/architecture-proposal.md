@@ -21,7 +21,7 @@ Ordered load history ──► Crack propagation ──► Crack history and sto
 | Rainflow state | Own the ordered residual turning points needed to continue a history. State the order requirements for combining histories and recovering residual cycles. |
 | Ordered load history | Carry actual load extrema and cycle counts in sequence. Populate it from known input histories. An aggregated histogram has lost this ordering. |
 | Crack geometry | Define admissible dimensions and evaluate intensities at the supported crack-front points. |
-| Material law | Evaluate growth from the crack state and intensities. Its required inputs depend on the law. NASGRO needs maximum intensity and crack size as well as the intensity range. |
+| Material model | Evaluate growth from the crack state and intensities. The NASGRO equation needs maximum intensity and crack size as well as the intensity range. |
 | Integrator | Advance a crack state, estimate step error, and locate a terminal event. Keep engineering criteria such as toughness distinct from execution limits such as a user-set resource budget. |
 | Adapters | Convert native results into Python objects, DataFrames, exports or plots. The numerical core takes typed values and has no dependency on pandas or the presentation layer. |
 

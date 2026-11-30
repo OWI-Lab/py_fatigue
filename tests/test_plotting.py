@@ -73,6 +73,16 @@ def test_goodman_plot_callback_captures_both_panels():
         ratio_chart, mean_chart = (to_echarts(ax) for ax in axes)
         assert "σₘᵢₙ" in ratio_chart.options["xAxis"][0]["name"]
         assert "σₘ" in mean_chart.options["xAxis"][0]["name"]
+        for axis in ("xAxis", "yAxis"):
+            assert ratio_chart.options[axis][0]["splitLine"]["show"]
+            assert not mean_chart.options[axis][0]["splitLine"]["show"]
+        rays = [
+            series
+            for series in mean_chart.options["series"]
+            if series["lineStyle"]["type"] == "dotted"
+        ]
+        assert len(rays) == 9
+        assert all(ray["data"][-1][1] <= axes[1].get_ylim()[1] for ray in rays)
         for panel in (ratio_chart, mean_chart):
             assert any(
                 "Aᵢₙ" in label for label in panel.options["legend"]["data"]
@@ -87,6 +97,22 @@ def test_goodman_plot_callback_captures_both_panels():
                 "borderColor": "#000000",
                 "borderWidth": 1,
             }
+    finally:
+        plt.close(fig)
+
+
+def test_bar_chart_keeps_cumulative_line_on_right_axis():
+    """Keep the per-bin and cumulative series on the same x coordinates."""
+    fig, axis = plt.subplots()
+    right = axis.twinx()
+    axis.bar([1, 2, 3], [1.5, 0, 3], label="Per bin")
+    right.plot([1, 2, 3], [1.5, 1.5, 4.5], label="Cumulative")
+    try:
+        bar, cumulative = to_echarts(fig).options["series"]
+        assert bar["type"] == "bar"
+        assert bar["data"] == [[1, 1.5], [2, 0], [3, 3]]
+        assert cumulative["yAxisIndex"] == 1
+        assert cumulative["data"][-1] == [3, 4.5]
     finally:
         plt.close(fig)
 

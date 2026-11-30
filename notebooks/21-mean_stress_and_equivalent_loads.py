@@ -129,8 +129,8 @@ def compare(mo):
     damage.legend(loc="upper center", bbox_to_anchor=(0.5, -0.23), ncols=2)
     haigh_figures = []
     goodman_haigh_mean_stress_correction(
-        [40.0, 80.0],
-        [50.0, 90.0],
+        [35.0, 60.0, 80.0],
+        [45.0, 80.0, 100.0],
         np.linspace(-1.0, 0.995, 200),
         ult_s=400.0,
         correction_exponent=2.0,
@@ -148,7 +148,7 @@ def compare(mo):
                     index=False, border=0, float_format="{:.8g}".format
                 )
             ),
-            plot_views(haigh_figures[0], height="550px"),
+            plot_views(haigh_figures[0], height="820px"),
         ]
     )
     return sn, outer_radius, inner_radius

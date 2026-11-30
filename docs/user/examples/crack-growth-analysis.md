@@ -1,24 +1,24 @@
-# 7. Simulate crack growth { #ordered-plate-crack-propagation }
+# Simulate crack growth { #ordered-plate-crack-propagation }
 
 [Jump to the worked notebook](#worked-notebook)
 
-The [embedded plate tutorial](../guide/crack-propagation/ordered-growth/examples.md#plate-tutorial)
+The [embedded plate tutorial](../guide/crack-propagation/analysis/examples.md#plate-tutorial)
 follows both plate geometries from initial profile to final dimensions
 under the same ordered tensile history. The
 [worked notebook below](#worked-notebook) aligns stress, crack size and
 intensity on the same cycle axis.
 
 For comparisons by crack family and a long tensile waveform, see
-[Crack growth examples](../guide/crack-propagation/ordered-growth/examples.md).
+[Crack growth examples](../guide/crack-propagation/analysis/examples.md).
 For a circular round-bar crack, use the
-[surface-crack cases](../guide/crack-propagation/ordered-growth/examples.md#surface-crack-cases) or
-follow the [same three tensile load blocks through MCP](../../mcp/07-propagate-sc07.md).
+[surface-crack cases](../guide/crack-propagation/analysis/examples.md#surface-crack-cases) or
+follow the [same three tensile load blocks through MCP](../../mcp/propagate-sc07.md).
 
 ## Choose a geometry and tensile load { #what-each-new-name-does }
 
 Match the crack shape and loading direction to a supported case. Check
 the dimensions and validity limits in the
-[geometry reference](../../api/damage/ordered_crack_growth.md#what-each-new-name-does).
+[geometry reference](../../api/damage/crack-growth.md#what-each-new-name-does).
 Supply the tensile load blocks in their original order.
 
 <span id="plate-solutions-and-loads"></span>
@@ -29,7 +29,7 @@ Supply the tensile load blocks in their original order.
 ## Material inputs
 
 Use a calibrated NASGRO curve with parameters in MPa, mm, and MPa·√mm.
-See the [material parameter reference](../../api/damage/ordered_crack_growth.md#material-inputs).
+See the [material parameter reference](../../api/damage/crack-growth.md#material-inputs).
 
 ## Solver controls and result
 
@@ -58,7 +58,7 @@ print(result.termination, result.final_cycles)
 
 Expect `spectrum_exhausted` at 185 cycles. Compare the last accepted
 geometry with the initial flaw. The
-[solver reference](../../api/damage/ordered_crack_growth.md#solver-controls-and-result)
+[solver reference](../../api/damage/crack-growth.md#solver-controls-and-result)
 describes the controls, output conventions, and validation cases.
 
 ## Plot the geometry, material law and result
@@ -102,6 +102,6 @@ label="Surface crack")`. The plot uses the accepted points in
 
 ## Worked notebook
 
-[Edit the notebook locally](08-example-notebooks.md)
+[Edit the notebook locally](../notebooks.md)
 
-<iframe class="docs-notebook" src="../../33-ordered_crack_growth.html" title="Crack growth analysis" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../notebooks/crack-growth.html" title="Crack growth analysis" loading="lazy"></iframe>

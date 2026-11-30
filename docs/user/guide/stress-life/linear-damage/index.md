@@ -56,6 +56,6 @@ The total sums all rows on the same illustrative S–N curve.
 The notebook compares the fatigue-limit curve, applied ranges, lives,
 and individual damage contributions.
 
-<iframe class="docs-notebook" src="../../../../20-sn_curves_and_miner_damage.html" title="Rainflow and Miner damage" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../notebooks/sn-curves-and-miner-damage.html" title="Rainflow and Miner damage" loading="lazy"></iframe>
 
-[Additional Miner calculations](../../../examples/06-stress-life-damage.md#1-palmgren-miner).
+[Additional Miner calculations](../../../examples/stress-life-damage.md#1-palmgren-miner).

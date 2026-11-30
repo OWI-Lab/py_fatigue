@@ -1,11 +1,11 @@
-# 7. Propagate an SC07 round-bar crack
+# Propagate an SC07 round-bar crack { #7-propagate-an-sc07-round-bar-crack }
 
 Follow a circular surface crack in a solid 100 mm diameter bar under
 three blocks of axial tension. The initial crack depth is 4 mm. The
 material curve and loads are synthetic and match the
-[SC07 notebook](../36-surface_crack_growth.html).
+[SC07 notebook](../notebooks/surface-crack-growth.html).
 
-Start with a connected [local](02-run-locally.md) or [hosted](03-connect-hosted.md)
+Start with a connected [local](run-locally.md) or [hosted](connect-hosted.md)
 MCP client. Use remote tensile stress in MPa, lengths in mm, and
 stress intensity in MPa·√mm. SC07 advances the deepest point of the
 circular crack front.
@@ -43,7 +43,7 @@ of about **4.180408 mm**. The last accepted state
 is in load block index 2, the third block. The stop reason means the
 solver completed the supplied load history.
 
-Open the [surface-crack notebook](../36-surface_crack_growth.html) and
+Open the [surface-crack notebook](../notebooks/surface-crack-growth.html) and
 find **SC07 under the same ordered loads** to plot the round-bar cross
 section and crack depth through the three blocks. To edit and rerun it
 from a checkout, run the following command from the repository root.
@@ -52,9 +52,9 @@ from a checkout, run the following command from the repository root.
 uv run --group docs marimo edit notebooks/36-surface_crack_growth.py
 ```
 
-See [supported geometries and loading limits](../api/damage/ordered_crack_growth.md)
-and the [MCP tool reference](08-tool-reference.md#simulate-crack-growth)
+See [supported geometries and loading limits](../api/damage/crack-growth.md)
+and the [MCP tool reference](tool-reference.md#simulate-crack-growth)
 for the full input and output conventions.
 
 For a native plot of the output or a sketch of another case, see
-[Plot geometries and crack growth](11-plot-geometries-and-growth.md).
+[Plot geometries and crack growth](plot-geometries-and-growth.md).

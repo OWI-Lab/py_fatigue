@@ -1,4 +1,4 @@
-# 4. Combine cycle counts { #5. }
+# Combine cycle counts { #5. }
 
 ## a. List of signals (timeseries)
 
@@ -50,4 +50,4 @@ the residuals or binning if the difference matters to your analysis.
 
 ## Worked notebook
 
-<iframe class="docs-notebook" src="../../11-cycle_count_aggregation.html" title="Combining fatigue spectra and resolving residuals" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../notebooks/cycle-count-aggregation.html" title="Combining fatigue spectra and resolving residuals" loading="lazy"></iframe>

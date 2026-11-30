@@ -1,4 +1,4 @@
-# 3. Count stress cycles { #4. }
+# Count stress cycles { #4. }
 
 Use the [rainflow explanation](../guide/cycle-counting.md#rainflow-cycle-counting)
 to interpret ranges, means, and fractional counts.
@@ -91,9 +91,9 @@ samples already represent stress in MPa, use
 generated acceleration or force into stress using your own model before
 cycle counting.
 
-For [crack growth](07-ordered-crack-growth.md), preserve the
+For [crack growth](crack-growth-analysis.md), preserve the
 sequence and supply tensile stress extrema as explicit load blocks.
 
 ## Worked notebook
 
-<iframe class="docs-notebook" src="../../10-rainflow_counting.html" title="Rainflow counting and spectrum export" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../notebooks/rainflow-counting.html" title="Rainflow counting and spectrum export" loading="lazy"></iframe>

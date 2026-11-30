@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 from matplotlib.axes import Axes
 from matplotlib.collections import PathCollection
 from matplotlib.colors import to_hex
+from matplotlib.container import BarContainer
 from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 import numpy as np
@@ -131,7 +132,7 @@ def to_echarts(plot: Figure | Axes) -> Line | Page:
     Parameters
     ----------
     plot : matplotlib.figure.Figure or matplotlib.axes.Axes
-        Figure or axes containing Py-Fatigue lines and/or scatter points.
+        Figure or axes containing lines, bars or scatter points.
 
     Returns
     -------
@@ -157,12 +158,45 @@ def to_echarts(plot: Figure | Axes) -> Line | Page:
         for collection in ax.collections
         if collection.colorbar is not None
     }
-    charts = [_axes_chart(ax) for ax in plot.axes if ax not in colorbars]
-    return charts[0] if len(charts) == 1 else Page().add(*charts)
+    panels: list[tuple[Axes, Line]] = []
+    for ax in plot.axes:
+        if ax in colorbars:
+            continue
+        chart = _axes_chart(ax)
+        for primary, primary_chart in panels:
+            if (
+                not ax.xaxis.get_visible()
+                and ax.get_shared_x_axes().joined(primary, ax)
+                and primary.get_position().bounds == ax.get_position().bounds
+            ):
+                axis = chart.options["yAxis"][0]
+                axis["position"] = "right"
+                primary_chart.options["yAxis"].append(axis)
+                for series in chart.options["series"]:
+                    series["yAxisIndex"] = 1
+                primary_chart.options["series"].extend(chart.options["series"])
+                primary_chart.options["legend"]["data"].extend(
+                    chart.options["legend"]["data"]
+                )
+                primary_chart.options["grid"]["right"] = 105
+                break
+        else:
+            panels.append((ax, chart))
+    if len(panels) == 1:
+        return panels[0][1]
+
+    page = Page(is_remove_br=True, layout=Page.SimplePageLayout)
+    for ax, chart in panels:
+        spec = ax.get_subplotspec()
+        if spec is not None:
+            span = len(spec.colspan)
+            chart.width = f"{100 * span / spec.get_gridspec().ncols:g}%"
+        page.add(chart)
+    return page
 
 
 def _axes_chart(ax: Axes) -> Line:
-    """Convert a numerical line and scatter panel."""
+    """Convert one Matplotlib panel."""
     chart = Line(init_opts=opts.InitOpts(width="100%", height="400px"))
     chart.locale = Locale.EN
     x_limits = ax.get_xlim()
@@ -198,6 +232,10 @@ def _axes_chart(ax: Axes) -> Line:
             min=min(limits),
             max=max(limits),
             inverse=bool(limits[0] > limits[1]),
+            axisLine={"onZero": False},
+            splitLine={
+                "show": any(line.get_visible() for line in axis.get_gridlines())
+            },
             axisLabel={"hideOverlap": True, "formatter": tick_format},
         )
 
@@ -218,6 +256,26 @@ def _axes_chart(ax: Axes) -> Line:
     )
     series = chart.options["series"]
     legend = []
+    for bars in ax.containers:
+        if not isinstance(bars, BarContainer) or not bars.patches:
+            continue
+        name = _chart_text(bars.get_label())
+        if not name.startswith("_"):
+            legend.append(name)
+        series.append(
+            {
+                "name": name if name in legend else f"Series {len(series) + 1}",
+                "type": "bar",
+                "barMaxWidth": 22,
+                "barGap": "-100%",
+                "data": [
+                    [bar.get_x() + bar.get_width() / 2, bar.get_height()]
+                    for bar in bars
+                ],
+                "itemStyle": {"color": to_hex(bars.patches[0].get_facecolor())},
+            }
+        )
+
     for line in ax.lines:
         if not line.get_visible():
             continue
@@ -288,7 +346,7 @@ def _axes_chart(ax: Axes) -> Line:
             "name": name if name in legend else f"Series {len(series) + 1}",
             "type": "scatter",
             "data": _points(x, y, ax),
-            "symbolSize": float(np.sqrt(collection.get_sizes()[0])),
+            "symbolSize": float(np.sqrt(collection.get_sizes()[0]) * 4 / 3),
             "z": collection.get_zorder(),
         }
         if values is None:
@@ -342,6 +400,7 @@ def _set_color_scale(
     label = _chart_text(label)
     scatter["dimensions"] = ["x", "y", label]
     scatter["encode"] = {"x": 0, "y": 1, "tooltip": [0, 1, 2]}
+    chart.options["grid"].update(left=76, right=104)
     chart.options.setdefault("visualMap", []).append(
         {
             "type": "continuous",
@@ -349,9 +408,12 @@ def _set_color_scale(
             "max": upper,
             "seriesIndex": index,
             "dimension": 2,
-            "orient": "horizontal",
-            "left": "center",
-            "bottom": 25,
+            "orient": "vertical",
+            "right": 8,
+            "top": "middle",
+            "itemWidth": 13,
+            "itemHeight": 170,
+            "calculable": True,
             "text": [label, ""],
             "inRange": {
                 "color": [

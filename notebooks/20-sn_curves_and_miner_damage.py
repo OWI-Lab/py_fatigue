@@ -17,7 +17,8 @@ def introduction():
         give it a finite endurance limit. The first plot marks the interior
         knee, the endurance limit, and the applied ranges with finite lives.
 
-        The second plot shows the Palmgren–Miner contribution of each range.
+        The second plot shows Palmgren–Miner contributions as bars and
+        their cumulative sum across the applied ranges as a line.
         The 50 MPa range falls below the endurance stress, so its predicted
         life is infinite and its Miner contribution is zero.
         """)
@@ -62,7 +63,25 @@ def calculate(mo):
         zorder=3,
     )
     ax.legend()
-    damage.miner.plot(ax=contributions)
+    ordered = damage.sort_values("stress_range")
+    contributions.bar(
+        ordered.stress_range, ordered.pm_damage, width=8, label="Per range"
+    )
+    contributions.set(
+        xlabel="Stress range (MPa)", ylabel="Miner damage per range"
+    )
+    cumulative = contributions.twinx()
+    cumulative.plot(
+        ordered.stress_range,
+        ordered.pm_damage.cumsum(),
+        "o--",
+        color="C1",
+        label="Cumulative damage",
+    )
+    cumulative.set(ylabel="Cumulative Miner damage", ylim=(0, None))
+    contributions.legend(
+        handles=[*contributions.containers, *cumulative.lines], loc="upper left"
+    )
 
     mo.vstack(
         [
@@ -100,22 +119,33 @@ def long_case(curve):
     ranges = peaks - MINIMUM_STRESS
     unit_counts = _np.ones_like(ranges)
     long_fig, long_ax = _plt.subplots()
+    outcomes = []
     for sn, label in (
         (curve, "Piecewise curve"),
         (_SNCurve(3, 10.493), "W3-C"),
     ):
         long_damage = _np.r_[0, _np.cumsum(calc_pm(ranges, unit_counts, sn))]
-        indices = display_indices(long_damage.size)
-        long_ax.plot(indices, long_damage[indices], label=label)
+        limit = int(_np.searchsorted(long_damage, 1.0))
+        indices = display_indices(min(limit + 1, long_damage.size))
+        long_ax.plot(
+            indices, _np.minimum(long_damage[indices], 1.0), label=label
+        )
+        if limit < long_damage.size:
+            outcomes.append(f"{label} reaches the limit at cycle {limit:,}.")
+        else:
+            outcomes.append(f"{label} ends at $D={long_damage[-1]:.3g}$.")
     long_ax.axhline(1.0, color="0.4", linestyle="--", label="Miner limit")
-    long_ax.set(xlabel="Cumulative cycles", ylabel="Miner damage")
+    long_ax.set(
+        xlabel="Cumulative cycles", ylabel="Miner damage", ylim=(0, 1.05)
+    )
     long_ax.legend()
     below_endurance = _np.count_nonzero(ranges <= curve.endurance_stress)
     long_case_view(
         long_fig,
         f"Apply **{peaks.size:,} cycles** in order to both S–N curves. "
         f"**{below_endurance:,} cycles** are at or below the endurance stress "
-        "of the piecewise curve. Compare its damage history with W3-C.",
+        "of the piecewise curve. Each history stops at the Miner limit "
+        "or at the end of the supplied load. " + " ".join(outcomes),
     )
     return
 

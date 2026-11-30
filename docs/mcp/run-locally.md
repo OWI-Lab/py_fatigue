@@ -1,4 +1,4 @@
-# 2. Install and run locally
+# Install and run locally { #2-install-and-run-locally }
 
 Use a local MCP client that can launch a stdio subprocess. This setup
 can read CSV inputs and export full results on your machine.
@@ -25,7 +25,7 @@ codex mcp add py-fatigue -- "$(command -v py-fatigue-mcp)"
 Check tool discovery in your client. In a new Codex session, use `/mcp`.
 Version 0.2.0 adds `cycle_count`, `sn_curve`, `geometry_stress_intensity`,
 `generate_synthetic_data`, and `plot_py_fatigue`. Check the
-[tool reference](08-tool-reference.md) for the full list.
+[tool reference](tool-reference.md) for the full list.
 
 ### Zed
 
@@ -53,7 +53,7 @@ To enable local CSV access, add `PY_FATIGUE_MCP_INPUT_DIR` and
 `PY_FATIGUE_MCP_OUTPUT_DIR` under `env`, with the absolute paths to your
 existing directories. Check for the active indicator beside the server
 in **Settings → AI → MCP Servers**, then open the Agent Panel and try
-the [stress-history example](04-analyze-stress-history.md). Mention
+the [stress-history example](analyze-stress-history.md). Mention
 `py-fatigue` by name in the prompt.
 [Zed MCP setup](https://zed.dev/docs/ai/mcp#as-custom-servers)
 
@@ -87,5 +87,5 @@ codex mcp add py-fatigue \
 Other MCP clients can set the same environment variables when launching the
 server. Inline analyses work with both settings omitted.
 
-Try the [inline stress history](04-analyze-stress-history.md) or the
-[CSV analysis and export](05-analyze-local-csv.md).
+Try the [inline stress history](analyze-stress-history.md) or the
+[CSV analysis and export](analyze-local-csv.md).

@@ -4,14 +4,14 @@
 
 Use `simulate_crack_growth` with a `NasgroCurve`, a crack geometry, and
 an ordered sequence of tensile `LoadBlock` instances. For a walkthrough,
-see [Simulate crack growth](../../user/examples/07-ordered-crack-growth.md).
-For the equations, see [How crack growth works](../../user/additional/03-understand-ordered-crack-growth.md).
+see [Simulate crack growth](../../user/examples/crack-growth-analysis.md).
+For the equations, see [How crack growth works](../../user/additional/crack-growth.md).
 
 ## Geometry cases and public objects { #what-each-new-name-does }
 
 Import the listed geometry classes from `py_fatigue.geometry.plate`,
 `py_fatigue.geometry.cylinder`, `py_fatigue.geometry.sphere`, or
-`py_fatigue.geometry.threaded`. Import the material law from
+`py_fatigue.geometry.threaded`. Import the NASGRO curve from
 `py_fatigue.material.crack_growth_curve`. The
 [3.1 migration table](../../user/migrate-v3.md#move-geometry-and-material-imports-for-31)
 maps each class to its module.
@@ -30,11 +30,11 @@ maps each class to its module.
 | `HoleBoreSurfaceCrack(width, thickness, hole_diameter, depth, half_length, crack_count)` | [SC11](../../user/guide/crack-propagation/geometries/sc11.md) one or two symmetric cracks at a plate hole. Give the full plate dimensions. Intensities are ordered as radial tip, bore tip. |
 | `NasgroCurve` | Stores calibrated material inputs. `get_growth_rate(length, k_min, k_max)` evaluates one growth rate in mm/cycle at a crack-front point. This is a material calculation without integration. |
 | `LoadBlock(minimum, maximum, cycles)` | Represents repeated loading between two stress extrema. A sequence of blocks preserves the applied order. |
-| `simulate_crack_growth(geometry, curve, loads, ...)` | Combines the geometry, NASGRO material law, and ordered loads to advance the crack over time. |
+| `simulate_crack_growth(geometry, curve, loads, ...)` | Combines the geometry, NASGRO equation, and ordered loads to advance the crack over time. |
 | `GrowthResult` and `GrowthPoint` | The result contains accepted points and a termination reason. A point records cycles, crack dimensions, per-tip intensities, and the zero-based block index. |
 
-[Open the plate intensity example](../../31-plate_stress_intensity.html) or
-[open the NASGRO rate example](../../32-nasgro_growth_rate.html) to see these
+[Open the plate intensity example](../../notebooks/plate-stress-intensity.html) or
+[open the NASGRO rate example](../../notebooks/nasgro-growth-rate.html) to see these
 operations on their own.
 
 ## Plate solutions and loads
@@ -139,7 +139,7 @@ fig.savefig("surface-crack.svg", bbox_inches="tight")
 
 ## Material inputs
 
-`coefficient` and `exponent` set the scale and power of the growth law.
+`coefficient` and `exponent` set the scale and power of the NASGRO equation.
 The coefficient depends on the units and the exponent. `threshold_zero`
 is the long-crack threshold at stress ratio zero. `threshold_fanning`
 controls how the threshold changes with stress ratio. `p` controls the
@@ -220,7 +220,7 @@ depth histories. For SC07, an independent integration of the published FNK rate 
 reproduces the rounded FLAGRO-to-measured life ratios for three tensile
 specimens in Table 12. The reported ratios range from 0.89 to 1.39.
 This comparison uses the historical material law and does not validate
-the current NASGRO propagation law against those specimens. The other
+the current NASGRO equation against those specimens. The other
 cases have the stress-intensity evidence cited above. Version-specific
 NASGRO parity requires matched inputs and outputs from an identified
 program build and remains unverified.

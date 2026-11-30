@@ -7,6 +7,8 @@ from textwrap import dedent
 
 from invoke import Context, task
 
+from scripts.assemble_docs import add_doc_redirects
+
 from .system import DOCS_BUILD_DIR
 
 
@@ -67,11 +69,8 @@ def getting_started(context: Context) -> None:
     )
 
 
-@task
-def build(context: Context) -> None:
-    """Build the documentation and export the example notebooks."""
-    context.run("zensical build --clean")
-    getting_started(context)
+def notebook_sources() -> list[Path]:
+    """List the current Handbook notebooks in lesson order."""
     notebook_root = Path("notebooks")
     notebooks = sorted(notebook_root.glob("*.py"))
     notebooks.extend(sorted(notebook_root.glob("tutorials/[0-9][0-9]-*.py")))
@@ -81,15 +80,43 @@ def build(context: Context) -> None:
         "20-pipe_paris_growth.py",
         "40-afgrow_merc3_longeron.py",
     }
-    for notebook in notebooks:
-        if notebook.name in archived:
-            continue
-        relative_html = notebook.relative_to(notebook_root).with_suffix(".html")
-        destination = Path(DOCS_BUILD_DIR) / relative_html
+    return [notebook for notebook in notebooks if notebook.name not in archived]
+
+
+@task
+def build(context: Context) -> None:
+    """Build the documentation and export the example notebooks."""
+    context.run("zensical build --clean")
+    getting_started(context)
+    for notebook in notebook_sources():
+        relative = notebook.relative_to("notebooks")
+        title = relative.stem.partition("-")[2].replace("_", "-")
+        destination = (
+            Path(DOCS_BUILD_DIR)
+            / "notebooks"
+            / relative.parent
+            / f"{title}.html"
+        )
         destination.parent.mkdir(parents=True, exist_ok=True)
         context.run(
             f'marimo export html "{notebook}" -o "{destination}" --force'
         )
+    add_doc_redirects(Path(DOCS_BUILD_DIR))
+
+
+@task
+def notebooks(context: Context) -> None:
+    """Run the Handbook examples in a local marimo gallery."""
+    getting_started(context)
+    sources = [
+        Path(DOCS_BUILD_DIR) / "user/getting-started-notebook.py",
+        *notebook_sources(),
+    ]
+    paths = " ".join(quote(str(path)) for path in sources)
+    context.run(
+        "marimo run --host 127.0.0.1 --port 8766 --headless --include-code "
+        + paths
+    )
 
 
 @task(default=True)

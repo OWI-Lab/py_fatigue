@@ -107,6 +107,6 @@ Check the [S–N API](../../../../api/material/sn_curve.md) for inversion,
 knee coordinates and plotting options. Check the source data before
 using example coefficients. [DNV-RP-C203](https://www.dnv.com/energy/standards-guidelines/dnv-rp-c203-fatigue-design-of-offshore-steel-structures/).
 
-[More S–N configurations](../../../examples/01-sn-curves.md).
+[More S–N configurations](../../../examples/sn-curves.md).
 
-<iframe class="docs-notebook" src="../../../../20-sn_curves_and_miner_damage.html" title="S–N curves and Miner damage" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../notebooks/sn-curves-and-miner-damage.html" title="S–N curves and Miner damage" loading="lazy"></iframe>

@@ -5,8 +5,8 @@ $\Delta K$ in the units of the material fit and interpret
 $g=da/dN$ as [advance per cycle](../../../additional/glossary.md#crack-growth-rate).
 The current Paris and Walker public classes evaluate material curves.
 To simulate crack growth in this release, use the NASGRO solver with
-the [applicable material and loading data](../ordered-growth/index.md).
-Support for other rate laws in that solver is planned for rc2.
+the [applicable material and loading data](../analysis/index.md).
+Support for Paris and Walker curves in that solver is planned for rc2.
 
 ## Classical Paris
 
@@ -87,4 +87,4 @@ The separate piecewise curve passes through the three supplied intensity–rate 
 The printed rates lie on either side of the middle knee at 50 MPa √mm.
 [Piecewise interpolation](index.md#piecewise-paris).
 
-[More Paris curve examples](../../../examples/02-crack-growth-curves.md).
+[More Paris curve examples](../../../examples/crack-growth-curves.md).

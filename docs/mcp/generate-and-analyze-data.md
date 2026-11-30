@@ -1,4 +1,4 @@
-# 12. Generate and analyze synthetic data
+# Generate and analyze synthetic data { #12-generate-and-analyze-synthetic-data }
 
 Use `generate_synthetic_data` to create reproducible inputs with
 `py_fatigue.testing`. The response previews up to five rows and
@@ -66,7 +66,7 @@ cycle count, and the generator varies the maximum in draw order.
 - “Generate six ordered tensile blocks with seed 17, a minimum of
   10 MPa, peaks from 40 to 65 MPa, and 10 cycles per block.”
 - “Apply those synthetic blocks directly to the SC07 geometry and
-  NASGRO curve from the [round-bar example](07-propagate-sc07.md).
+  NASGRO curve from the [round-bar example](propagate-sc07.md).
   Use its solver controls and report the final depth and termination.”
 - “Plot the native crack-depth history for the same synthetic blocks.”
 - “Draw the last accepted crack front over the initial SC07 profile

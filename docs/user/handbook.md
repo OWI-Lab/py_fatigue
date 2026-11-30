@@ -1,8 +1,13 @@
 # Handbook { #user-guide }
 
 Use this guide with the v3.1 API. If you are new to Py-Fatigue,
-[calculate your first Miner damage total](01-absolute-noob.md). For changes
+[calculate your first Miner damage total](getting-started.md). For changes
 to material and geometry imports, see the [migration guide](migrate-v3.md).
+
+## Interactive notebooks
+
+[Run the examples live in marimo](notebooks.md). Recompute the examples
+in the project's Python environment or open the saved notebook outputs.
 
 ## Cycle counting
 
@@ -34,7 +39,6 @@ a load history.
 - [Mean stress correction topics and examples](guide/mean-stress.md)
 - [Stress-life fatigue topics and examples](guide/stress-life.md)
 - [Crack growth topics and examples](guide/crack-propagation.md)
-- [Run the example notebooks](examples/08-example-notebooks.md)
 
-[API reference](../api/01-index.md) · [Glossary](additional/glossary.md)
-· [MCP guide](../mcp/01-overview.md)
+[API reference](../api/index.md) · [Glossary](additional/glossary.md)
+· [MCP guide](../mcp/overview.md)

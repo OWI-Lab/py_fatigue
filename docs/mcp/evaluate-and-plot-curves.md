@@ -1,4 +1,4 @@
-# 10. Evaluate and plot material curves
+# Evaluate and plot material curves { #10-evaluate-and-plot-material-curves }
 
 Evaluate S–N curve points with `sn_curve`. Request native figures
 with `plot_py_fatigue`. The examples use illustrative material
@@ -42,14 +42,14 @@ A direct plot call uses paired arrays for an overlay.
 
 ## Miner damage
 
-- “Using the [inline stress-history example](04-analyze-stress-history.md),
+- “Using the [inline stress-history example](analyze-stress-history.md),
   calculate Miner damage and show the native contributions by stress range.”
 - “Show the native Miner damage histogram for the same history and curve.”
 - “Use the local `stress-history.csv` input and an S–N slope of 3 with
   log10 intercept 12. Export every contribution and return the plot as PNG.”
 - “Use three counted stress ranges of 50, 80, and 120 MPa with weights
   10, 4, and 0.5, respectively. Calculate and plot their Miner contributions.”
-- “Use the [combined CycleCount example](09-count-and-combine-cycles.md)
+- “Use the [combined CycleCount example](count-and-combine-cycles.md)
   and compare Miner damage for stress concentration factors of 1 and 1.25.”
 
 ## Paris, Walker, and NASGRO curves
@@ -64,7 +64,7 @@ system. S–N intercepts use the log10 convention.
   Walker exponent 0.5.”
 - “Overlay observations of `1e-6` at 100 and `8e-6` at 200 on the
   native Paris curve. Show the original fit and both observations.”
-- “Plot the NASGRO law from the [SC07 example](07-propagate-sc07.md)
+- “Plot the NASGRO equation from the [SC07 example](propagate-sc07.md)
   in its long-crack limit.”
 - “For that NASGRO curve, set the crack length to 4 mm and minimum
   intensity to 20 MPa·√mm. Sweep up to 400 MPa·√mm.”

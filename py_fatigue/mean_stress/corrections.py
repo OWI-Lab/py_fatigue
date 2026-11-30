@@ -487,9 +487,11 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
         ax2.set_ylim(bottom=0, top=min(max(amp_in) * 1.5, ult_s))
         # draw lines at constant load ratio for better visualization
 
+        top = ax2.get_ylim()[1]
         for r in [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 0.9, 0.99]:
-            sample_mean_out = np.array([0.0, ult_s])
-            ax2.plot(sample_mean_out, (1 - r) / (1 + r) * sample_mean_out, ':',
+            slope = (1 - r) / (1 + r)
+            end_y = min(top, slope * ult_s)
+            ax2.plot([0.0, end_y / slope], [0.0, end_y], ':',
                     color='#AAAAAA', linewidth=0.75)
         ax2.set_xlabel("MSC mean stress, $\\sigma_m$")
         ax2.set_ylabel("MSC stress amplitude, $\\Delta \\sigma / 2$")

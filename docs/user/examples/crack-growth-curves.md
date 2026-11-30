@@ -1,7 +1,7 @@
-# 2. Crack growth curves { #3. }
+# Crack growth curves { #3. }
 
 See the [Paris and Walker chapter](../guide/crack-propagation/paris-walker/index.md)
-for material-curve evaluation and the [crack growth chapter](../guide/crack-propagation/ordered-growth/index.md)
+for material-curve evaluation and the [crack growth chapter](../guide/crack-propagation/analysis/index.md)
 for propagation under a tensile load history.
 
 ## a. Definition of multiple Paris' laws

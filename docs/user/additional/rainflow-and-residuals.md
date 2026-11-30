@@ -1,4 +1,4 @@
-# 2. Rainflow and residuals
+# Rainflow and residuals { #2-rainflow-and-residuals }
 
 Rainflow counting converts an ordered stress record into a spectrum that
 can be used in a fatigue analysis. The residual turning points keep track
@@ -13,7 +13,7 @@ Residual half-cycles carry unresolved excursions at the ends of the record.
 Keep those residuals when combining windows. For measured input,
 `CycleCount.from_sep005` converts supported stress units to MPa. For a
 pyExSi signal, supply the sampling frequency and stress unit explicitly.
-See [cycle counting and signal input](../examples/03-count-stress-cycles.md).
+See [cycle counting and signal input](../examples/count-stress-cycles.md).
 
 Initially, rainflow turns the load history into a sequence of time (t) ordered reversals. Reversals are the local minima and maxima where the load first derivative changes sign. The function counts cycles by considering a moving reference point of the sequence, Z, and a moving ordered three-point subset - t(subset) ≥ t(Z) - with these characteristics:
 
@@ -274,8 +274,8 @@ flowchart TD
     classDef flowResult fill:#d9eade,stroke:#548167,color:#1b4735
 ```
 
-For a worked example, see the [MCP LFFD walkthrough](../../mcp/06-recover-lffd.md)
-or the [cycle-count aggregation notebook](../../11-cycle_count_aggregation.html).
+For a worked example, see the [MCP LFFD walkthrough](../../mcp/recover-lffd.md)
+or the [cycle-count aggregation notebook](../../notebooks/cycle-count-aggregation.html).
 
 ## Fatigue loading in wind turbines
 

@@ -113,7 +113,7 @@ def long_case(curve, length):
     ax.set(xlabel="Growth rate (mm/cycle)", ylabel="Cycles per rate bin")
     long_case_view(
         long_fig,
-        f"Evaluate the NASGRO law for **{peaks.size:,} generated cycles** "
+        f"Evaluate the NASGRO equation for **{peaks.size:,} generated cycles** "
         f"with the center crack held at a **{length:g} mm** half-length. "
         "The histogram shows positive rates. "
         f"**{zero_count:,} cycles** give zero growth at this crack length.",

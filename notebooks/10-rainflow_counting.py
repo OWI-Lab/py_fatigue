@@ -14,11 +14,13 @@ def introduction():
         # Rainflow counting
 
         Count 120 randomly generated integer stresses and inspect the full
-        and half cycles.
+        and half cycles. The dashed trace joins the residual turning points
+        that remain after the closed cycles are removed.
         Export the spectrum as a sparse dictionary with `as_dict()`, then
         rebuild it with `CycleCount.from_rainflow()`. Compare the summed
-        counts by range before and after binning. Each half cycle has
-        weight 0.5.
+        counts by range before and after binning. The bars show the cycle
+        weight in each bin and the lines show the cumulative cycle weight.
+        Each half cycle contributes 0.5.
         """)
     return (mo,)
 
@@ -28,9 +30,14 @@ def calculate(mo):
     import matplotlib.pyplot as plt
     import numpy as np
     from py_fatigue import CycleCount
+    from py_fatigue.cycle_count.rainflow import rainflow
+    from py_fatigue.testing import get_random_data, get_sampled_time
     from _examples.charts import plot_views
 
-    stress = np.random.default_rng(0).integers(1, 13, size=120)
+    time = get_sampled_time(fs=1, duration=120)
+    stress = get_random_data(
+        time, seed=0, random_type="integers", low=1, high=13, min_=1, range_=11
+    )
     cycles = CycleCount.from_timeseries(
         stress, unit="MPa", range_bin_width=1.0, mean_bin_width=1.0
     )
@@ -38,27 +45,43 @@ def calculate(mo):
     restored = CycleCount.from_rainflow(exported, unit=cycles.unit)
 
     fig, (signal, counted) = plt.subplots(2, 1, layout="constrained")
-    signal.plot(np.arange(stress.size), stress, "o-")
+    _, residuals, indices = rainflow(stress)
+    signal.plot(time, stress, label="Full history")
+    signal.plot(time[indices], residuals, "s--", label="Residuals")
     signal.set(
-        xlabel="Sample",
+        xlabel="Time (s)",
         ylabel="Stress (MPa)",
         title=f"Input history · {stress.size} samples",
     )
+    signal.legend()
 
-    for spectrum, label, marker in (
-        (cycles, "From signal", "o"),
-        (restored, "From sparse dictionary", "D"),
+    edges = np.arange(0, 13)
+    centres = (edges[:-1] + edges[1:]) / 2
+    cumulative = counted.twinx()
+    for spectrum, label, offset, color in (
+        (cycles, "Original", -0.2, "C0"),
+        (restored, "Reloaded", 0.2, "C1"),
     ):
-        ranges, groups = np.unique(spectrum.stress_range, return_inverse=True)
-        counted.plot(
-            ranges,
-            np.bincount(groups, weights=spectrum.count_cycle),
-            linestyle="none",
-            marker=marker,
-            label=label,
+        counts, _ = np.histogram(
+            spectrum.stress_range, bins=edges, weights=spectrum.count_cycle
         )
-    counted.set(xlabel="Stress range (MPa)", ylabel="Total cycle count")
-    counted.legend()
+        counted.bar(
+            centres + offset, counts, width=0.36, color=color, label=label
+        )
+        cumulative.plot(
+            edges,
+            np.r_[0, counts.cumsum()],
+            "--",
+            color=color,
+            label=f"Cumulative · {label.lower()}",
+        )
+    counted.set(
+        xlabel="Stress range (MPa)", ylabel="Cycles per bin", ylim=(0, None)
+    )
+    cumulative.set(ylabel="Cumulative cycles", ylim=(0, None))
+    counted.legend(
+        handles=[*counted.containers, *cumulative.lines], loc="upper left"
+    )
 
     mo.vstack(
         [
@@ -90,21 +113,21 @@ def long_case():
     waveform = tensile_waveform(peaks)
     original = _CycleCount.from_timeseries(waveform)
     long_restored = _CycleCount.from_rainflow(original.as_dict())
-    edges = _np.histogram_bin_edges(
+    _edges = _np.histogram_bin_edges(
         _np.r_[original.stress_range, long_restored.stress_range], bins=60
     )
-    centres = (edges[:-1] + edges[1:]) / 2
+    _centres = (_edges[:-1] + _edges[1:]) / 2
     long_fig, ax = _plt.subplots()
     for long_label, long_spectrum in (
         ("Rainflow", original),
         ("After sparse reload", long_restored),
     ):
-        counts, _ = _np.histogram(
+        _counts, _ = _np.histogram(
             long_spectrum.stress_range,
-            bins=edges,
+            bins=_edges,
             weights=long_spectrum.count_cycle,
         )
-        ax.plot(centres, counts, label=long_label)
+        ax.plot(_centres, _counts, label=long_label)
     ax.set(xlabel="Stress range (MPa)", ylabel="Counted cycles per bin")
     ax.legend()
     original_count = original.count_cycle.sum()

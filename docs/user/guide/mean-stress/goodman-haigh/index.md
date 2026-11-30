@@ -61,9 +61,11 @@ function accepts several ratios and returns arrays with one row per
 supplied ratio and one column per cycle. Recover the range and extrema
 from $\Delta\sigma_o=2A_o$ and $M_o\pm A_o$.
 
-![Goodman–Haigh at fixed input amplitude](../../../../_static/_img/handbook/goodman-haigh.svg)
+![Goodman and Gerber curves for three input cycles](../../../../_static/_img/handbook/goodman-haigh.svg)
 
-The dot at zero mean on each curve is its fully reversed amplitude. Transform inversely by moving along the same curve until its mean-to-amplitude ratio equals the target value.
+The outlined yellow markers identify the three input cycles. The dots
+at zero mean are the fully reversed amplitudes. To transform a cycle
+to another load ratio, follow its curve to the target mean-to-amplitude ratio.
 
 ## Worked example
 
@@ -97,7 +99,7 @@ All corrected means are zero at the fully reversed reference ratio.
 from py_fatigue.mean_stress.corrections import goodman_haigh_mean_stress_correction
 
 amplitude, mean = goodman_haigh_mean_stress_correction(
-    [40.0, 80.0], [50.0, 90.0], [-1.0, 0.2], 400.0, 2.0
+    [35.0, 60.0, 80.0], [45.0, 80.0, 100.0], [-1.0, 0.2], 400.0, 2.0
 )
 print(2 * amplitude, mean)
 ```
@@ -106,4 +108,4 @@ The notebook applies the corrections to a combined spectrum and compares
 Miner damage and equivalent loads. Its Haigh plots sweep the target
 ratio from −1 to 0.995. The outlined yellow points mark the input cycles.
 
-<iframe class="docs-notebook" src="../../../../21-mean_stress_and_equivalent_loads.html" title="Worked mean stress corrections" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../notebooks/mean-stress-and-equivalent-loads.html" title="Worked mean stress corrections" loading="lazy"></iframe>

@@ -62,22 +62,26 @@ def test_publish_documentation_redirects(tmp_path: Path) -> None:
     (build / "mcp").mkdir(parents=True)
     (build / "user/examples").mkdir(parents=True)
     (build / "index.html").write_text("Current homepage")
-    (build / "mcp/01-overview.html").write_text("MCP overview")
-    (build / "user/02-user-guide.html").write_text("Handbook")
-    (build / "user/examples/01-sn-curves.html").write_text("S–N curves")
+    (build / "mcp/overview.html").write_text("MCP overview")
+    (build / "user/handbook.html").write_text("Handbook")
+    (build / "user/examples/sn-curves.html").write_text("S–N curves")
     site = tmp_path / "site"
     assemble_site(published, build, site, "3.0.0", stable=True)
 
     for root in (site, site / "3.0.0"):
         mcp = (root / "user/mcp.html").read_text()
-        assert 'href="../mcp/01-overview.html"' in mcp
-        assert '"#connect-codex": ["../mcp/02-run-locally.html", ' in mcp
+        assert 'href="../mcp/overview.html"' in mcp
+        assert '"#connect-codex": ["../mcp/run-locally.html", ' in mcp
         assert '"#connect-a-stdio-client"' in mcp
         assert "location.search + anchor" in mcp
         example = (root / "user/examples/02-sn_curve.html").read_text()
-        assert 'href="01-sn-curves.html"' in example
+        assert 'href="sn-curves.html"' in example
+        assert (
+            'href="sn-curves.html"'
+            in (root / "user/examples/01-sn-curves.html").read_text()
+        )
         background = (root / "user/additional/01-index.html").read_text()
-        assert 'href="../02-user-guide.html"' in background
+        assert 'href="../handbook.html"' in background
         assert not (root / "user/examples/mcp-hosted.html").exists()
     assert (
         site / "3.0.0rc1/user/mcp.html"

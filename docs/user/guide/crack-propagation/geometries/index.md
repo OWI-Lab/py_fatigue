@@ -7,7 +7,7 @@ is the relevant crack dimension and $Y$ is dimensionless. Some solutions
 tabulate $Y$ with an additional shape normalization. For proportional
 loading, use the same geometry at the two stress extrema.
 The constructors and admissible parameter definitions are in the
-[geometry reference](../../../../api/damage/ordered_crack_growth.md#what-each-new-name-does).
+[geometry reference](../../../../api/damage/crack-growth.md#what-each-new-name-does).
 The table summarizes the implemented loading branches and evidence.
 Here $b$ is plate half-width, $W$ full width, $t$ thickness, $c$ the
 appropriate half-length and $r$ the cylinder radius as defined by each
@@ -26,7 +26,7 @@ case.
 | <span id="sc08"></span>[SC08](sc08.md) `RolledBoltThreadSurfaceCrack` | Rolled thread with major and minor diameters. A thumbnail with $a/c=1$, $0<a/d\le0.5$. Interpolate the tension factor and use nominal stress on the minor diameter $d$. Verified against the published table. |
 | <span id="sc11"></span>[SC11](sc11.md) `HoleBoreSurfaceCrack` | Centered plate hole with full width and thickness, hole diameter $d$, radial depth $a$, bore half-length $c$, and one or two symmetric cracks. Newman–Raju bore factors for gross-section remote tension. $0.2\le c/a\le2$, $c<t/2$, $0.5\le d/t\le2$, $(d+2a)/W<0.5$. Published factor comparisons. |
 
-The [geometry reference](../../../../api/damage/ordered_crack_growth.md)
+The [geometry reference](../../../../api/damage/crack-growth.md)
 links the exact source equations, benchmark scopes and NASFLA manual
 schematics. SC01's growth calculation applies a separate free-surface
 range correction. Version-specific NASGRO parity remains open. Bending,
@@ -52,7 +52,7 @@ inside the square-root normalization. SC08 instead uses $K=\sigma\sqrt{\pi a}\,F
 with $F_0$ interpolated in depth over the minor diameter. TC08 uses the
 Forman–Sanders axial shell factor, which depends on angle, wall ratio
 and Poisson ratio. Follow the case-specific derivations and benchmark
-links in the [geometry reference](../../../../api/damage/ordered_crack_growth.md).
+links in the [geometry reference](../../../../api/damage/crack-growth.md).
 
 ## NASFLA geometry schematics
 
@@ -139,4 +139,4 @@ before using it in a calculation.
 - Surface cracks · [SC01](sc01.md), [SC05](sc05.md),
   [SC07](sc07.md), [SC08](sc08.md), [SC11](sc11.md).
 
-<iframe class="docs-notebook" src="../../../../31-plate_stress_intensity.html" title="Stress intensity and SVG schematics by geometry" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../notebooks/plate-stress-intensity.html" title="Stress intensity and SVG schematics by geometry" loading="lazy"></iframe>

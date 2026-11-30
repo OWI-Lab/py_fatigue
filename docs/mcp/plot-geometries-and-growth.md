@@ -1,4 +1,4 @@
-# 11. Plot geometries and crack growth
+# Plot geometries and crack growth { #11-plot-geometries-and-crack-growth }
 
 Use `plot_py_fatigue` to sketch an initial geometry or visualize a
 native crack-growth result. All ten supported geometries offer
@@ -7,7 +7,7 @@ opening stress and crack-front order depend on the case.
 
 Use mm for dimensions and MPa for stresses. These example geometries
 illustrate the inputs. Check the
-[case-specific validity limits](../api/damage/ordered_crack_growth.md#what-each-new-name-does)
+[case-specific validity limits](../api/damage/crack-growth.md#what-each-new-name-does)
 for your own geometry.
 
 ## Through-crack geometries
@@ -32,7 +32,7 @@ for your own geometry.
 
 ## Plot a solved crack history
 
-Start with the [SC07 worked example](07-propagate-sc07.md).
+Start with the [SC07 worked example](propagate-sc07.md).
 Reuse its `geometry`, `curve`, `loads`, and `controls` in
 `plot_py_fatigue` with `request.kind: "crack_growth"`.
 

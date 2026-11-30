@@ -1,6 +1,8 @@
-# NASGRO law
+# NASGRO equation
 
-See the glossary for [NASGRO terminology](../../../additional/glossary.md#nasgro-growth-law).
+<span id="nasgro-law"></span>
+
+See the glossary for [NASGRO terminology](../../../additional/glossary.md#nasgro-equation).
 
 `NasgroCurve` combines crack closure, the growth threshold and acceleration
 near toughness. For $0\le K_\min<K_\max<K_c$, let
@@ -24,7 +26,7 @@ $$
   finite-length term lowers the threshold for short cracks.
 - `constraint` and `peak_to_flow` control the opening fraction.
   The constraint factor ranges from one to three. The fitted peak-to-flow
-  stress ratio is supplied once for the material law and held fixed.
+  stress ratio is supplied once for the equation and held fixed.
 
 Newman's opening model represents the part of the loading cycle for
 which the crack is open. For supported ratios, the implementation uses
@@ -56,7 +58,7 @@ horizontal axis. Paris and Walker instead plot against $\Delta K$.
 Choose `scale="semilogx"` to include zero-growth points.
 [NASGRO 3.0 overview](https://ntrs.nasa.gov/citations/19990028759)
 · [Newman's crack-opening equation](https://ntrs.nasa.gov/citations/19840050000)
-· [Crack growth theory](../../../additional/03-understand-ordered-crack-growth.md#nasgro-growth-law).
+· [Crack growth theory](../../../additional/crack-growth.md#nasgro-equation).
 
 ![NASGRO rate at R = 0 between threshold and toughness](../../../../_static/_img/handbook/nasgro.svg)
 
@@ -81,4 +83,4 @@ print(rate, delta_k)  # mm/cycle and MPa √mm
 fig, ax = curve.plot(scale="semilogx")
 ```
 
-<iframe class="docs-notebook" src="../../../../32-nasgro_growth_rate.html" title="NASGRO growth rate" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../notebooks/nasgro-growth-rate.html" title="NASGRO growth rate" loading="lazy"></iframe>

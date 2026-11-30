@@ -2,7 +2,7 @@
 
 Count the cycles in a 4,800-sample stress history and calculate its
 Palmgren–Miner damage. You will use the same synthetic data and
-illustrative S–N curve as the [first MCP example](../mcp/04-analyze-stress-history.md).
+illustrative S–N curve as the [first MCP example](../mcp/analyze-stress-history.md).
 
 ## Install Py-Fatigue
 
@@ -52,7 +52,7 @@ at that stress range.
 ## Continue with the notebook
 
 The existing notebook covers plots, histogram export, DataFrame
-accessors. The [Handbook](02-user-guide.md) lists the analysis topics.
+accessors. The [Handbook](handbook.md) lists the analysis topics.
 
 [Open notebook](getting-started-notebook.html) ·
 [Download Python source](getting-started-notebook.py){ download }

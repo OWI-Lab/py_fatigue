@@ -90,14 +90,27 @@ def main() -> None:
 
     fig, ax = plt.subplots(figsize=(6, 3), layout="constrained")
     ratios = np.linspace(-1, 0.995, 201)
-    for exponent, label in ((1, "Goodman"), (2, "Gerber")):
+    input_amplitudes = [35.0, 60.0, 80.0]
+    input_means = [45.0, 80.0, 100.0]
+    for exponent, label, color in ((1, "Goodman", "C0"), (2, "Gerber", "C2")):
         amplitude, mean = goodman_haigh_mean_stress_correction(
-            [60.0], [80.0], ratios, 400.0, exponent
+            input_amplitudes, input_means, ratios, 400.0, exponent
         )
-        ax.plot(mean[:, 0], amplitude[:, 0], label=label)
-        ax.plot(mean[0, 0], amplitude[0, 0], "o")
+        for index in range(len(input_amplitudes)):
+            ax.plot(
+                mean[:, index],
+                amplitude[:, index],
+                color=color,
+                label=label if index == 0 else None,
+            )
+        ax.scatter(mean[0, :], amplitude[0, :], color=color, s=14)
     ax.scatter(
-        [80], [60], label="Input cycle", facecolor="yellow", edgecolor="black"
+        input_means,
+        input_amplitudes,
+        label="Input cycles",
+        facecolor="yellow",
+        edgecolor="black",
+        zorder=5,
     )
     ax.set(
         xlabel="Equivalent mean stress (MPa)",

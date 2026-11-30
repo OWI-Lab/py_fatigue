@@ -18,7 +18,7 @@ def introduction():
         the window boundaries. Compare with counting the whole signal at once.
 
         The first window draws 120 integer stresses from 1 to 12 MPa.
-        The second draws 120 from 21 to 32 MPa. The fixed seed reproduces
+        The second draws 120 from 21 to 32 MPa. The fixed seeds reproduce
         the Handbook example. Look for the 31 MPa range in the recovered
         and whole-signal spectra.
         """)
@@ -35,12 +35,17 @@ def compare(mo):
     from py_fatigue import CycleCount, SNCurve
     from py_fatigue.damage import get_pm
     from py_fatigue.cycle_count.rainflow import rainflow
+    from py_fatigue.testing import get_random_data, get_sampled_time
     from _examples.charts import plot_views
 
     split = 120
-    rng = np.random.default_rng(0)
-    first_stress = rng.integers(1, 13, size=split)
-    second_stress = rng.integers(21, 33, size=split)
+    time = get_sampled_time(fs=1, duration=split)
+    first_stress = get_random_data(
+        time, seed=0, random_type="integers", low=1, high=13, min_=1, range_=11
+    )
+    second_stress = get_random_data(
+        time, seed=1, random_type="integers", low=1, high=13, min_=21, range_=11
+    )
     stress = np.concatenate((first_stress, second_stress))
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
     first = CycleCount.from_timeseries(stress[:split], timestamp=start)
@@ -77,16 +82,16 @@ def compare(mo):
     summary = []
     whole_damage = float(get_pm(whole, curve).sum())
     short_edges = np.arange(0.5, stress.max() - stress.min() + 1.6)
-    for label, cc in (
-        ("Added windows", combined),
-        ("Residuals resolved", recovered),
-        ("Whole signal", whole),
+    centres = (short_edges[:-1] + short_edges[1:]) / 2
+    for label, cc, offset in (
+        ("Added windows", combined, -0.26),
+        ("Residuals resolved", recovered, 0.0),
+        ("Whole signal", whole, 0.26),
     ):
         counts, _ = np.histogram(
             cc.stress_range, bins=short_edges, weights=cc.count_cycle
         )
-        x = np.repeat(short_edges, 2)[1:-1]
-        spectrum.plot(x, np.repeat(counts, 2), label=label)
+        spectrum.bar(centres + offset, counts, width=0.25, label=label)
         damage = float(get_pm(cc, curve).sum())
         summary.append(
             {
@@ -105,55 +110,6 @@ def compare(mo):
             mo.Html(pd.DataFrame(summary).to_html(index=False, border=0)),
         ]
     )
-
-
-@app.cell
-def long_case():
-    import matplotlib.pyplot as _plt
-    import numpy as _np
-    from _examples.synthetic import (
-        count_windows,
-        long_case_view,
-        synthetic_peaks,
-        tensile_waveform,
-    )
-    from py_fatigue import CycleCount as _CycleCount, SNCurve as _SNCurve
-    from py_fatigue.damage import get_pm as _get_pm
-
-    peaks = synthetic_peaks()
-    waveform = tensile_waveform(peaks)
-    long_combined = count_windows(waveform)
-    resolved = long_combined.solve_lffd()
-    reference = _CycleCount.from_timeseries(waveform)
-    edges = _np.histogram_bin_edges(reference.stress_range, bins=60)
-    centres = (edges[:-1] + edges[1:]) / 2
-    sn = _SNCurve(slope=3, intercept=10.493)
-    reference_damage, _ = _np.histogram(
-        reference.stress_range, bins=edges, weights=_get_pm(reference, sn)
-    )
-    long_fig, ax = _plt.subplots()
-    for long_label, long_spectrum in (
-        ("Added windows", long_combined),
-        ("Residuals resolved", resolved),
-    ):
-        damage_by_range, _ = _np.histogram(
-            long_spectrum.stress_range,
-            bins=edges,
-            weights=_get_pm(long_spectrum, sn),
-        )
-        ax.plot(centres, damage_by_range - reference_damage, label=long_label)
-    ax.set(
-        xlabel="Stress range (MPa)",
-        ylabel="Miner damage difference from whole-signal count",
-    )
-    ax.legend()
-    long_case_view(
-        long_fig,
-        f"Count two consecutive pieces of a **{peaks.size:,}-cycle** waveform. "
-        "Compare the damage in each range bin against the whole-signal result. "
-        f"The whole-signal damage is **{reference_damage.sum():.5f}**.",
-    )
-    return
 
 
 if __name__ == "__main__":

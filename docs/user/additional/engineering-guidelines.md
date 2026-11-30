@@ -5,7 +5,7 @@
 | Available inputs and analysis goal | Entry point |
 | --- | --- |
 | Stress history and an S–N curve for fatigue usage or equivalent loads | Use `CycleCount.from_timeseries()` or a stress-history connector, then the [stress–life API](../../api/damage/stress_life.md). |
-| Ordered tensile loading, a supported geometry, and material inputs for a NASGRO model | Use [`simulate_crack_growth()`](../../api/damage/ordered_crack_growth.md) with `NasgroCurve` and a sequence of `LoadBlock` instances. |
+| Ordered tensile loading, a supported geometry, and material inputs for a NASGRO model | Use [`simulate_crack_growth()`](../../api/damage/crack-growth.md) with `NasgroCurve` and a sequence of `LoadBlock` instances. |
 
 <span id="set-up-and-check-ordered-crack-growth"></span>
 
@@ -14,7 +14,7 @@
 1. **Match the crack and load to the published solution.** Confirm what the
    dimensions mean, which stress opens the crack, which front points advance,
    and the allowed ratios throughout the analysis. The
-   [geometry reference](../../api/damage/ordered_crack_growth.md#what-each-new-name-does) records the source
+   [geometry reference](../../api/damage/crack-growth.md#what-each-new-name-does) records the source
    and domain for the plate, shell, round-bar, thread, and hole cases.
 2. **Preserve loading order and units.** Supply the observed or prescribed
    minimum and maximum tensile stress for each block, along with its cycle
@@ -32,7 +32,7 @@
    end of the supplied loading. A toughness stop marks the intensity limit.
 5. **Compare against a source case.** Check stress intensity at the initial
    flaw and along the growth path before comparing life. The
-   [AFGROW tutorials](../examples/08-example-notebooks.md) separate the
+   [AFGROW tutorials](../notebooks.md) separate the
    published geometry, loads, and benchmark results from illustrative
    extensions. The solver supports the documented tension cases.
    Overload retardation, bending, through-wall transitions, and full
@@ -48,13 +48,13 @@ assessment.
 ## Crack-growth and stress-intensity references
 
 The sources below define the equations and tables used in the documented
-models. The [geometry and load reference](../../api/damage/ordered_crack_growth.md)
+models. The [geometry and load reference](../../api/damage/crack-growth.md)
 gives the implementation’s dimensions, stress components and validity
 limits. A NASFLA case code identifies the geometry and loading family.
 
 | Model or case | Source and how it is used |
 | --- | --- |
-| NASGRO growth and threshold | Mettu et al., *NASGRO 3.0 — A Software for Analyzing Aging Aircraft*, §2.1.1. The growth law combines the Newman opening function, a size- and ratio-dependent threshold, and a near-toughness term. [NASA report](https://ntrs.nasa.gov/citations/19990028759) |
+| NASGRO growth and threshold | Mettu et al., *NASGRO 3.0 — A Software for Analyzing Aging Aircraft*, §2.1.1. The equation combines the Newman opening function, a size- and ratio-dependent threshold, and a near-toughness term. [NASA report](https://ntrs.nasa.gov/citations/19990028759) |
 | TC01, central through crack | Finite-width secant correction for uniform tension. [AFGROW Handbook, §11.3, through cracks in plates](https://www.afgrow.net/applications/DTDHandbook/Sections/page11_3.aspx) |
 | TC02, edge through crack | Tada's remote-tension equation and independent elastic strip comparisons. [Tada equation and conventions](https://ntrs.nasa.gov/citations/20240000858) · [NASA strip benchmark, Table 3](https://ntrs.nasa.gov/citations/19860020138) |
 | TC06 and TC07, spherical and axial cylindrical through cracks | Erdogan–Kibler sphere and Newman axial cylinder bulging fits, as reproduced in FLAGRO 2.0. [NASA CR-4706, TC06](https://ntrs.nasa.gov/api/citations/19960016651/downloads/19960016651.pdf#page=150) · [NASA CR-4706, TC07](https://ntrs.nasa.gov/api/citations/19960016651/downloads/19960016651.pdf#page=141) |
@@ -68,7 +68,7 @@ limits. A NASFLA case code identifies the geometry and loading family.
 
 ### Comparison cases
 
-Use the [notebook catalogue](../examples/08-example-notebooks.md) to run the
+Use the [notebook catalogue](../notebooks.md) to run the
 Py-Fatigue comparisons. MERC-3 includes a crack-growth calculation.
 FAC-1 compares stress-intensity factors for bypass and pin loading. The
 blend-out example checks the stress-intensity and growth procedure used
