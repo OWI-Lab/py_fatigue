@@ -59,6 +59,11 @@ def calculate(mo):
     law.lines[-1].set_label("Paris")
     walker.plot(ax=law)
     law.lines[-1].set_label(f"Walker · R = {walker.load_ratio:g}")
+    piecewise = ParisCurve.from_knee_points(
+        [20.0, 50.0, 100.0], [1e-8, 1e-6, 3e-5]
+    )
+    piecewise.plot(ax=law)
+    law.lines[-1].set_label("Piecewise Paris")
     law.set(ylabel="Growth rate (mm/cycle)")
     law.legend()
 

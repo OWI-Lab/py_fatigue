@@ -23,14 +23,16 @@ def introduction():
     return (mo,)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def compare(mo):
     from datetime import datetime, timedelta, timezone
 
     import matplotlib.pyplot as plt
     import numpy as np
+    import pandas as pd
     from py_fatigue import CycleCount, SNCurve
     from py_fatigue.damage import get_pm
+    from py_fatigue.cycle_count.rainflow import rainflow
     from _examples.charts import plot_views
 
     stress = np.array(
@@ -73,39 +75,57 @@ def compare(mo):
     whole = CycleCount.from_timeseries(stress, timestamp=start)
     curve = SNCurve(slope=3, intercept=12)
 
-    fig, (signal, spectrum) = plt.subplots(2, 1, layout="constrained")
-    signal.plot(stress, marker="o")
-    signal.axvline(
-        split - 0.5, color="0.4", linestyle="--", label="Window split"
+    fig, (signal, spectrum) = plt.subplots(
+        2, 1, figsize=(8, 8), layout="constrained"
     )
+    for label, window, offset in (
+        ("Window 1", stress[:split], 0),
+        ("Window 2", stress[split:], split),
+    ):
+        signal.plot(np.arange(len(window)) + offset, window, "o-", label=label)
+        _, residual, indices = rainflow(window)
+        signal.plot(
+            indices + offset, residual, "s--", label=f"{label} residual"
+        )
+    signal.plot(
+        [split - 1, split],
+        stress[split - 1 : split + 1],
+        "k:",
+        label="Join in full record",
+    )
+    signal.axvline(split - 0.5, color="0.5", linestyle="--")
     signal.set(xlabel="Sample at 1 Hz", ylabel="Stress (MPa)")
-    signal.legend()
+    signal.legend(ncols=2)
 
     summary = []
+    whole_damage = float(get_pm(whole, curve).sum())
+    short_edges = np.arange(0.5, stress.max() - stress.min() + 1.6)
     for label, cc in (
         ("Added windows", combined),
         ("Residuals resolved", recovered),
         ("Whole signal", whole),
     ):
-        ranges, bins = np.unique(cc.stress_range, return_inverse=True)
-        counts = np.bincount(bins, weights=cc.count_cycle)
-        spectrum.plot(ranges, np.cumsum(counts[::-1])[::-1], "o-", label=label)
+        counts, _ = np.histogram(
+            cc.stress_range, bins=short_edges, weights=cc.count_cycle
+        )
+        x = np.repeat(short_edges, 2)[1:-1]
+        spectrum.plot(x, np.repeat(counts, 2), label=label)
+        damage = float(get_pm(cc, curve).sum())
         summary.append(
             {
                 "Spectrum": label,
                 "Remaining turning points": len(cc.residuals_sequence),
-                "Miner damage": float(get_pm(cc, curve).sum()),
+                "Miner damage": f"{damage:.6e}",
+                "Difference from whole (%)": f"{100 * (damage / whole_damage - 1):.2f}",
             }
         )
-    spectrum.set(
-        xlabel="Stress range (MPa)", ylabel="Cycles at this range or higher"
-    )
+    spectrum.set(xlabel="Stress range (MPa)", ylabel="Cycle count per bin")
     spectrum.legend()
 
     mo.vstack(
         [
             plot_views(fig, height="830px"),
-            mo.ui.table(summary),
+            mo.Html(pd.DataFrame(summary).to_html(index=False, border=0)),
         ]
     )
 

@@ -1,8 +1,32 @@
 # Python guide { #user-guide }
 
-If you are new to Py-Fatigue, [calculate your first Miner damage
-total](01-absolute-noob.md). Use the numbered examples to find a specific
-analysis task. If you are upgrading, see the [v3 migration guide](migrate-v3.md).
+Use this guide with the v3.1 API. If you are new to Py-Fatigue,
+[calculate your first Miner damage total](01-absolute-noob.md). For changes
+to material and geometry imports, see the [migration guide](migrate-v3.md).
+
+## Cycle counting
+
+[Count stress cycles and recover residuals](guide/cycle-counting.md).
+Interpret rainflow matrices and histograms, then compare consecutive
+counting windows with a count of the complete history.
+
+## Mean stress correction
+
+[Choose a mean stress correction](guide/mean-stress.md). Compare
+DNV-RP-C203, Walker, SWT, and the forward and inverse Goodman–Haigh
+calculations.
+
+## Stress-life fatigue
+
+[Build an S–N curve and accumulate damage](guide/stress-life.md).
+Compare Miner damage and the implemented nonlinear models under
+different load sequences.
+
+## Crack propagation
+
+[Choose a curve, geometry and solver](guide/crack-propagation.md).
+Evaluate Paris, Walker and NASGRO rates and reproduce simplified
+and ordered crack growth analyses.
 
 ## Examples
 
@@ -15,6 +39,5 @@ analysis task. If you are upgrading, see the [v3 migration guide](migrate-v3.md)
 - [7. Simulate ordered crack growth](examples/07-ordered-crack-growth.md)
 - [8. Run the example notebooks](examples/08-example-notebooks.md)
 
-See the [background pages](additional/01-index.md) for terminology and
-explanations, or the [API reference](../api/01-index.md) for Python symbols.
-The [MCP guide](../mcp/01-overview.md) covers analysis through an MCP client.
+[API reference](../api/01-index.md) · [Background and glossary](additional/01-index.md)
+· [MCP guide](../mcp/01-overview.md)

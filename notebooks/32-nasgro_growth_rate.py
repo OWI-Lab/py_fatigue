@@ -63,7 +63,20 @@ def calculate(mo):
     ratios.set_title("Compare fixed stress ratios")
     ratios.legend()
 
-    plot_views(fig, height="1240px")
+    rate_example = curve.get_growth_rate(length, 20.0, 100.0)
+    inferred_range = curve.get_sif(
+        rate_example, length=length, stress_ratio=0.2
+    )
+    mo.vstack(
+        [
+            plot_views(fig, height="1240px"),
+            mo.md(
+                f"At R = 0.2 and crack length {length:g} mm, "
+                f"the rate {rate_example:.4g} mm/cycle gives "
+                f"an inverse range ΔK of {inferred_range:g} MPa √mm."
+            ),
+        ]
+    )
     return curve, length
 
 

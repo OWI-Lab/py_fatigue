@@ -126,5 +126,84 @@ def long_case(center, surface):
     return
 
 
+@app.cell(hide_code=True)
+def geometry_gallery(mo):
+    from base64 import b64encode
+    from io import BytesIO
+    from matplotlib import pyplot as gallery_plt
+    from py_fatigue.geometry import (
+        Cylinder,
+        HollowCylinder,
+        InfiniteSurface,
+        TabulatedGeometryFactor,
+    )
+    from py_fatigue.geometry.cylinder import (
+        AxialCylinderThroughCrack,
+        CircumferentialCylinderSurfaceCrack,
+        CircumferentialCylinderThroughCrack,
+        RoundBarSurfaceCrack,
+    )
+    from py_fatigue.geometry.plate import (
+        CenterThroughCrack as _CenterThroughCrack,
+        EdgeThroughCrack,
+        HoleBoreSurfaceCrack,
+        SemiEllipticalSurfaceCrack as _SemiEllipticalSurfaceCrack,
+    )
+    from py_fatigue.geometry.sphere import SphereThroughCrack
+    from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+
+    geometry_cases = {
+        "TC01": _CenterThroughCrack(50.0, 4.0),
+        "TC02": EdgeThroughCrack(100.0, 4.0),
+        "TC06": SphereThroughCrack(100.0, 1.0, 4.0),
+        "TC07": AxialCylinderThroughCrack(100.0, 1.0, 4.0),
+        "TC08": CircumferentialCylinderThroughCrack(
+            100.0, 1.0, 4.0, 2500.0, 0.3
+        ),
+        "SC01": _SemiEllipticalSurfaceCrack(50.0, 15.0, 4.0, 8.0),
+        "SC05": CircumferentialCylinderSurfaceCrack(20.0, 10.0, 4.0, 5.0),
+        "SC07": RoundBarSurfaceCrack(20.0, 2.0),
+        "SC08": RolledBoltThreadSurfaceCrack(12.0, 10.0, 1.5),
+        "SC11": HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 2),
+        "Infinite surface": InfiniteSurface(initial_depth=1.0),
+        "Hollow cylinder": HollowCylinder(
+            initial_depth=1.0,
+            outer_diameter=100.0,
+            thickness=10.0,
+            height=100.0,
+            crack_position="external",
+        ),
+        "Solid cylinder": Cylinder(
+            initial_depth=1.0, diameter=20.0, height=10.0
+        ),
+        "Tabulated factor": TabulatedGeometryFactor(
+            1.5, [1.0, 2.0], [1.2, 1.3]
+        ),
+    }
+    gallery = {}
+    for case, shape in geometry_cases.items():
+        figure, _ = shape.plot()
+        with BytesIO() as svg:
+            figure.savefig(svg, format="svg", bbox_inches="tight")
+            encoded = b64encode(svg.getvalue()).decode("ascii")
+        image = mo.image(
+            f"data:image/svg+xml;base64,{encoded}", alt=f"{case} schematic"
+        )
+        gallery_plt.close(figure)
+        details = f"`{shape!r}`"
+        if case[:2] in {"TC", "SC"}:
+            details += (
+                f"\n\nK at 45 MPa · {shape.stress_intensity(45.0)} MPa √mm"
+            )
+        gallery[case] = mo.vstack([mo.md(details), image])
+
+    mo.vstack(
+        [
+            mo.md("## Geometry SVGs from the public plot methods"),
+            mo.ui.tabs(gallery),
+        ]
+    )
+
+
 if __name__ == "__main__":
     app.run()

@@ -45,6 +45,12 @@ def calculate(mo):
     fig, (ax, contributions) = plt.subplots(2, 1, layout="constrained")
     curve.plot(ax=ax)
     ax.lines[-1].set_label("Interpolated S–N curve")
+    for curve_label, other in (
+        ("B1 free corrosion", SNCurve(3, 12.436)),
+        ("Two Basquin branches", SNCurve([3, 5], [11.764, 15.606])),
+    ):
+        other.plot(ax=ax)
+        ax.lines[-1].set_label(curve_label)
     knees = curve.get_knee_cycles()
     ax.scatter(knees, curve.get_stress(knees), label="Interior knee", zorder=4)
     ax.axhline(curve.endurance_stress, linestyle="--", label="Endurance stress")

@@ -24,6 +24,10 @@ nav = [
   { "Getting started" = "user/01-absolute-noob.md" },
   { "Python guide" = [
     "user/02-user-guide.md",
+    "user/guide/cycle-counting.md",
+    "user/guide/mean-stress.md",
+    "user/guide/stress-life.md",
+    "user/guide/crack-propagation.md",
     { "Examples" = [
       "user/examples/01-sn-curves.md",
       "user/examples/02-crack-growth-curves.md",
