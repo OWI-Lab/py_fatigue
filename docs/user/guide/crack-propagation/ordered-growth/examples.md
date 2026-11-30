@@ -1,6 +1,6 @@
-# Ordered crack growth examples { #worked-example }
+# Crack growth examples { #worked-example }
 
-[Ordered growth explanation](index.md).
+[Crack growth explanation](index.md).
 
 ## From a load history to a stop
 
@@ -25,4 +25,4 @@ Compare the plate, bar, pipe, thread and hole cases using their case-specific op
 Apply one tensile load history to both plate geometries, from material
 and load definition through the final crack profile.
 
-<iframe class="docs-notebook" src="../../../../tutorials/30-ordered_plate_crack_growth.html" title="Ordered plate crack growth tutorial" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../tutorials/30-ordered_plate_crack_growth.html" title="Plate crack growth tutorial" loading="lazy"></iframe>

@@ -1,9 +1,11 @@
-# Ordered crack growth
+# Crack growth
+
+<span id="ordered-crack-growth"></span>
 
 Use `simulate_crack_growth` with a `NasgroCurve`, a crack geometry, and
 an ordered sequence of tensile `LoadBlock` instances. For a walkthrough,
-see [Simulate ordered crack growth](../../user/examples/07-ordered-crack-growth.md).
-For the equations, see [How ordered crack growth works](../../user/additional/03-understand-ordered-crack-growth.md).
+see [Simulate crack growth](../../user/examples/07-ordered-crack-growth.md).
+For the equations, see [How crack growth works](../../user/additional/03-understand-ordered-crack-growth.md).
 
 ## Geometry cases and public objects { #what-each-new-name-does }
 
@@ -37,7 +39,7 @@ operations on their own.
 
 ## Plate solutions and loads
 
-The ordered solver uses tensile membrane loads. TC01 uses the finite-width
+The solver uses tensile membrane loads. TC01 uses the finite-width
 secant solution, TC02 uses Tada's single-edge tension equation for lengths
 through 0.8 of the plate width, and SC01 uses the Newman–Raju finite-width
 surface-crack tension solution. TC02 was checked against a published
@@ -120,7 +122,7 @@ separate material inputs.
 ## Schematic export
 
 A geometry's `plot()` returns a Matplotlib figure and axes. Save the figure
-as SVG for vector artwork. Pass the ordered result as `result=` if you
+as SVG for vector artwork. Pass the simulation result as `result=` if you
 want to overlay the last accepted crack.
 
 ```python

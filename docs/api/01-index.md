@@ -14,7 +14,7 @@ class and function reference, including parameters and return values.
 - [Cycle counts](cycle_count/cycle_count_.md), [histograms](cycle_count/histogram.md), and [rainflow](cycle_count/rainflow.md)
 - [S–N curves](material/sn_curve.md) and [crack-growth curves](material/crack_growth_curve.md)
 - [Stress ranges](stress/stress_range.md) and [mean stress corrections](stress/mean_stress.md)
-- [Stress–life damage](damage/stress_life.md), and [ordered crack growth](damage/ordered_crack_growth.md)
+- [Stress–life damage](damage/stress_life.md), and [crack growth](damage/ordered_crack_growth.md)
 - [Synthetic signals](testing.md), [utilities](utils.md), and [plot styling](styling.md)
 
 For a complete calculation, use the [beginner’s guide](../user/01-absolute-noob.md)

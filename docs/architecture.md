@@ -13,7 +13,7 @@ show. Their Python plot methods draw the same data for a static
 Matplotlib figure and an interactive ECharts view.
 
 Moving a kernel to Rust does not change its responsibilities. The current
-`CycleCount` still owns several kinds of operations, and the ordered
+`CycleCount` still owns several kinds of operations, and the
 crack-growth solver uses NASGRO with supported plate, shell, bar, thread,
 and plate-hole geometries.
 
@@ -35,5 +35,5 @@ changes to the numerical and Python boundaries.
 
 See the [notebook index](user/examples/08-example-notebooks.md) for short examples
 of the current API and the
-[ordered crack-growth guide](user/examples/07-ordered-crack-growth.md)
+[crack growth guide](user/examples/07-ordered-crack-growth.md)
 for supported geometries and load cases in Py-Fatigue 3.

@@ -18,7 +18,7 @@ $$
 - `p` shapes the low-rate region. With $p>0$, the rate is zero at or
   below threshold. With $p=0$, the threshold term is unity.
 - `toughness` sets $K_c$. The exponent `q` controls the high-rate region.
-  An ordered run still checks toughness at $q=0$.
+  The solver still checks toughness at $q=0$.
 - `threshold_zero` sets the long-crack threshold at $R=0$.
   `threshold_fanning` controls the dependence on load ratio. The
   finite-length term lowers the threshold for short cracks.
@@ -56,7 +56,7 @@ horizontal axis. Paris and Walker instead plot against $\Delta K$.
 Choose `scale="semilogx"` to include zero-growth points.
 [NASGRO 3.0 overview](https://ntrs.nasa.gov/citations/19990028759)
 · [Newman's crack-opening equation](https://ntrs.nasa.gov/citations/19840050000)
-· [Ordered growth theory](../../../additional/03-understand-ordered-crack-growth.md#nasgro-growth-law).
+· [Crack growth theory](../../../additional/03-understand-ordered-crack-growth.md#nasgro-growth-law).
 
 ![NASGRO rate at R = 0 between threshold and toughness](../../../../_static/_img/handbook/nasgro.svg)
 

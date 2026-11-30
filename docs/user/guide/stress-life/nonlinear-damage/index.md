@@ -30,11 +30,17 @@ $e_j=b$ for every block. A fixed exponent still acts on the damage already carri
 
 $e_j=\Delta\sigma_{j+1}/\Delta\sigma_j$. The transition depends directly on the stress step. Use positive ranges.
 
-The three ratio-based rules use $e_j=1$ for the final block. The
-exponent maps accumulated damage to the next loading level. For
-$0<D_{j-1}+n_j/N_j<1$, an exponent greater than one reduces the mapped
-value, and an exponent below one increases it. Use a calibrated exponent
-where applicable and keep the original block boundaries.
+The three ratio-based rules use $e_j=1$ for the final block. At each
+transition, they express the accumulated damage on the next stress
+level's damage curve. Leve applies the same power at every block end.
+If $x=D_{j-1}+n_j/N_j$ is between zero and one, $x^{e_j}<x$ for
+$e_j>1$ and $x^{e_j}>x$ for $0<e_j<1$. The power can even bring the
+reported value below the previous block's endpoint. That drop is a
+change in the model's equivalent damage state. The fatigue already
+sustained by the material is irreversible. Miner and the weighted
+approaches below add nonnegative increments for the example inputs,
+so their curves never fall. Use a calibrated exponent where applicable
+and keep the original block boundaries.
 [Manson and Halford](https://ntrs.nasa.gov/citations/19800015193)
 · [Pavlou damage envelope](https://www.sciencedirect.com/science/article/pii/S014211231830029X)
 · [Lin et al., damage equivalence](https://journals.sagepub.com/doi/10.1177/1056789517701531).
@@ -71,9 +77,10 @@ the intersection for the estimated life under that continuation.
 
 ## Worked example
 
-Use the same three stress blocks for all seven formulations. Compare
-low-to-high and high-to-low order, keeping each range paired with its
-cycle count.
+Apply 30 stress ranges evenly spaced from 50 to 150 MPa for 2,000 cycles
+each. Compare low-to-high and high-to-low order with the same 60,000
+cycles in both histories. In the exponent-based panels, sloped segments
+add $n_j/N_j$ and vertical steps apply $e_j$ at the block boundary.
 
 ```python
 import numpy as np
@@ -85,8 +92,8 @@ from py_fatigue.damage.stress_life import (
     calc_theil_sn_damage,
 )
 
-stress = np.array([50.0, 100.0, 150.0])
-counts = np.array([10_000.0, 20_000.0, 30_000.0])
+stress = np.linspace(50.0, 150.0, 30)
+counts = np.full(stress.size, 2_000)
 curve = SNCurve([3, 5], [11.764, 15.606])
 rules = {
     "manson": {"base_exponent": 0.4},
@@ -113,11 +120,11 @@ for order, ranges, cycles in [
     print("Theil life under continuation", cycles_to_failure[-1])
 ```
 
-### Manson–Halford { #manson-halford }
+### Manson–Halford
 
-Miner gives 0.20955 in both orders. Manson–Halford gives 0.17851 for
-low-to-high loading and 0.75449 for high-to-low loading. Compare the
-jump in the panel at each block transition.
+Miner gives 0.12795 in both orders. Manson–Halford gives 0.06930 for
+low-to-high loading and 0.66095 for high-to-low loading. Compare the
+direction of the vertical steps in the two histories.
 [Model equation](index.md#manson-halford).
 
 ### Pavlou
@@ -128,11 +135,12 @@ low-to-high order, reversing the Manson–Halford ranking.
 
 ### Leve
 
-The power of two acts on the running total after every block. Inspect
-the final damage when the largest increment appears first.
+The power of two acts on the running total after every block. In the
+high-to-low sequence, the block-end state falls as the applied ranges
+decrease, even though every block adds a positive Miner increment.
 [Model equation](index.md#leve).
 
-### Si–Jian { #si-jian }
+### Si–Jian
 
 The high-to-low sequence has transition exponents below one, increasing
 sub-unity accumulated damage. [Model equation](index.md#si-jian).
@@ -150,12 +158,14 @@ different order. [Model equation](index.md#theil-weighted-damage).
 
 ### Theil effective stress
 
-The effective stress histories share the same endpoint over the
-applied blocks. The life estimates use different continuations because
-the final block has a different range in each order.
+The effective stress histories reach about 15.81 MPa after 60,000 cycles
+in both orders. The life estimates differ because the final block has a
+different range in each order. The code above extends that block to the
+S–N intersection.
 [Model equation](index.md#theil-effective-stress).
 
-The embedded notebook shows separate model plots and the S–N
-intersection.
+The embedded notebook shows the damage histories and compares the
+effective stress from the applied blocks with the S–N curve. Its
+effective-stress axis runs from 0 to 150 MPa.
 
 <iframe class="docs-notebook" src="../../../../22-nonlinear_damage.html" title="Damage evolution by model and block order" loading="lazy"></iframe>

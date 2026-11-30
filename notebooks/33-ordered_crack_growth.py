@@ -1,9 +1,11 @@
-"""Compare ordered crack propagation in two plate geometries."""
+"""Compare crack propagation in two plate geometries."""
 
 import marimo
 
 __generated_with = "0.26.0"
-app = marimo.App(css_file="../docs/stylesheets/custom.css")
+app = marimo.App(
+    app_title="Plate crack growth", css_file="../docs/stylesheets/custom.css"
+)
 
 
 @app.cell
@@ -11,7 +13,7 @@ def introduction():
     import marimo as mo
 
     mo.md("""
-        # Ordered plate crack growth
+        # Plate crack growth
 
         Apply the same ordered tensile membrane load blocks to a center crack
         and a semi-elliptical surface crack. The material and loads are

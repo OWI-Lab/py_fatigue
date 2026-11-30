@@ -3,7 +3,10 @@
 import marimo
 
 __generated_with = "0.26.0"
-app = marimo.App(css_file="../../docs/stylesheets/custom.css")
+app = marimo.App(
+    app_title="Fatigue crack growth in a plate",
+    css_file="../../docs/stylesheets/custom.css",
+)
 
 
 @app.cell
@@ -24,7 +27,7 @@ def inputs():
     from py_fatigue.material.crack_growth_curve import NasgroCurve
 
     mo.md("""
-        # Ordered fatigue crack growth in a plate
+        # Fatigue crack growth in a plate
 
         Assess two initial defects in a 100 mm wide, 10 mm thick plate.
         The center through crack advances one half-length. The

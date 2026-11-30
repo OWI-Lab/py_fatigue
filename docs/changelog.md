@@ -11,7 +11,7 @@
 - Batch nonlinear Goodman–Haigh solves into one native call per output
   ratio. Keep the fully reversed and linear analytical paths.
 - Retain the published-solution domains and document the scope of their
-  validation in the [ordered crack growth reference](api/damage/ordered_crack_growth.md).
+  validation in the [crack growth reference](api/damage/ordered_crack_growth.md).
 
 ## 3.0.1
 
@@ -26,7 +26,7 @@
 - Retain the public fatigue classes and pandas accessors. The
   [migration guide](user/migrate-v3.md) covers code that used Numba-specific
   helpers.
-- Add ordered NASGRO crack growth for supported plate, shell, bar, thread,
+- Add NASGRO crack growth for supported plate, shell, bar, thread,
   and plate-hole geometries. Verify TC01 life and SC01 crack shape and depth
   history against published membrane-tension benchmarks. The
   [crack-growth guide](user/examples/07-ordered-crack-growth.md) gives the

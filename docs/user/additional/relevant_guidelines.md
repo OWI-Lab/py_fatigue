@@ -7,7 +7,9 @@
 | Stress history and an S–N curve for fatigue usage or equivalent loads | Use `CycleCount.from_timeseries()` or a stress-history connector, then the [stress–life API](../../api/damage/stress_life.md). |
 | Ordered tensile loading, a supported geometry, and material inputs for a NASGRO model | Use [`simulate_crack_growth()`](../../api/damage/ordered_crack_growth.md) with `NasgroCurve` and a sequence of `LoadBlock` instances. |
 
-## Set up and check ordered crack growth
+<span id="set-up-and-check-ordered-crack-growth"></span>
+
+## Set up and check crack growth
 
 1. **Match the crack and load to the published solution.** Confirm what the
    dimensions mean, which stress opens the crack, which front points advance,
@@ -32,7 +34,7 @@
    flaw and along the growth path before comparing life. The
    [AFGROW tutorials](../examples/08-example-notebooks.md) separate the
    published geometry, loads, and benchmark results from illustrative
-   extensions. The ordered solver supports the documented tension cases.
+   extensions. The solver supports the documented tension cases.
    Overload retardation, bending, through-wall transitions, and full
    fracture assessment procedures require additional models.
 

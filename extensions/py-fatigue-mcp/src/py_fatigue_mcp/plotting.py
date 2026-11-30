@@ -184,7 +184,7 @@ def plot_py_fatigue(
 
     Choose a CycleCount histogram, residuals or half-cycles, an S–N,
     Paris, Walker or NASGRO curve, Miner damage, a geometry sketch, or
-    ordered crack-growth history or profile. Select PNG for an MCP image
+    crack growth history or profile. Select PNG for an MCP image
     or ECharts for an embedded HTML resource.
     """
     return render_native_plot(request, format)

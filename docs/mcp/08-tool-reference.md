@@ -39,7 +39,9 @@ as the source. The result sums the damage from every cycle row and previews
 individual contributions. Pass the original stress history or full counted
 data when you need total damage for a large dataset.
 
-## Simulate ordered crack growth
+<span id="simulate-ordered-crack-growth"></span>
+
+## Simulate crack growth
 
 Call `ordered_crack_growth` with a geometry, calibrated curve, load blocks
 in applied order, and solver controls. Use MPa for tensile membrane stresses,
@@ -91,7 +93,7 @@ header row. Extra columns are allowed.
 | --- | --- | --- |
 | Stress history | `stress` in MPa | `stress` in rainflow or in a `stress_history` source for Miner |
 | Counted cycles | `stress_range` in MPa, `count_cycle` | `cycles` in a `counted_cycles` source for Miner |
-| Ordered tensile loads | `minimum`, `maximum` in MPa, `cycles` | `loads` in ordered crack growth |
+| Ordered tensile loads | `minimum`, `maximum` in MPa, `cycles` | `loads` in crack growth |
 
 Each response previews at most five data rows. Larger results show the
 first three and last two. For the tools listed in the table, add

@@ -1,4 +1,4 @@
-# 7. Simulate ordered crack growth { #ordered-plate-crack-propagation }
+# 7. Simulate crack growth { #ordered-plate-crack-propagation }
 
 [Jump to the worked notebook](#worked-notebook)
 
@@ -9,7 +9,7 @@ under the same ordered tensile history. The
 intensity on the same cycle axis.
 
 For comparisons by crack family and a long tensile waveform, see
-[Ordered crack growth examples](../guide/crack-propagation/ordered-growth/examples.md).
+[Crack growth examples](../guide/crack-propagation/ordered-growth/examples.md).
 For a circular round-bar crack, use the
 [surface-crack cases](../guide/crack-propagation/ordered-growth/examples.md#surface-crack-cases) or
 follow the [same three tensile load blocks through MCP](../../mcp/07-propagate-sc07.md).
@@ -104,4 +104,4 @@ label="Surface crack")`. The plot uses the accepted points in
 
 [Edit the notebook locally](08-example-notebooks.md)
 
-<iframe class="docs-notebook" src="../../33-ordered_crack_growth.html" title="Ordered crack-growth analysis" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../33-ordered_crack_growth.html" title="Crack growth analysis" loading="lazy"></iframe>

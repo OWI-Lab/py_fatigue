@@ -13,10 +13,15 @@ def introduction():
     mo.md("""
         # Nonlinear damage under ordered loading
 
-        Apply three blocks in increasing stress order, then reverse them.
-        Each model has its own panel with both Miner baselines. Compare
-        the end totals as well as the shape of each history. A separate
-        panel compares Theil's effective stress with the S–N curve.
+        Apply 30 distinct stress ranges, each for 2,000 cycles, then reverse
+        the block sequence. Each damage panel shows both Miner baselines.
+        In the exponent-based panels, the sloped segments add the block's
+        Miner increment and the vertical steps apply the exponent. A drop
+        changes the model's equivalent damage state. The material accumulates
+        fatigue throughout the history.
+
+        Theil's effective-stress panel compares the two applied histories
+        with the S–N curve up to 150 MPa.
         """)
     return (mo,)
 
@@ -36,8 +41,8 @@ def compare(mo):
     from _examples.charts import plot_views
     from _examples.synthetic import display_indices as _display_indices
 
-    ranges = np.array([50.0, 100.0, 150.0])
-    counts = np.array([10_000.0, 20_000.0, 30_000.0])
+    ranges = np.linspace(50.0, 150.0, 30)
+    counts = np.full(ranges.size, 2_000)
     curve = SNCurve(slope=[3, 5], intercept=[11.764, 15.606])
     damage_bands = np.array(
         [0, 0.025, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1]
@@ -59,13 +64,19 @@ def compare(mo):
     end_damage = []
     for index, (title, rule, parameters) in enumerate(rules):
         damage_axis = panels[index]
+        uses_exponent = index < 4
         for label, stress, cycles in orders:
             elapsed = np.r_[0.0, np.cumsum(cycles)]
-            miner = np.cumsum(calc_pm(stress, cycles, curve))
-            if index < 4:
+            increments = calc_pm(stress, cycles, curve)
+            if uses_exponent:
                 damage = calc_nonlinear_damage(
                     rule, stress, cycles, curve, **parameters
                 )
+                before_exponent = np.r_[0.0, damage[:-1]] + increments
+                plot_cycles = np.r_[0.0, np.repeat(elapsed[1:], 2)]
+                plot_damage = np.r_[
+                    0.0, np.column_stack((before_exponent, damage)).ravel()
+                ]
             else:
                 _, damage, _, _ = calc_nonlinear_damage_with_dca(
                     rule,
@@ -76,9 +87,10 @@ def compare(mo):
                     ultimate_stress=900.0,
                     base_exponent=-0.75,
                 )
-            (line,) = damage_axis.plot(
-                elapsed, np.r_[0, damage], "o-", label=label
-            )
+                plot_cycles = elapsed
+                plot_damage = np.r_[0.0, damage]
+            (line,) = damage_axis.plot(plot_cycles, plot_damage, label=label)
+            miner = np.cumsum(increments)
             damage_axis.plot(
                 elapsed,
                 np.r_[0, miner],
@@ -95,8 +107,11 @@ def compare(mo):
                 }
             )
         damage_axis.set(
-            title=title, xlabel="Cumulative cycles", ylabel="Damage"
+            title=title,
+            xlabel="Cumulative cycles",
+            ylabel="Equivalent damage" if uses_exponent else "Damage",
         )
+        damage_axis.set_ylim(bottom=0)
         damage_axis.legend(fontsize="small")
 
     history = panels[6]
@@ -104,20 +119,17 @@ def compare(mo):
     curve.plot(ax=history, scale="semilogx")
     history.lines[-1].set_label("S–N curve")
     for label, stress, cycles in orders:
-        for index, (_, elapsed, effective) in enumerate(
-            calc_theil_sn_damage(stress, cycles, curve)
-        ):
-            samples = _display_indices(elapsed.size)
-            history.plot(
-                elapsed[samples],
-                effective[samples],
-                color="C1" if label == "Low to high" else "C2",
-                label=label if index == 0 else None,
-            )
+        segments = calc_theil_sn_damage(stress, cycles, curve)
+        elapsed = np.concatenate([segment[1] for segment in segments])
+        effective = np.concatenate([segment[2] for segment in segments])
+        block_ends = np.cumsum([segment[1].size for segment in segments]) - 1
+        samples = np.union1d(_display_indices(elapsed.size), block_ends)
+        history.plot(elapsed[samples], effective[samples], label=label)
     history.set(
         title="Theil effective stress",
         xlabel="Cumulative cycles",
         ylabel="Stress range (MPa)",
+        ylim=(0, 150),
     )
     history.legend()
 

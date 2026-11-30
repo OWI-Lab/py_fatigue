@@ -1,4 +1,6 @@
-# 3. How ordered crack growth works
+# 3. How crack growth works
+
+<span id="3-how-ordered-crack-growth-works"></span>
 
 Sequential loading determines the crack dimensions at the start of the
 next block. The geometry converts each applied load to stress intensity,
@@ -151,7 +153,7 @@ config:
     rankSpacing: 38
 ---
 flowchart TD
-    accTitle: Ordered crack growth through successive load blocks
+    accTitle: Crack growth through successive load blocks
     accDescr: Evaluate stress intensity and growth rates, compare one step with two half steps, and continue until the load history or a model boundary ends the run.
     A["Read the next ordered load block"] --> B["Evaluate geometry, intensities and rates at the front"]
     B --> C{"Domain valid and below toughness?"}
@@ -177,7 +179,7 @@ flowchart TD
 ```
 
 See the [geometry and material sources](relevant_guidelines.md#crack-growth-and-stress-intensity-references)
-and [ordered-growth example](../examples/07-ordered-crack-growth.md).
+and [crack growth example](../examples/07-ordered-crack-growth.md).
 
 ## Crack geometry and front
 

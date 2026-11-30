@@ -46,7 +46,7 @@ nav = [
       { "Paris and Walker" = "user/guide/crack-propagation/paris-walker/index.md" },
       { "NASGRO law" = "user/guide/crack-propagation/nasgro/index.md" },
       { "Crack geometries" = "user/guide/crack-propagation/geometries/index.md" },
-      { "Ordered crack growth" = "user/guide/crack-propagation/ordered-growth/index.md" },
+      { "Crack growth analysis" = "user/guide/crack-propagation/ordered-growth/index.md" },
     ] },
     { "Background" = [
       "user/additional/01-index.md",
@@ -92,7 +92,7 @@ nav = [
     ] },
     { "Damage" = [
       { "Stress-life damage" = "api/damage/stress_life.md" },
-      { "Ordered crack growth" = "api/damage/ordered_crack_growth.md" },
+      { "Crack growth" = "api/damage/ordered_crack_growth.md" },
     ] },
     { "Plot styling" = "api/styling.md" },
     { "Synthetic signals" = "api/testing.md" },

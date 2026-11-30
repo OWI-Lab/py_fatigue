@@ -12,7 +12,7 @@ Paris and Walker take a stress-intensity range, ΔK, and expose an
 inverse through `get_sif`. NASGRO also needs the crack dimension and
 both stress extrema expressed as stress intensities. Its native rate
 law includes Newman's crack closure, the threshold and toughness terms.
-See the [ordered crack growth material inputs](../damage/ordered_crack_growth.md#material-inputs).
+See the [crack growth material inputs](../damage/ordered_crack_growth.md#material-inputs).
 
 Use `NasgroCurve.get_sif(rate, length=a, stress_ratio=R)` to recover
 ΔK at a specified crack dimension and load ratio. Omit `length`

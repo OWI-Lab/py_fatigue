@@ -58,7 +58,7 @@ History plots sample points for display after the full calculation.
 | [22 Nonlinear damage](../../22-nonlinear_damage.html) | Compare Miner and Pavlou under reversed load orders and plot a Theil effective stress history. |
 | [31 Plate stress intensity](../../31-plate_stress_intensity.html) | Sketch two plate geometries and compare stress intensities as crack depth changes. |
 | [32 NASGRO growth rate](../../32-nasgro_growth_rate.html) | Sweep intensity up to toughness and compare two fixed stress ratios. |
-| [33 Ordered crack growth](../../33-ordered_crack_growth.html) | Inspect applied stresses, crack dimensions, and peak stress intensities on a shared cycle range. |
+| [33 Crack growth](../../33-ordered_crack_growth.html) | Inspect applied stresses, crack dimensions, and peak stress intensities on a shared cycle range. |
 | [34 Synthetic signal to failure](../../34-synthetic_signal_to_failure.html) | Generate a long waveform and follow its ordered cycles to the Miner and crack-growth limits. |
 | [35 Through-crack growth](../../35-through_crack_growth.html) | Propagate center and edge plate cracks under the same loads and compare their initial and final profiles. |
 | [36 Surface-crack growth](../../36-surface_crack_growth.html) | Compare a semi-elliptical plate crack with an SC07 round-bar crack under the same tensile blocks. Plot their depth histories and crack-front profiles. |

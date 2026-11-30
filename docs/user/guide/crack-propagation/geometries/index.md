@@ -7,7 +7,7 @@ is the relevant crack dimension and $Y$ is dimensionless. Some solutions
 tabulate $Y$ with an additional shape normalization. For proportional
 loading, use the same geometry at the two stress extrema.
 The constructors and admissible parameter definitions are in the
-[ordered geometry reference](../../../../api/damage/ordered_crack_growth.md#what-each-new-name-does).
+[geometry reference](../../../../api/damage/ordered_crack_growth.md#what-each-new-name-does).
 The table summarizes the implemented loading branches and evidence.
 Here $b$ is plate half-width, $W$ full width, $t$ thickness, $c$ the
 appropriate half-length and $r$ the cylinder radius as defined by each
@@ -114,7 +114,7 @@ full case equations and a larger figure.
 
 The visual gallery in lesson 31 calls `.plot()` for each concrete
 geometry and outputs its SVG. The notebook lists example dimensions
-and demonstrates K evaluation at one stress for every ordered geometry.
+and demonstrates K evaluation at one stress for every supported geometry.
 The [manual-matched schematics](#nasfla-geometry-schematics)
 show the corresponding NASFLA dimension conventions.
 The underlying reference is the August 2022 catalog, Figures 2.2.4,

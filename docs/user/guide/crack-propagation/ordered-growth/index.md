@@ -1,4 +1,6 @@
-# Ordered tensile growth
+# Crack growth analysis
+
+<span id="ordered-tensile-growth"></span>
 
 Supply the loading history as ordered blocks with minimum and maximum
 tensile stress and a cycle count. At accepted states the solver records
@@ -58,9 +60,9 @@ forecast's final accepted cycle estimate, and confirm that the returned
 termination is toughness before interpreting it as remaining life.
 The estimate is conditional on that continuation.
 
-[More ordered growth examples](examples.md) embeds the longer load
+[More crack growth examples](examples.md) embeds the longer load
 history and the through- and surface-crack comparisons.
 
-<iframe class="docs-notebook" src="../../../../33-ordered_crack_growth.html" title="Ordered plate crack growth" loading="lazy"></iframe>
+<iframe class="docs-notebook" src="../../../../33-ordered_crack_growth.html" title="Plate crack growth" loading="lazy"></iframe>
 
-[Full ordered growth walkthrough](../../../examples/07-ordered-crack-growth.md).
+[Full crack growth walkthrough](../../../examples/07-ordered-crack-growth.md).

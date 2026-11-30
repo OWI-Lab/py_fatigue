@@ -1,7 +1,7 @@
 # 11. Plot geometries and crack growth
 
 Use `plot_py_fatigue` to sketch an initial geometry or visualize a
-native crack-growth result. All ten ordered cases support native
+native crack-growth result. All ten supported geometries offer
 stress-intensity evaluation with `geometry_stress_intensity`. Their
 opening stress and crack-front order depend on the case.
 

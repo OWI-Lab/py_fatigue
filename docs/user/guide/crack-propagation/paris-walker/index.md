@@ -4,7 +4,7 @@ Use the [stress-intensity range](../../../additional/glossary.md#sif-range)
 $\Delta K$ in the units of the material fit and interpret
 $g=da/dN$ as [advance per cycle](../../../additional/glossary.md#crack-growth-rate).
 The current Paris and Walker public classes evaluate material curves.
-For ordered propagation on this release, use the NASGRO solver with
+To simulate crack growth in this release, use the NASGRO solver with
 the [applicable material and loading data](../ordered-growth/index.md).
 Support for other rate laws in that solver is planned for rc2.
 

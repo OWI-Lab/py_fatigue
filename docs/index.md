@@ -104,7 +104,7 @@ print(f"Total Miner damage: {damage.sum():.3g}")
 
 Grow a through crack in a plate under repeated tensile loading. This example uses an illustrative NASGRO fit and returns the final crack half-length in mm.
 
-[Explore ordered crack growth](user/examples/07-ordered-crack-growth.md)
+[Explore crack growth](user/examples/07-ordered-crack-growth.md)
 
 </div>
 
@@ -145,7 +145,7 @@ print(f"Final crack half-length: {result.history[-1].sizes[0]:.3f} mm")
 
 ## Run py-fatigue via MCP client
 
-Use the companion package to count cycles, calculate Miner damage, recover cycles across windows, or simulate ordered crack growth.
+Use the companion package to count cycles, calculate Miner damage, recover cycles across windows, or simulate crack growth.
 
 [Set up MCP and try an example](mcp/01-overview.md)
 

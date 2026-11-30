@@ -91,7 +91,7 @@ samples already represent stress in MPa, use
 generated acceleration or force into stress using your own model before
 cycle counting.
 
-For [ordered crack growth](07-ordered-crack-growth.md), preserve the
+For [crack growth](07-ordered-crack-growth.md), preserve the
 sequence and supply tensile stress extrema as explicit load blocks.
 
 ## Worked notebook

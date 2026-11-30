@@ -25,8 +25,8 @@ different load sequences.
 ## Crack growth
 
 [Choose a curve, geometry and solver](guide/crack-propagation.md).
-Evaluate Paris, Walker and NASGRO rates and reproduce
-ordered crack growth analyses.
+Evaluate Paris, Walker and NASGRO rates and simulate crack growth under
+a load history.
 
 ## Examples
 

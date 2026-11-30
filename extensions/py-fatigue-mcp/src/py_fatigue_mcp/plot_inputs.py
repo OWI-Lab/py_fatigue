@@ -85,7 +85,7 @@ class GeometryPlot(InputModel):
 
 
 class GrowthPlot(InputModel, Generic[OrderedLoads]):
-    """Ordered crack growth history or initial and final crack profile."""
+    """Crack growth history or initial and final crack profile."""
 
     kind: Literal["crack_growth"]
     geometry: CrackGeometry
