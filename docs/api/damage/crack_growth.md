@@ -1,7 +1,3 @@
-# crack_growth
+# Crack growth
 
-!!! abstract "Overview"
-
-    Propagate an initial crack from a `CycleCount`, a Paris curve, and a geometry. See the [ordered crack-growth API](ordered_crack_growth.md) for NASGRO analyses.
-
-::: py_fatigue.damage.crack_growth
+[Ordered crack growth reference](ordered_crack_growth.md).

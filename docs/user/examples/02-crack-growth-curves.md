@@ -1,50 +1,8 @@
 # 2. Crack growth curves { #3. }
 
-[Jump to the worked notebook](#worked-notebook)
-
-The [external pipe crack tutorial](../../tutorials/20-pipe_paris_growth.html)
-uses a Paris curve to propagate a flaw in a hollow cylinder under a
-variable axial force.
-
-Use `TabulatedGeometryFactor(initial_depth, depths, factors)` from
-`py_fatigue.geometry` to propagate one crack dimension with
-`get_crack_growth` and a table of dimensionless geometry factors.
-Provide dimensions in the Paris curve's length unit. The solver interpolates
-the factors linearly and reports `geometry_limit` at the last tabulated
-dimension. The [MERC-3 tutorial](../../tutorials/40-afgrow_merc3_longeron.html)
-compares this calculation with the handbook's reported crack-growth lives.
-
-Crack growth curve equations have been extensively studied since the '50s of the last century, almost in conjunction with the first catastrophic accident of the first jet transportation aircraft, the De Havilland Comet 1 (1954), where the propagation of fatigue cracks in the upper fuselage panels, starting from the sharp corner of the top rectangular
-
-windows brought 35 deaths. As Frost and Dugdale already pointed out in 1958, the cylindrical specimens were the protagonists of the first half of the 20th century in the panorama of fatigue, and this typology of specimens makes really complex the study of crack growth, meaning that no special attention up to that moment was given to crack growth testing of sheet specimens. Secondly, Frost and Dugdale observed that "In aircraft structures the 'fail-safe' design philosophy requires the structure to be constructed in such a way that fatigue cracks do not cause catastrophic failure before corrective measures can be taken". The first scientist that emphasized the necessity to have polished surfaces to minimize the hotspots from where a crack can propagate is Griffith who extended the theorem of minimum potential energy to the phenomena of rupture of elastic solids. Griffith's work was motivated by Inglis' linear elastic solution for the stress around an elliptical hole asymptotically loaded in tension, from which he predicted that the stress would go to infinite as the ratio between the minor and major axis goes to zero. Griffith's theory provides correct predictions as long as brittle materials, such as glass or ceramics, are considered. Starting from the pioneering work of Griffith, Berto and Lazzarin provided an exhaustive overview of local approaches for the description of brittle and quasi-brittle fracture of engineering materials. Anyway, since in structural materials there is almost always some inelastic deformations around the crack faces, Griffith's hypothesis of linear elastic medium in structural metals application becomes highly unrealistic. For this reason, the first crack growth equation relating the stress with the crack growth rate (i.e. the crack length increment per cycle) did not make use of the elastic energy approach. The formulation dates 1953 and has been proposed by Head; it is based on Inglis' solution and the final simplified form of the crack growth equation is
-
-$$\frac{da}{dN} = \phi \left( \Delta \sigma, \sigma_{Y} , \sigma'_{f} \right)
-    \cdot a^{\frac{3}{2}} \cdot t_{p}^{\frac{3}{2}}$$
-
-Where $N$ is the number of cycles, $\phi(\sigma)$ is (asymptotically) a linear function of the stress, yielding, and strength, $a$ is the half crack size, and $t_p$ is the thickness of the plastic zone ahead of the crack tip. Frost and Dugdale argued that $t_p$ is not a constant independent of crack length and derived the exponential model for crack propagation, seldom used up to nowadays
-
-$$\begin{aligned}
-\frac{da}{dN} &= k_{FD} (\Delta \sigma)^3 a \\
-\ln\left(\frac{a}{a_i}\right) &= k_{FD} (\Delta \sigma)^3 N
-\end{aligned}$$
-
-In which ai is the initial size of the crack and kFD is an experimental quantity depending on the cubic power of the remote stress range $\Delta \sigma$. During WWII, a group of researchers of the U.S. Naval Research Labs headed by George Rankine Irwin realized that plasticity plays an important role in in fracture mechanics. On this purpose, Griffith's energy formulation was modified in order to make it account for plasticity, too, i.e. the energy release was redefined by adding a plastic dissipation term. Another major achievement of Irwin's work is certainly the relation between the energy release rate $\hat{G}$ and the stress intensity factor in opening mode $K_I$:
-
-$$\hat{G} = K_I^2 / E^{\star}$$
-
-where $E^{\star}=E$ for plain stress or $E/(1-\nu^2)$ for plane strain. The critical stress intensity factor is the value of $K$ beyond which a crack starts to propagate and is addressed as fracture toughness $K_C$. Namely, the toughness is the resistance to fracture of a material, it is a material property and is defined as the stress intensity factor required for a crack to advance from length a to a C. The fracture toughness values have been grouped by material family by Ashby and are shown here below.
-
-![Fracture toughness versus yield strength by material family](../../_static/_img/toughness-yielding.png){ .docs-plot }
-
-Few years later, in 1963, Paris and Erdogan published a work substantiated by many experimental tests where they postulated, differently from Head or Frost and Dugdale, that the crack growth is described by a power law of the stress intensity factor, viz.
-
-$$\frac{da}{dN} = C \left( \Delta K \right)^m$$
-
-At the time of publication, the authors were uncertain on the value of the exponent m, in fact there is a famous statement in their paper saying: *"The authors are hesitant but cannot resist the temptation to draw the straight line slope 1/4 through the data\..."*. Therefore, the so-called Paris' law, or Paris-Erdogan law, has been formulated in principle with fixed m=4. Indeed, as evident from the figure here below (from Ashby's book), the majority of engineering alloys is concentrated in the neighborhood of m=4, and this may have tricked the authors.
-
-![Distribution of Paris exponents for engineering alloys](../../_static/_img/paris-slope-ashby.png){ .docs-plot }
-
-Paris' law is considered valid within the range $\Delta K_{th} < \Delta K < \Delta K_{cr}$, where $\Delta K_{cr}$ is the critical stress intensity factor range which depends on the toughness as $\Delta K_{cr} = (1-R)K_{Ic}$, with R load ratio, and $\Delta K_{th}$ is the threshold value below which the crack should not propagate.
+See the [Paris and Walker chapter](../guide/crack-propagation/paris-walker/index.md)
+for material-curve evaluation and the [ordered growth chapter](../guide/crack-propagation/ordered-growth/index.md)
+for propagation under a tensile load history.
 
 ## a. Definition of multiple Paris' laws
 
@@ -231,10 +189,3 @@ plt.show()
 Output:
 
 ![Interpolated Paris law with Walker correction for four load ratios](../../_static/_img/paris-curves_4.png){ .docs-plot }
-
-## Worked notebook
-
-[Open notebook](../../30-legacy_paris_growth.html) ·
-[Edit the notebook locally](08-example-notebooks.md)
-
-<iframe class="docs-notebook" src="../../30-legacy_paris_growth.html" title="Paris and Walker crack-growth curves" loading="lazy"></iframe>

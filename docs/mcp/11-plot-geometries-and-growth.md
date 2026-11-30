@@ -30,21 +30,6 @@ for your own geometry.
 | SC08 | “Plot the rolled-thread crack with major diameter 12 mm, minor diameter 10 mm, and crack depth 1.5 mm.” |
 | SC11 | “Plot two symmetric cracks at a plate hole. Use width 80 mm, thickness 12 mm, hole diameter 12 mm, depth 2.2 mm, and half-length 2.5 mm.” |
 
-## Legacy geometries and tabulated factors
-
-These plot requests use the legacy geometry classes. The ten cases above
-are the inputs to the ordered NASGRO solver.
-
-- “Draw the infinite-surface crack with initial depth 3 mm.”
-- “Draw a solid cylinder with diameter 100 mm, height 150 mm, and
-  initial crack depth 3 mm.”
-- “Plot a hollow cylinder with an external 3 mm initial flaw,
-  outer diameter 100 mm, wall thickness 15 mm, and height 150 mm.”
-- “Use the same hollow cylinder with an internal flaw. Return an
-  interactive sketch.”
-- “Plot a tabulated factor with initial depth 3 mm, depths
-  `[2, 4, 7]` mm, and factors `[1.0, 1.1, 1.4]`.”
-
 ## Plot a solved crack history
 
 Start with the [SC07 worked example](07-propagate-sc07.md).

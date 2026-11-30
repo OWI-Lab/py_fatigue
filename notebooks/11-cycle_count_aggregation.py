@@ -64,6 +64,8 @@ def compare(mo):
         ],
         dtype=float,
     )
+    midpoint = len(stress) // 2
+    stress = np.tile(stress.reshape(2, midpoint), (1, 10)).ravel()
     split = len(stress) // 2
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
     first = CycleCount.from_timeseries(stress[:split], timestamp=start)

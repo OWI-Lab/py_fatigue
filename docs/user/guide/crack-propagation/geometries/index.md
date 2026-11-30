@@ -1,5 +1,7 @@
 # Crack geometries
 
+Choose a [crack geometry and front](../../../additional/glossary.md#crack-geometry-and-front).
+
 An opening stress produces $K=\sigma\sqrt{\pi a}\,Y$, where $a$
 is the relevant crack dimension and $Y$ is dimensionless. Some solutions
 tabulate $Y$ with an additional shape normalization. For proportional
@@ -52,16 +54,88 @@ Forman–Sanders axial shell factor, which depends on angle, wall ratio
 and Poisson ratio. Follow the case-specific derivations and benchmark
 links in the [geometry reference](../../../../api/damage/ordered_crack_growth.md).
 
-### Simplified geometry classes
+## NASFLA geometry schematics
 
-| Class | Geometry, factor and scope |
-| --- | --- |
-| `InfiniteSurface` | Initial depth on an ideal infinite surface. $Y=1$ in the simplified range-based solver. |
-| `HollowCylinder` | Initial depth, outer diameter, wall, height, crack aspect ratio and side. The legacy growth solver uses `f_hol_cyl_01` for the external flaw under a supplied bending stress range. It uses $Y=-I_0x/(r_o I_\mathrm{net})$ with intact inertia $I_0$, net inertia $I_\mathrm{net}$ and the legacy ligament sampling location $x$. Growth stops at the wall thickness. The internal plot represents a configuration outside the legacy propagation kernel. |
-| `TabulatedGeometryFactor` | Initial depth plus positive, increasing depths and positive dimensionless factors. Linear interpolation of $Y(a)$ inside the user table. The source of that table defines the applicable load case. Growth stops at the last depth. |
-| `Cylinder` | Solid-cylinder schematic with initial depth, diameter and height. Use the dedicated SC07 class for a supported solid-bar propagation model. |
+These axis-free SVGs redraw the specimen views, crack outlines,
+dimension arrows and loading diagrams from the August 2022 NASFLA
+catalog. The figures use closed, filled arrowheads and IBM Plex Mono labels.
+Use the load and geometry limits
+above when running an analysis.
+[SwRI NASFLA geometry catalog](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf)
 
-[Legacy geometry API](../../../../api/damage/crack_growth.md)
-· [Cylinder API](../../../../api/geometry/cylinder.md).
+<div class="grid cards handbook-schematics" markdown>
 
-[Worked examples](examples.md) · [Area overview](../../crack-propagation.md)
+- **TC01 · Center through crack**
+
+    ![Center-cracked plate with width and full crack length](../../../../_static/_img/geometry/tc01-plate-center.svg)
+
+- **TC02 · Edge through crack**
+
+    ![Edge-cracked plate with width and crack length](../../../../_static/_img/geometry/tc02-plate-edge.svg)
+
+- **TC06 · Sphere**
+
+    ![Hollow sphere and shell section with a meridional crack arc](../../../../_static/_img/geometry/tc06-sphere.svg)
+
+- **TC07 · Axial cylinder**
+
+    ![Axial through crack and cross-section of a pressurized cylinder](../../../../_static/_img/geometry/tc07-cylinder-axial.svg)
+
+- **TC08 · Circumferential cylinder**
+
+    ![Cylinder and cross-section with the circumferential crack angle](../../../../_static/_img/geometry/tc08-cylinder-circumferential.svg)
+
+- **SC01 · Plate surface crack**
+
+    ![Plate with a semi-elliptical crack and depth, width, and thickness dimensions](../../../../_static/_img/geometry/sc01-plate.svg)
+
+- **SC05 · External pipe surface crack**
+
+    ![Pipe and annular section with an external circumferential surface crack](../../../../_static/_img/geometry/sc05-cylinder-external.svg)
+
+- **SC07 · Round bar**
+
+    ![Round bar and transverse section with an orthogonal circular crack front](../../../../_static/_img/geometry/sc07-round-bar.svg)
+
+- **SC08 · Rolled thread**
+
+    ![Rolled-thread joint and cracked bolt section with major and minor diameters](../../../../_static/_img/geometry/sc08-rolled-thread.svg)
+
+- **SC11 · Plate hole**
+
+    ![Plate-hole sections with one and two surface cracks](../../../../_static/_img/geometry/sc11-plate-hole.svg)
+
+</div>
+
+## Worked example
+
+## Geometry SVGs and worked constructors
+
+The visual gallery in lesson 31 calls `.plot()` for each concrete
+geometry and outputs its SVG. The notebook lists example dimensions
+and demonstrates K evaluation at one stress for every ordered geometry.
+The [manual-matched schematics](#nasfla-geometry-schematics)
+show the corresponding NASFLA dimension conventions.
+The underlying reference is the August 2022 catalog, Figures 2.2.4,
+2.2.6 and 2.2.49–2.2.56. [SwRI NASFLA geometry catalog](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf).
+
+```python
+from io import BytesIO
+from py_fatigue.geometry.cylinder import RoundBarSurfaceCrack
+
+crack = RoundBarSurfaceCrack(diameter=20.0, depth=2.0)
+print(crack.stress_intensity(45.0))
+fig, ax = crack.plot()
+svg = BytesIO()
+fig.savefig(svg, format="svg", bbox_inches="tight")
+```
+
+Match each schematic tab with its load definition and validity range
+before using it in a calculation.
+
+- Through cracks · [TC01](index.md#tc01), [TC02](index.md#tc02),
+  [TC06](index.md#tc06), [TC07](index.md#tc07), [TC08](index.md#tc08).
+- Surface cracks · [SC01](index.md#sc01), [SC05](index.md#sc05),
+  [SC07](index.md#sc07), [SC08](index.md#sc08), [SC11](index.md#sc11).
+
+<iframe class="docs-notebook" src="../../../../31-plate_stress_intensity.html" title="Stress intensity and SVG schematics by geometry" loading="lazy"></iframe>

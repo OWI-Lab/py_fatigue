@@ -22,85 +22,32 @@ user/mcp.md
 nav = [
   { Home = "index.md" },
   { "Getting started" = "user/01-absolute-noob.md" },
-  { "Python guide" = [
-    "user/02-user-guide.md",
+  { Handbook = [
+    { Handbook = "user/02-user-guide.md" },
     { "Cycle counting" = [
       { Overview = "user/guide/cycle-counting.md" },
-      { "Rainflow cycle counting" = [
-        { Explanation = "user/guide/cycle-counting/rainflow/index.md" },
-        { "Worked examples" = "user/guide/cycle-counting/rainflow/examples.md" },
-      ] },
-      { "Residuals and low-frequency fatigue damage" = [
-        { Explanation = "user/guide/cycle-counting/residual-damage/index.md" },
-        { "Worked examples" = "user/guide/cycle-counting/residual-damage/examples.md" },
-      ] },
-      { "Residual concatenation" = [
-        { Explanation = "user/guide/cycle-counting/residual-concatenation/index.md" },
-        { "Worked examples" = "user/guide/cycle-counting/residual-concatenation/examples.md" },
-      ] },
+      { "Examples" = "user/guide/cycle-counting/examples.md" },
     ] },
     { "Mean stress correction" = [
       { Overview = "user/guide/mean-stress.md" },
-      { "DNV-RP-C203" = [
-        { Explanation = "user/guide/mean-stress/dnv/index.md" },
-        { "Worked examples" = "user/guide/mean-stress/dnv/examples.md" },
-      ] },
-      { "Walker" = [
-        { Explanation = "user/guide/mean-stress/walker/index.md" },
-        { "Worked examples" = "user/guide/mean-stress/walker/examples.md" },
-      ] },
-      { "Smith–Watson–Topper" = [
-        { Explanation = "user/guide/mean-stress/swt/index.md" },
-        { "Worked examples" = "user/guide/mean-stress/swt/examples.md" },
-      ] },
-      { "Goodman–Haigh" = [
-        { Explanation = "user/guide/mean-stress/goodman-haigh/index.md" },
-        { "Worked examples" = "user/guide/mean-stress/goodman-haigh/examples.md" },
-      ] },
-      { "Inverse Goodman–Haigh" = [
-        { Explanation = "user/guide/mean-stress/inverse-goodman-haigh/index.md" },
-        { "Worked examples" = "user/guide/mean-stress/inverse-goodman-haigh/examples.md" },
-      ] },
+      { "DNV-RP-C203" = "user/guide/mean-stress/dnv/index.md" },
+      { "Walker" = "user/guide/mean-stress/walker/index.md" },
+      { "Smith–Watson–Topper" = "user/guide/mean-stress/swt/index.md" },
+      { "Goodman–Haigh" = "user/guide/mean-stress/goodman-haigh/index.md" },
     ] },
     { "Stress-life fatigue" = [
       { Overview = "user/guide/stress-life.md" },
-      { "S–N curve models" = [
-        { Explanation = "user/guide/stress-life/sn-curves/index.md" },
-        { "Worked examples" = "user/guide/stress-life/sn-curves/examples.md" },
-      ] },
-      { "Linear fatigue damage accumulation" = [
-        { Explanation = "user/guide/stress-life/linear-damage/index.md" },
-        { "Worked examples" = "user/guide/stress-life/linear-damage/examples.md" },
-      ] },
-      { "Non-linear fatigue damage accumulation" = [
-        { Explanation = "user/guide/stress-life/nonlinear-damage/index.md" },
-        { "Worked examples" = "user/guide/stress-life/nonlinear-damage/examples.md" },
-      ] },
+      { "S–N curves" = "user/guide/stress-life/sn-curves/index.md" },
+      { "Linear damage" = "user/guide/stress-life/linear-damage/index.md" },
+      { "Nonlinear damage" = "user/guide/stress-life/nonlinear-damage/index.md" },
     ] },
-    { "Crack propagation" = [
+    { "Crack growth" = [
       { Overview = "user/guide/crack-propagation.md" },
-      { "Paris law and its extensions" = [
-        { Explanation = "user/guide/crack-propagation/paris-walker/index.md" },
-        { "Worked examples" = "user/guide/crack-propagation/paris-walker/examples.md" },
-      ] },
-      { "NASGRO law" = [
-        { Explanation = "user/guide/crack-propagation/nasgro/index.md" },
-        { "Worked examples" = "user/guide/crack-propagation/nasgro/examples.md" },
-      ] },
-      { "Crack geometries" = [
-        { Explanation = "user/guide/crack-propagation/geometries/index.md" },
-        { "Worked examples" = "user/guide/crack-propagation/geometries/examples.md" },
-      ] },
-      { "Simplified growth from a cycle spectrum" = [
-        { Explanation = "user/guide/crack-propagation/simplified-growth/index.md" },
-        { "Worked examples" = "user/guide/crack-propagation/simplified-growth/examples.md" },
-      ] },
-      { "Ordered tensile growth" = [
-        { Explanation = "user/guide/crack-propagation/ordered-growth/index.md" },
-        { "Worked examples" = "user/guide/crack-propagation/ordered-growth/examples.md" },
-      ] },
+      { "Paris and Walker" = "user/guide/crack-propagation/paris-walker/index.md" },
+      { "NASGRO law" = "user/guide/crack-propagation/nasgro/index.md" },
+      { "Crack geometries" = "user/guide/crack-propagation/geometries/index.md" },
+      { "Ordered crack growth" = "user/guide/crack-propagation/ordered-growth/index.md" },
     ] },
-    { "Upgrading" = ["user/migrate-v3.md"] },
     { "Background" = [
       "user/additional/01-index.md",
       "user/additional/glossary.md",
@@ -137,7 +84,6 @@ nav = [
       { "Crack growth curves" = "api/material/crack_growth_curve.md" },
     ] },
     { "Geometry" = [
-      { "Generic geometries" = "api/geometry/generic.md" },
       { Cylinders = "api/geometry/cylinder.md" },
     ] },
     { "Stress" = [
@@ -146,7 +92,6 @@ nav = [
     ] },
     { "Damage" = [
       { "Stress-life damage" = "api/damage/stress_life.md" },
-      { "Cycle-counted crack growth" = "api/damage/crack_growth.md" },
       { "Ordered crack growth" = "api/damage/ordered_crack_growth.md" },
     ] },
     { "Plot styling" = "api/styling.md" },

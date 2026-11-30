@@ -1,7 +1,9 @@
-# cylinder
+# Cylindrical crack geometries
 
-!!! abstract "Overview"
+::: py_fatigue.geometry.cylinder.AxialCylinderThroughCrack
 
-    Define the geometry of a cylindrical component for crack-growth analysis.
+::: py_fatigue.geometry.cylinder.CircumferentialCylinderThroughCrack
 
-::: py_fatigue.geometry.cylinder
+::: py_fatigue.geometry.cylinder.CircumferentialCylinderSurfaceCrack
+
+::: py_fatigue.geometry.cylinder.RoundBarSurfaceCrack

@@ -6,19 +6,19 @@ Construct a material curve and choose a damage rule for your stress history.
 
 Construct and plot detail-class, multi-slope, knee-point and finite-endurance curves.
 
-[Explanation](stress-life/sn-curves/index.md) · [Worked examples](stress-life/sn-curves/examples.md)
+[Explanation](stress-life/sn-curves/index.md) · [Worked example](stress-life/sn-curves/index.md#worked-example)
 
 ## Linear fatigue damage accumulation
 
 Calculate and sum Palmgren–Miner damage from counted cycles.
 
-[Explanation](stress-life/linear-damage/index.md) · [Worked examples](stress-life/linear-damage/examples.md)
+[Explanation](stress-life/linear-damage/index.md) · [Worked example](stress-life/linear-damage/index.md#worked-example)
 
 ## Non-linear fatigue damage accumulation
 
 Compare seven formulations and see how changing the block order affects the result.
 
-[Explanation](stress-life/nonlinear-damage/index.md) · [Worked examples](stress-life/nonlinear-damage/examples.md)
+[Explanation](stress-life/nonlinear-damage/index.md) · [Worked example](stress-life/nonlinear-damage/index.md#worked-example)
 
 ### Damage curve approach and Theil
 

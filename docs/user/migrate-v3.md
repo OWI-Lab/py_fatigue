@@ -33,7 +33,6 @@ print(float(damage.sum()))
 | Count or combine stress histories | `CycleCount.from_timeseries()`, `count_a + count_b`, and `solve_lffd()` |
 | Export and reload a cycle histogram | `CycleCount.as_dict()` and `CycleCount.from_rainflow()` |
 | Correct for mean stress or calculate stress–life damage | `CycleCount.mean_stress_correction()`, `calc_pm()`, or the `DataFrame.miner` accessor |
-| Calculate Paris or Walker crack growth | The existing `py_fatigue.damage.crack_growth.get_crack_growth()` with a legacy geometry, or the `DataFrame.cg` accessor |
 
 ## Update code that used Numba helpers
 
@@ -74,7 +73,6 @@ Import each ordered geometry from its structural module. Keep
 | `AxialCylinderThroughCrack`, `CircumferentialCylinderThroughCrack`, `CircumferentialCylinderSurfaceCrack`, `RoundBarSurfaceCrack` | `py_fatigue.geometry.cylinder` |
 | `SphereThroughCrack` | `py_fatigue.geometry.sphere` |
 | `RolledBoltThreadSurfaceCrack` | `py_fatigue.geometry.threaded` |
-| `HollowCylinder`, `InfiniteSurface` | `py_fatigue.geometry` |
 
 The top-level imports of `ParisCurve` and `WalkerCurve` still work.
 To migrate trusted pickle files containing moved classes, load them with

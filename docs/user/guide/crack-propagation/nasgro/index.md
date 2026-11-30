@@ -1,5 +1,7 @@
 # NASGRO law
 
+See the glossary for [NASGRO terminology](../../../additional/glossary.md#nasgro-growth-law).
+
 `NasgroCurve` combines crack closure, the growth threshold and acceleration
 near toughness. For $0\le K_\min<K_\max<K_c$, let
 $R=K_\min/K_\max$, $f=K_\mathrm{op}/K_\max$ and
@@ -56,4 +58,29 @@ Choose `scale="semilogx"` to include zero-growth points.
 · [Newman's crack-opening equation](https://ntrs.nasa.gov/citations/19840050000)
 · [Ordered growth theory](../../../additional/03-understand-ordered-crack-growth.md#nasgro-growth-law).
 
-[Worked examples](examples.md) · [Area overview](../../crack-propagation.md)
+![NASGRO rate at R = 0 between threshold and toughness](../../../../_static/_img/handbook/nasgro.svg)
+
+The long-crack reference rises from the 25 MPa √mm threshold at
+zero stress ratio. The steep upper branch approaches the supplied
+toughness of 500 MPa √mm. The logarithmic rate axis displays positive
+rates.
+
+
+## Worked example
+
+```python
+from py_fatigue.material.crack_growth_curve import NasgroCurve
+
+curve = NasgroCurve(
+    coefficient=1e-10, exponent=2.0, p=0.5, q=1.0, threshold_zero=25.0,
+    threshold_fanning=0.0, toughness=500.0, constraint=2.0, peak_to_flow=0.3,
+)
+rate = curve.get_growth_rate(4.0, 20.0, 100.0)
+delta_k = curve.get_sif(rate, length=4.0, stress_ratio=0.2)
+print(rate, delta_k)  # mm/cycle and MPa √mm
+fig, ax = curve.plot(scale="semilogx")
+```
+
+[Open the notebook](../../../../32-nasgro_growth_rate.html).
+
+<iframe class="docs-notebook" src="../../../../32-nasgro_growth_rate.html" title="NASGRO growth rate" loading="lazy"></iframe>

@@ -966,3 +966,9 @@ body:has(.home-intro) :is(.md-header__topic:nth-child(2), .md-sidebar-button__wr
     width: 100%;
   }
 }
+
+/* Scale every catalog illustration from its shared SVG view box. */
+.handbook-schematics img { width: 100%; max-width: 340px; }
+[data-md-color-scheme="slate"] :is(
+  .handbook-schematics img, img[src*="/_img/handbook/"]
+) { filter: invert(1) hue-rotate(180deg); }

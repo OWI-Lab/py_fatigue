@@ -75,7 +75,15 @@ def build(context: Context) -> None:
     notebook_root = Path("notebooks")
     notebooks = sorted(notebook_root.glob("*.py"))
     notebooks.extend(sorted(notebook_root.glob("tutorials/[0-9][0-9]-*.py")))
+    archived = {
+        "30-legacy_paris_growth.py",
+        "37-afgrow_merc3_growth_sensitivity.py",
+        "20-pipe_paris_growth.py",
+        "40-afgrow_merc3_longeron.py",
+    }
     for notebook in notebooks:
+        if notebook.name in archived:
+            continue
         relative_html = notebook.relative_to(notebook_root).with_suffix(".html")
         destination = Path(DOCS_BUILD_DIR) / relative_html
         destination.parent.mkdir(parents=True, exist_ok=True)

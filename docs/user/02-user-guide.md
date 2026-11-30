@@ -1,4 +1,4 @@
-# Python guide { #user-guide }
+# Handbook { #user-guide }
 
 Use this guide with the v3.1 API. If you are new to Py-Fatigue,
 [calculate your first Miner damage total](01-absolute-noob.md). For changes
@@ -22,18 +22,18 @@ calculations.
 Compare Miner damage and the implemented nonlinear models under
 different load sequences.
 
-## Crack propagation
+## Crack growth
 
 [Choose a curve, geometry and solver](guide/crack-propagation.md).
-Evaluate Paris, Walker and NASGRO rates and reproduce simplified
-and ordered crack growth analyses.
+Evaluate Paris, Walker and NASGRO rates and reproduce
+ordered crack growth analyses.
 
 ## Examples
 
 - [Cycle counting topics and examples](guide/cycle-counting.md)
 - [Mean stress correction topics and examples](guide/mean-stress.md)
 - [Stress-life fatigue topics and examples](guide/stress-life.md)
-- [Crack propagation topics and examples](guide/crack-propagation.md)
+- [Crack growth topics and examples](guide/crack-propagation.md)
 - [Run the example notebooks](examples/08-example-notebooks.md)
 
 [API reference](../api/01-index.md) · [Background and glossary](additional/01-index.md)

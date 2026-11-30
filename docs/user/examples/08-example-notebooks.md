@@ -56,14 +56,12 @@ History plots sample points for display after the full calculation.
 | [20 S–N curves and Miner damage](../../20-sn_curves_and_miner_damage.html) | Build a curve from knee points and see the effect of the endurance limit on life and damage. |
 | [21 Mean stress and equivalent loads](../../21-mean_stress_and_equivalent_loads.html) | Compare corrections, Miner damage, damage equivalent stress, and damage equivalent moment. |
 | [22 Nonlinear damage](../../22-nonlinear_damage.html) | Compare Miner and Pavlou under reversed load orders and plot a Theil effective stress history. |
-| [30 Legacy Paris growth](../../30-legacy_paris_growth.html) | Compare Paris and Walker curves, then propagate an infinite-surface crack and an external cylinder crack. |
 | [31 Plate stress intensity](../../31-plate_stress_intensity.html) | Sketch two plate geometries and compare stress intensities as crack depth changes. |
 | [32 NASGRO growth rate](../../32-nasgro_growth_rate.html) | Sweep intensity up to toughness and compare two fixed stress ratios. |
 | [33 Ordered crack growth](../../33-ordered_crack_growth.html) | Inspect applied stresses, crack dimensions, and peak stress intensities on a shared cycle range. |
 | [34 Synthetic signal to failure](../../34-synthetic_signal_to_failure.html) | Generate a long waveform and follow its ordered cycles to the Miner and crack-growth limits. |
 | [35 Through-crack growth](../../35-through_crack_growth.html) | Propagate center and edge plate cracks under the same loads and compare their initial and final profiles. |
 | [36 Surface-crack growth](../../36-surface_crack_growth.html) | Compare a semi-elliptical plate crack with an SC07 round-bar crack under the same tensile blocks. Plot their depth histories and crack-front profiles. |
-| [37 AFGROW MERC-3 crack-growth sensitivity](../../37-afgrow_merc3_growth_sensitivity.html) | Compare the native Paris solver with a closed-form life and reconstruct the handbook longeron life from digitized geometry factors. |
 | [38 AFGROW FAC-1 stress-intensity history](../../38-afgrow_fac1_sif_history.html) | Reconstruct the combined stress intensity for bypass tension and pin bearing and compare published finite-element and NASGRO results. |
 
 The examples draw on workflows in the original OWI-Lab tutorials. They use
@@ -79,9 +77,7 @@ initial and final crack profiles. Each analysis includes a seeded
 | Tutorial | Analysis |
 | --- | --- |
 | [10 Tube in bending](../../tutorials/10-tubular_stress_life.html) | Convert bending moments to stress, aggregate rainflow counts, and compare Miner damage and equivalent loads with an S–N curve. |
-| [20 External pipe crack](../../tutorials/20-pipe_paris_growth.html) | Convert axial force to stress and propagate a crack in a hollow cylinder with the Paris law. |
 | [30 Through and surface cracks in a plate](../../tutorials/30-ordered_plate_crack_growth.html) | Compare the crack dimensions, stress intensities, and stop conditions under the same ordered loads. |
-| [40 AFGROW MERC-3 longeron](../../tutorials/40-afgrow_merc3_longeron.html) | Compare handbook lives, independent integration and Py-Fatigue for three geometry-factor curves. |
 | [41 AFGROW FAC-1 loaded hole](../../tutorials/41-afgrow_fac1_loaded_hole.html) | Check Py-Fatigue against the handbook stress intensities and independently integrate an illustrative crack-growth history. |
 | [42 AFGROW blend-out repair](../../tutorials/42-afgrow_blend_out_repair.html) | Compare the life of a repaired edge crack against the handbook's reported and printed calculations. |
 

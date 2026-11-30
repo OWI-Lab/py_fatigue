@@ -11,31 +11,31 @@ Use the same stress units for inputs and material strength.
 
 Apply the compression relief allowed for the selected fatigue detail.
 
-[Explanation](mean-stress/dnv/index.md) · [Worked examples](mean-stress/dnv/examples.md)
+[Explanation](mean-stress/dnv/index.md) · [Worked example](mean-stress/dnv/index.md#worked-example)
 
 ## Walker
 
 Use a fitted exponent to combine maximum stress and stress amplitude.
 
-[Explanation](mean-stress/walker/index.md) · [Worked examples](mean-stress/walker/examples.md)
+[Explanation](mean-stress/walker/index.md) · [Worked example](mean-stress/walker/index.md#worked-example)
 
 ## Smith–Watson–Topper
 
 Calculate the stress-only equivalent of the Smith–Watson–Topper parameter.
 
-[Explanation](mean-stress/swt/index.md) · [Worked examples](mean-stress/swt/examples.md)
+[Explanation](mean-stress/swt/index.md) · [Worked example](mean-stress/swt/index.md#worked-example)
 
 ## Goodman–Haigh
 
 Translate cycles to the fully reversed reference ratio.
 
-[Explanation](mean-stress/goodman-haigh/index.md) · [Worked examples](mean-stress/goodman-haigh/examples.md)
+[Explanation](mean-stress/goodman-haigh/index.md) · [Worked example](mean-stress/goodman-haigh/index.md#worked-example)
 
 ## Inverse Goodman–Haigh
 
 Translate cycles to a specified ratio on the same constant-life curve.
 
-[Explanation](mean-stress/inverse-goodman-haigh/index.md) · [Worked examples](mean-stress/inverse-goodman-haigh/examples.md)
+[Transform to another load ratio](mean-stress/goodman-haigh/index.md#transform-to-another-load-ratio).
 
 ## Compare corrections
 

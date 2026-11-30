@@ -53,7 +53,6 @@ intensity samples to evaluate a NASGRO curve.
 | `CycleCount` | Rainflow histogram. Use `plot_type` to select the axes. |
 | `SNCurve`, `ParisCurve`, `WalkerCurve`, `NasgroCurve` | The material curve, including any supplied measurement overlay for S–N, Paris, or Walker curves. |
 | Plate, cylinder and infinite-surface geometries | A sketch using the dimensions supplied to the geometry. |
-| `CalcCrackGrowth` from `get_crack_growth` | Crack depth recorded at the start of each legacy step. |
 | `GrowthResult` from `simulate_crack_growth` | Accepted crack dimensions against cumulative cycles. |
 | `df.miner` and `df.gassner` | Contributions by stress range after calculating Miner damage or Gassner shift factors. |
 
@@ -254,82 +253,20 @@ print(f"damage from signal: {sum(damage)}")
 print(f"damage from matrix: {sum(damage_d)}")
 ```
 
-### Crack growth
-
-A crack growth simulation necessitates of three ingredients (objects):
-
-- Cycle-counted stress history
-- Crack growth curve (e.g. Paris' law)
-- Crack geometry
-
-#### Paris' curve definition
-
-``` python
-SLOPE = np.array([2.88, 5.1, 8.16, 5.1, 2.88])
-INTER = np.array([1E-16, 1E-20, 1E-27, 1E-19, 1E-13])
-THRESHOLD = 20
-CRITICAL = 2000
-pc = pf.ParisCurve(slope=SLOPE, intercept=INTER, threshold=THRESHOLD,
-                   critical=CRITICAL, norm="The norm",
-                   environment="Environment", curve="nr.")
-paris_figure, paris_axis = pc.plot()
-plot_views(paris_figure)
-```
-
-#### Crack geometry definition
-
-``` python
-geo = pf.geometry.HollowCylinder(
-  initial_depth=5.,
-  thickness=10.,
-  height=30.,
-  outer_diameter=30.,
-  crack_position="external"
-)
-geo
-```
-
-#### Crack growth analysis
-
-``` python
-cg = pf.damage.crack_growth.get_crack_growth(
-  cycle_count, pc, geo, express_mode=True
-)
-print(f"Cycles to end: {int(cg.final_cycles)}")
-```
-
-``` python
-cg_d = pf.damage.crack_growth.get_crack_growth(
-  cycle_count_d, pc, geo, express_mode=True
-)
-print(f"Cycles to end: {int(cg_d.final_cycles)}")
-```
-
-``` python
-growth_figure, growth_axis = plt.subplots()
-growth_rows = display_indices(cg_d.crack_depth.size)
-growth_axis.plot(np.cumsum(cg_d.count_cycle)[growth_rows], cg_d.crack_depth[growth_rows])
-growth_axis.set(xlabel="Cumulative cycles", ylabel="Crack size, mm")
-plot_views(growth_figure)
-```
-
 ### Working with pandas DataFrames
 
-It's possible to translate the CycleCount object to a pandas DataFrame and use the implemented accessors `py_fatigue.damage.stress_life.PalmgrenMiner` (`miner`) and `py_fatigue.damage.crack_growth.CrackGrowth` (`cg`) to perform the stress-life and propagation analyses as shown above.
+It's possible to translate the CycleCount object to a pandas DataFrame and use its `miner` accessor to calculate stress-life damage.
 
 ``` python
 df = cycle_count.to_df()
 
 # Stress-life
 df.miner.damage(sn_curve=c_air)
-# Crack-growth
-df.cg.calc_growth(cg_curve=pc, crack_geometry=geo)
 df.head()
 ```
 
 The plots show a sample of the calculated rows. The damage plot includes
-the largest stress range and largest damage contribution. The crack
-history includes the first and last rows.
+the largest stress range and largest damage contribution.
 
 ``` python
 damage_rows = np.union1d(
@@ -338,11 +275,4 @@ damage_rows = np.union1d(
 )
 damage_figure, damage_axis = df.iloc[damage_rows].miner.plot_histogram()
 plot_views(damage_figure)
-```
-
-``` python
-accessor_axis = df.iloc[display_indices(len(df))].plot(
-    kind="scatter", x="cumul_cycle", y="crack_depth", s=2
-)
-plot_views(accessor_axis.figure)
 ```

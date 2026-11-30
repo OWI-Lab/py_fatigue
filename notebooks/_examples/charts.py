@@ -82,7 +82,7 @@ function styleCharts() {
     chart.setOption({
       backgroundColor: "transparent",
       textStyle: text,
-      title: { textStyle: text },
+      title: { textStyle: { ...text, fontSize: 13, fontWeight: "normal" } },
       legend: { textStyle: text },
       tooltip: { textStyle: text, backgroundColor: dark ? "#202a36" : "#fcfcfb" },
       toolbox: { iconStyle: { borderColor: ink } },

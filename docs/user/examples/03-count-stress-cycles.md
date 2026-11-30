@@ -293,11 +293,8 @@ samples already represent stress in MPa, use
 generated acceleration or force into stress using your own model before
 cycle counting.
 
-Supply either count directly to `get_crack_growth(count, paris_curve,
-geometry)` for Paris crack growth with a curve in MPa √mm and dimensions
-in mm. For [ordered NASGRO propagation](07-ordered-crack-growth.md),
-supply the tensile extrema and cycle counts as explicit `LoadBlock`
-instances.
+For [ordered crack growth](07-ordered-crack-growth.md), preserve the
+sequence and supply tensile stress extrema as explicit load blocks.
 
 ## Worked notebook
 

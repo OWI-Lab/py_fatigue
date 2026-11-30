@@ -1,5 +1,12 @@
 # Goodman–Haigh
 
+For each cycle use the [mean stress](../../../additional/glossary.md#mean-stress)
+$M$ and [stress amplitude](../../../additional/glossary.md#stress-amplitudes)
+$A=\Delta\sigma/2$. The extrema are $\sigma_{\max}=M+A$ and
+$\sigma_{\min}=M-A$. The [load ratio](../../../additional/glossary.md#load-ratio)
+is $R=(M-A)/(M+A)$ when $M+A\ne0$. For $R\ne1$,
+$M=A(1+R)/(1-R)$. Use the same stress units for all inputs.
+
 For an ultimate tensile strength $S_u$ and exponent $h$, translate a cycle
 to the fully reversed condition ($R=-1$) by calculating
 
@@ -21,4 +28,80 @@ amplitude as the corrected range.
 
 [Mean stress API](../../../../api/stress/mean_stress.md).
 
-[Worked examples](examples.md) · [Area overview](../../mean-stress.md)
+## Transform to another load ratio
+
+For a fixed reference strength $S$ and exponent $h$, equal-life cycles
+share a fully reversed amplitude $A_{-1}$. For input amplitude $A_i$ and
+mean $M_i$, and output amplitude $A_o$ and mean $M_o$,
+
+$$
+\frac{A_i}{1-(M_i/S)^h}
+=A_{-1}
+=\frac{A_o}{1-(M_o/S)^h},
+\qquad
+M_o=k_o A_o,\quad k_o=\frac{1+R_o}{1-R_o}.
+$$
+
+With $R_o=-1$, $k_o=0$ and $A_o=A_{-1}$. For $h=1$, substitute $M_o$
+and solve explicitly. For general $h$, solve the scalar residual below.
+
+$$
+A_o=\frac{1}{A_{-1}^{-1}+k_o/S}\quad(h=1),
+\qquad
+F(A_o)=A_o+A_{-1}\left(\frac{k_o A_o}{S}\right)^h-A_{-1}=0.
+$$
+
+For Gerber ($h=2$), this is a quadratic in $A_o$. The general API path
+uses the native numerical solver. Work in a domain where the powers
+are real and the constant-life denominator is positive. The example
+uses tensile maxima and $-1\le R_o<1$. A nonlinear transform bypasses
+the root solve for a nonpositive input maximum. For a single corrected
+spectrum, pass a single ratio to `mean_stress_correction`. The lower-level
+function accepts several ratios and returns arrays with one row per
+supplied ratio and one column per cycle. Recover the range and extrema
+from $\Delta\sigma_o=2A_o$ and $M_o\pm A_o$.
+
+![Goodman–Haigh at fixed input amplitude](../../../../_static/_img/handbook/goodman-haigh.svg)
+
+The dot at zero mean on each curve is its fully reversed amplitude. Transform inversely by moving along the same curve until its mean-to-amplitude ratio equals the target value.
+
+## Worked example
+
+These four cycles represent an already resolved spectrum. The example
+uses MPa for ranges, means, and strength.
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+from py_fatigue import CycleCount
+
+spectrum = CycleCount(
+    count_cycle=np.array([1.0, 2.0, 1.0, 1.0]),
+    stress_range=np.array([30.0, 60.0, 50.0, 60.0]),
+    mean_stress=np.array([-10.0, -10.0, 30.0, 65.0]),
+    lffd_solved=True,
+)
+corrected = spectrum.mean_stress_correction("goodman", ult_s=400.0, r_out=-1.0)
+fig, ax = plt.subplots()
+ax.scatter(spectrum.mean_stress, spectrum.stress_range, label="Original")
+ax.scatter(corrected.mean_stress, corrected.stress_range, label="Corrected")
+ax.set(xlabel="Mean stress (MPa)", ylabel="Stress ordinate (MPa)")
+ax.legend()
+```
+
+All corrected means are zero at the fully reversed reference ratio.
+
+## Inverse example
+
+```python
+from py_fatigue.mean_stress.corrections import goodman_haigh_mean_stress_correction
+
+amplitude, mean = goodman_haigh_mean_stress_correction(
+    [40.0, 80.0], [50.0, 90.0], [-1.0, 0.2], 400.0, 2.0
+)
+print(2 * amplitude, mean)
+```
+
+[Open lesson 21](../../../../21-mean_stress_and_equivalent_loads.html). The notebook applies the corrections to a combined spectrum and compares the resulting Miner damage and equivalent loads.
+
+<iframe class="docs-notebook" src="../../../../21-mean_stress_and_equivalent_loads.html" title="Worked mean stress corrections" loading="lazy"></iframe>

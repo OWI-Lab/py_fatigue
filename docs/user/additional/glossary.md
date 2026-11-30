@@ -81,13 +81,9 @@ A load block is a repeated pair of stress extrema and its cycle count.
 A termination records why the ordered solver stopped. See
 [ordered loads and stop reasons](03-understand-ordered-crack-growth.md#ordered-load-block-and-termination).
 
-## Tabulated geometry factor
+<span id="tabulated-geometry-factor"></span>
 
-[`TabulatedGeometryFactor`][py_fatigue.geometry.generic.TabulatedGeometryFactor]
-interpolates a dimensionless $Y$ against one growing crack dimension in
-[`get_crack_growth`][py_fatigue.damage.crack_growth.get_crack_growth]. The
-last tabulated depth is a geometry limit. See the
-[MERC-3 comparison](../../tutorials/40-afgrow_merc3_longeron.html).
+[Supported crack geometries](../guide/crack-propagation/geometries/index.md).
 
 ## Cycle-counting
 

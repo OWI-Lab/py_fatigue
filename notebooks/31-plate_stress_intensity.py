@@ -131,12 +131,6 @@ def geometry_gallery(mo):
     from base64 import b64encode
     from io import BytesIO
     from matplotlib import pyplot as gallery_plt
-    from py_fatigue.geometry import (
-        Cylinder,
-        HollowCylinder,
-        InfiniteSurface,
-        TabulatedGeometryFactor,
-    )
     from py_fatigue.geometry.cylinder import (
         AxialCylinderThroughCrack,
         CircumferentialCylinderSurfaceCrack,
@@ -165,20 +159,6 @@ def geometry_gallery(mo):
         "SC07": RoundBarSurfaceCrack(20.0, 2.0),
         "SC08": RolledBoltThreadSurfaceCrack(12.0, 10.0, 1.5),
         "SC11": HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 2),
-        "Infinite surface": InfiniteSurface(initial_depth=1.0),
-        "Hollow cylinder": HollowCylinder(
-            initial_depth=1.0,
-            outer_diameter=100.0,
-            thickness=10.0,
-            height=100.0,
-            crack_position="external",
-        ),
-        "Solid cylinder": Cylinder(
-            initial_depth=1.0, diameter=20.0, height=10.0
-        ),
-        "Tabulated factor": TabulatedGeometryFactor(
-            1.5, [1.0, 2.0], [1.2, 1.3]
-        ),
     }
     gallery = {}
     for case, shape in geometry_cases.items():
@@ -191,10 +171,7 @@ def geometry_gallery(mo):
         ).style({"filter": "var(--notebook-plot-filter, none)"})
         gallery_plt.close(figure)
         details = f"`{shape!r}`"
-        if case[:2] in {"TC", "SC"}:
-            details += (
-                f"\n\nK at 45 MPa · {shape.stress_intensity(45.0)} MPa √mm"
-            )
+        details += f"\n\nK at 45 MPa · {shape.stress_intensity(45.0)} MPa √mm"
         gallery[case] = mo.vstack([mo.md(details), image])
 
     mo.vstack(
