@@ -21,9 +21,8 @@ ECharts tab loads Apache ECharts from jsDelivr.
 
 Several lessons also run a **3,000,000-cycle** example using peaks from
 `py_fatigue.testing.get_random_data`. History plots sample the calculated
-results for display. The long surface-crack example uses the first
-**300,000 cycles** in the browser to fit in memory. Its saved output uses
-the full history.
+results for display. [Run long calculations locally](#run-long-calculations-locally),
+including the full surface-crack history, or open their saved results.
 
 | Lesson | What it teaches | Saved output |
 | --- | --- | --- |
@@ -58,7 +57,10 @@ initial and final crack profiles. Each analysis includes a seeded
 | [AFGROW FAC-1 loaded hole](../notebooks/browser/index.html#afgrow-fac1-loaded-hole) | Check Py-Fatigue against the handbook stress intensities and independently integrate an illustrative crack-growth history. | [View](../notebooks/tutorials/afgrow-fac1-loaded-hole.html) |
 | [AFGROW blend-out repair](../notebooks/browser/index.html#afgrow-blend-out-repair) | Compare the life of a repaired edge crack against the handbook's reported and printed calculations. | [View](../notebooks/tutorials/afgrow-blend-out-repair.html) |
 
-To edit the source files locally, use the marimo editor.
+## Run long calculations locally
+
+Use a local Python environment with enough memory to hold the full
+simulation histories. Open the source notebooks in the marimo editor.
 
 ```bash
 uv run --no-sync marimo edit notebooks

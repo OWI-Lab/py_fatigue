@@ -110,7 +110,7 @@ def export_browser_notebooks(
                     ),
                     code,
                 )
-            # The standalone editor uses marimo's own stylesheet.
+            # The staged source cannot resolve its original CSS path.
             code = re.sub(r'css_file="[^"]+",?', "", code)
             notebook = directory / f"{slug}.py"
             notebook.write_text(metadata + code, encoding="utf-8")
@@ -138,11 +138,22 @@ def export_browser_notebooks(
             )
             if not replaced:
                 raise ValueError(f"No marimo output limit found in {page}")
+            html = html.replace(
+                '<html lang="en">',
+                '<html lang="en" class="docs-browser-notebook">',
+                1,
+            )
+            html = html.replace(
+                "</head>",
+                '<link rel="stylesheet" href="../../stylesheets/custom.css">\n'
+                "</head>",
+                1,
+            )
             page.write_text(html, encoding="utf-8")
 
     navigation = "\n".join(
         f'<a id="{slug}" href="#{slug}" data-notebook="{slug}.html">'
-        f"{escape(title)}</a>"
+        f"<span>{escape(title)}</span></a>"
         for title, slug in links
     )
     template = Path(__file__).with_name("notebook_workspace.html")

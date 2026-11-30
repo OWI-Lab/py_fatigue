@@ -294,6 +294,7 @@
 .docs-page-index ul { margin: 0; padding: 0; list-style: none; }
 .docs-page-index a { display: block; }
 .docs-page-index a:hover { color: var(--md-typeset-a-color); }
+.workspace-brand { background: var(--docs-lockup) left center / contain no-repeat; }
 
 .docs-sidebar-panel { display: contents; }
 
@@ -472,7 +473,7 @@
   content: "";
 }
 .dashboard-tabbar--ruled [role="tab"] + [role="tab"]::before,
-.md-header__inner .md-tabs__item + .md-tabs__item > a::before {
+:is(.md-header__inner, .workspace-tabs) .md-tabs__item + .md-tabs__item > a::before {
   position: absolute;
   inset: 0 auto 0 -3px;
   width: 5px;
@@ -483,7 +484,7 @@
   pointer-events: none;
 }
 .dashboard-tabbar--ruled [role="tab"] + [role="tab"]:nth-of-type(odd)::before,
-.md-header__inner .md-tabs__item:nth-child(odd):not(:first-child) > a::before {
+:is(.md-header__inner, .workspace-tabs) .md-tabs__item:nth-child(odd):not(:first-child) > a::before {
   background-position: center, center calc(100% - 2px);
 }
 .dashboard-tabbar--ruled [role="tab"]:focus-visible { outline: none; }

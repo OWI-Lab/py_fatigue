@@ -43,8 +43,8 @@
 body { background: transparent; }
 
 /* Match the Handbook's 0.75rem prose on its 115% root. */
-.docs-embedded-notebook { font-size: 86.25%; }
-.docs-embedded-notebook body { color-scheme: inherit; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) { font-size: 86.25%; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) body { color-scheme: inherit; }
 
 .docs-embedded-notebook #root > .contents > .absolute {
   position: static;
@@ -81,9 +81,11 @@ html:has(marimo-server-token[data-token="static"])
   padding: 0;
 }
 
-.docs-embedded-notebook .markdown h1 { font-size: 1.5rem; }
-.docs-embedded-notebook .markdown h2 { font-size: 1.33rem; }
-.docs-embedded-notebook .markdown h3 { font-size: 1.17rem; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) .markdown h1 { font-size: 1.5rem; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) .markdown h2 { font-size: 1.33rem; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) .markdown h3 { font-size: 1.17rem; }
+.docs-browser-notebook .markdown strong { color: inherit; }
+.docs-browser-notebook .markdown a { color: var(--link); }
 
 [data-docs-theme="light"] { --notebook-color-scheme: light; }
 

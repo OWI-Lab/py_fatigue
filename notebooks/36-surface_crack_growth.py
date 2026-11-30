@@ -225,49 +225,62 @@ def long_case(
     LoadBlock,
     curve,
     geometry,
+    mo,
     plt,
     simulate_crack_growth,
     surface_cases,
 ):
     import sys
 
-    from _examples.synthetic import (
-        MINIMUM_STRESS,
-        long_case_view,
-        synthetic_peaks,
-    )
-
-    peaks = synthetic_peaks()
     if sys.platform == "emscripten":
-        # shortcut: bound browser memory until growth histories can be streamed.
-        peaks = peaks[:300_000]
-    schedule = [LoadBlock(MINIMUM_STRESS, float(peak), 1.0) for peak in peaks]
-    long_fig, _axes = plt.subplots(2, 2, figsize=(10, 8), layout="constrained")
-    _summary = []
-    for (_name, _geometry), _ax in zip(
-        {"SC01 · Plate": geometry, **surface_cases}.items(), _axes.flat
-    ):
-        _result = simulate_crack_growth(
-            _geometry,
-            curve,
-            schedule,
-            max_cycle_step=1.0,
-            length_tolerance=1e-6,
-            cycle_tolerance=1e-4,
-            max_trials=2 * len(schedule),
+        _output = mo.md("""
+            ## Long synthetic signal
+
+            Run this calculation in a local Python environment with enough
+            memory for the full crack histories.
+            [Run locally](../../user/notebooks.html#run-long-calculations-locally)
+            or [view the saved results](../surface-crack-growth.html).
+            """)
+    else:
+        from _examples.synthetic import (
+            MINIMUM_STRESS,
+            long_case_view,
+            synthetic_peaks,
         )
-        _geometry.plot(ax=_ax, result=_result)
-        _summary.append(
-            f"- **{_name}** · {_result.final_cycles:,.2f} cycles, "
-            f"{_result.termination.replace('_', ' ')}."
+
+        peaks = synthetic_peaks()
+        schedule = [
+            LoadBlock(MINIMUM_STRESS, float(peak), 1.0) for peak in peaks
+        ]
+        long_fig, _axes = plt.subplots(
+            2, 2, figsize=(10, 8), layout="constrained"
         )
-    long_case_view(
-        long_fig,
-        f"Apply up to **{peaks.size:,} tensile cycles** to each geometry in "
-        "their generated order, and compare the last accepted profiles.\n\n"
-        + "\n".join(_summary),
-        height="1640px",
-    )
+        _summary = []
+        for (_name, _geometry), _ax in zip(
+            {"SC01 · Plate": geometry, **surface_cases}.items(), _axes.flat
+        ):
+            _result = simulate_crack_growth(
+                _geometry,
+                curve,
+                schedule,
+                max_cycle_step=1.0,
+                length_tolerance=1e-6,
+                cycle_tolerance=1e-4,
+                max_trials=2 * len(schedule),
+            )
+            _geometry.plot(ax=_ax, result=_result)
+            _summary.append(
+                f"- **{_name}** · {_result.final_cycles:,.2f} cycles, "
+                f"{_result.termination.replace('_', ' ')}."
+            )
+        _output = long_case_view(
+            long_fig,
+            f"Apply up to **{peaks.size:,} tensile cycles** to each geometry in "
+            "their generated order, and compare the last accepted profiles.\n\n"
+            + "\n".join(_summary),
+            height="1640px",
+        )
+    _output
 
 
 if __name__ == "__main__":

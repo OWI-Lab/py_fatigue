@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.assemble_docs import assemble_site
+from scripts.assemble_docs import ARCHIVED_NOTEBOOKS, assemble_site
 
 
 def test_publish_stable_and_candidate(tmp_path: Path) -> None:
@@ -86,3 +86,41 @@ def test_publish_documentation_redirects(tmp_path: Path) -> None:
     assert (
         site / "3.0.0rc1/user/mcp.html"
     ).read_text() == "Historical MCP page"
+
+
+def test_publish_renamed_crack_growth_links(tmp_path: Path) -> None:
+    published = tmp_path / "published"
+    archive = published / "3.0.0"
+    archive.mkdir(parents=True)
+    (archive / "index.html").write_text("Archived docs")
+    for name in ARCHIVED_NOTEBOOKS:
+        path = archive / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("Archived notebook")
+
+    build = tmp_path / "build"
+    (build / "api/damage").mkdir(parents=True)
+    (build / "api/material").mkdir()
+    (build / "index.html").write_text("Current docs")
+    (build / "api/damage/crack-growth.html").write_text("Crack growth")
+    (build / "api/material/crack_growth_curve.html").write_text("Material")
+
+    site = tmp_path / "site"
+    assemble_site(published, build, site, "3.1.0", stable=True)
+
+    for root in (site, site / "3.1.0"):
+        for name in ARCHIVED_NOTEBOOKS:
+            alias = root / name
+            href = alias.read_text().split('href="', 1)[1].split('"', 1)[0]
+            assert (alias.parent / href).resolve() == site / "3.0.0" / name
+        alias = root / "api/damage/ordered_crack_growth.html"
+        assert 'href="crack-growth.html"' in alias.read_text()
+        assert (
+            '"#py_fatigue.crack_growth.NasgroCurve": '
+            '["../material/crack_growth_curve.html", '
+            '"#py_fatigue.material.crack_growth_curve.NasgroCurve"]'
+        ) in alias.read_text()
+        assert (
+            '"#py_fatigue.material.crack_growth_curve.NasgroCurve.get_growth_rate"'
+            in alias.read_text()
+        )

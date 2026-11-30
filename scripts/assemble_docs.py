@@ -74,11 +74,31 @@ MCP_MOVES = {
     "user/examples/mcp-hosted.html": "mcp/analyze-stress-history.html",
     "user/examples/mcp-fatigue.html": "mcp/analyze-local-csv.html",
 }
-MCP_MOVED_FRAGMENTS = {
+ARCHIVED_NOTEBOOKS = (
+    "30-legacy_paris_growth.html",
+    "37-afgrow_merc3_growth_sensitivity.html",
+    "tutorials/20-pipe_paris_growth.html",
+    "tutorials/40-afgrow_merc3_longeron.html",
+)
+MOVED_FRAGMENTS = {
+    "api/damage/crack_growth.html": {
+        "crack_growth": ("api/damage/crack-growth.html", "crack-growth"),
+        "py_fatigue.damage.crack_growth": (
+            "api/damage/crack-growth.html",
+            "crack-growth",
+        ),
+    },
+    "api/damage/ordered_crack_growth.html": {
+        f"py_fatigue.crack_growth.NasgroCurve{suffix}": (
+            "api/material/crack_growth_curve.html",
+            f"py_fatigue.material.crack_growth_curve.NasgroCurve{suffix}",
+        )
+        for suffix in ("", "-functions", ".get_growth_rate", ".plot")
+    },
     "user/mcp.html": {
-        "connect-codex": ("run-locally", "connect-a-stdio-client"),
+        "connect-codex": ("mcp/run-locally.html", "connect-a-stdio-client"),
         **{
-            anchor: ("tool-reference", anchor)
+            anchor: ("mcp/tool-reference.html", anchor)
             for anchor in (
                 "count-cycles",
                 "calculate-miner-damage",
@@ -88,7 +108,7 @@ MCP_MOVED_FRAGMENTS = {
         },
     },
     "user/examples/mcp-hosted.html": {
-        anchor: ("connect-hosted", anchor)
+        anchor: ("mcp/connect-hosted.html", anchor)
         for anchor in (
             "load-your-token",
             "connect-your-client",
@@ -135,8 +155,8 @@ def add_version_picker(site: Path) -> None:
         )
 
 
-def add_doc_redirects(root: Path) -> None:
-    """Preserve moved paths and deep links within the same docs version."""
+def add_doc_redirects(root: Path, *, archive: Path | None = None) -> None:
+    """Preserve moved pages, deep links, and available archived notebooks."""
     moves = {
         **PAGE_MOVES,
         "user/additional/01-index.html": "user/handbook.html",
@@ -147,18 +167,20 @@ def add_doc_redirects(root: Path) -> None:
         },
         **MCP_MOVES,
     }
-    for old, new in moves.items():
+    targets = {old: root / new for old, new in moves.items()}
+    if archive is not None:
+        targets.update({name: archive / name for name in ARCHIVED_NOTEBOOKS})
+    for old, target in targets.items():
         alias = root / old
-        target = root / new
         if alias.exists() or not target.is_file():
             continue
         relative = os.path.relpath(target, alias.parent)
         fragments = {
             f"#{old_anchor}": [
-                os.path.relpath(root / "mcp" / f"{page}.html", alias.parent),
+                os.path.relpath(root / page, alias.parent),
                 f"#{anchor}",
             ]
-            for old_anchor, (page, anchor) in MCP_MOVED_FRAGMENTS.get(
+            for old_anchor, (page, anchor) in MOVED_FRAGMENTS.get(
                 old, {}
             ).items()
         }
@@ -207,10 +229,11 @@ def assemble_site(
             shutil.copy2(entry, destination)
 
     shutil.copytree(build, site / version)
-    add_doc_redirects(site / version)
+    archive = site / "3.0.0"
+    add_doc_redirects(site / version, archive=archive)
     if stable:
         shutil.copytree(build, site, dirs_exist_ok=True)
-        add_doc_redirects(site)
+        add_doc_redirects(site, archive=archive)
         stable_version = version
 
     versions = sorted(
