@@ -396,8 +396,6 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
     amp_out = np.zeros((len(r_out), len(initial_guess)))
     mean_out = np.zeros_like(amp_out)
     batch_input = None
-    bypass: np.ndarray
-    uncorrected: np.ndarray
     for r_out_val in r_out:
         if r_out_val == -1:
             # amp_out.append(
@@ -421,21 +419,19 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
             )
             continue
         if batch_input is None:
-            active = mean_in + amp_in > 0
-            bypass = ~active
-            # Clip bypassed amplitudes in their original NumPy dtype.
-            uncorrected = np.clip(amp_in[bypass], 0.0, ult_s)
             batch_input = (
                 np.asarray(initial_guess, dtype=np.float64),
                 np.asarray(amp_in, dtype=np.float64),
                 np.asarray(r_in, dtype=np.float64),
-                active,
+                mean_in + amp_in > 0,
             )
         corrected = solve_goodman_batch(
             *batch_input, (r_out_val, ult_s, correction_exponent)
         )
         np.clip(corrected, 0.0, ult_s, out=corrected)
-        corrected[bypass] = uncorrected
+        bypass = ~batch_input[-1]
+        # Clip bypassed amplitudes in their original NumPy dtype.
+        corrected[bypass] = np.clip(amp_in[bypass], 0.0, ult_s)
         amp_out[r_out == r_out_val, :] = corrected
         mean_out[r_out == r_out_val, :] = (
             amp_out[r_out == r_out_val, :] * (1 + r_out_val) / (1 - r_out_val)
