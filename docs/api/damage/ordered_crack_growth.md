@@ -218,9 +218,15 @@ and output history.
 The numerical suite checks the source equations, tables and interpolation
 domains separately from published engineering comparisons. TC01 has a
 published life comparison, and SC01 has predicted shape and pre-breakthrough
-depth histories. The other cases have the stress-intensity evidence cited
-above. Version-specific NASGRO parity requires matched inputs and outputs
-from an identified program build and remains unverified.
+depth histories. For SC07, an independent integration of the published FNK rate law
+reproduces the rounded FLAGRO-to-measured life ratios for three tensile
+specimens in Table 12. The reported ratios range from 0.89 to 1.39.
+This comparison uses the historical material law and does not validate
+the current NASGRO propagation law against those specimens. The other
+cases have the stress-intensity evidence cited above. Version-specific
+NASGRO parity requires matched inputs and outputs from an identified
+program build and remains unverified.
+[NASA TM-102165, Table 12](https://ntrs.nasa.gov/api/citations/19910009960/downloads/19910009960.pdf#page=29)
 
 ::: py_fatigue.crack_growth
 

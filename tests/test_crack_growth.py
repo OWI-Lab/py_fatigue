@@ -580,6 +580,71 @@ def test_sc07_tensile_intensity_against_flagro_reference() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "stress, initial, final, measured_life, flagro_ratio",
+    [
+        (23.57, 0.0421, 0.1317, 200014, 1.39),
+        (18.82, 0.0637, 0.2780, 380855, 1.11),
+        (15.64, 0.0657, 0.2030, 787332, 0.89),
+    ],
+    ids=["RD-1T", "RD-2T", "RD-3T"],
+)
+def test_sc07_geometry_against_flagro_life_prediction(
+    stress: float,
+    initial: float,
+    final: float,
+    measured_life: int,
+    flagro_ratio: float,
+) -> None:
+    """Use the separate FNK law in NASA TM-102165 to check SC07 life.
+
+    Table 12 gives measured lives and FLAGRO-to-measured ratios. Equations
+    (2)–(9) and Table 10 define the Ti-6Al-4V rate law in inch/ksi units.
+    The published prediction ratio is rounded to two decimal places.
+    """
+    inch = 25.4
+    ksi = 6.894757293
+    diameter = 0.9
+    ratio = 0.1
+    constraint = 2.0
+    peak_to_flow = 0.3
+    opening_zero = (
+        0.825 - 0.34 * constraint + 0.05 * constraint**2
+    ) * math.cos(math.pi * peak_to_flow / 2) ** (1 / constraint)
+    opening_linear = (0.415 - 0.071 * constraint) * peak_to_flow
+    opening_cubic = 2 * opening_zero + opening_linear - 1
+    opening_quadratic = 1 - opening_zero - opening_linear - opening_cubic
+    opening = (
+        opening_zero
+        + opening_linear * ratio
+        + opening_quadratic * ratio**2
+        + opening_cubic * ratio**3
+    )
+    threshold = 3.5 * 4 / math.pi * math.atan(1 - ratio)
+
+    depths = np.linspace(initial, final, 1001)
+    intensity = np.array(
+        [
+            RoundBarSurfaceCrack(
+                diameter * inch, depth * inch
+            ).stress_intensity(stress * ksi)
+            / (ksi * math.sqrt(inch))
+            for depth in depths
+        ]
+    )
+    delta = (1 - ratio) * intensity
+    rate = (
+        2.42e-9
+        * ((1 - max(ratio, opening)) * intensity) ** 3.007
+        * (1 - threshold / delta) ** 0.25
+        / (1 - intensity / 75.0) ** 0.75
+    )
+    increment = np.diff(depths) * (1 / rate[:-1] + 1 / rate[1:]) / 2
+    assert increment.sum() / measured_life == pytest.approx(
+        flagro_ratio, abs=0.005
+    )
+
+
 def test_sc07_propagates_depth_and_rejects_diameter_midpoint() -> None:
     crack = RoundBarSurfaceCrack(100.0, 4.0)
     result = simulate_crack_growth(
