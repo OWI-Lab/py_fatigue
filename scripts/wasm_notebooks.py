@@ -13,6 +13,62 @@ from invoke import Context
 from marimo._pyodide.pyodide_constraints import PYODIDE_VERSION
 from packaging.version import Version
 
+NOTEBOOK_TOPICS = {
+    None: ("getting-started", "development-guide"),
+    "Cycle counting": ("rainflow-counting", "cycle-count-aggregation"),
+    "Mean stress correction": ("mean-stress-and-equivalent-loads",),
+    "Stress-life fatigue": (
+        "sn-curves-and-miner-damage",
+        "nonlinear-damage",
+        "tubular-stress-life",
+    ),
+    "Crack growth": (
+        "plate-stress-intensity",
+        "nasgro-growth-rate",
+        "crack-growth",
+        "synthetic-signal-to-failure",
+        "through-crack-growth",
+        "surface-crack-growth",
+        "afgrow-fac1-sif-history",
+        "plate-crack-growth",
+        "afgrow-fac1-loaded-hole",
+        "afgrow-blend-out-repair",
+    ),
+}
+
+
+def populate_notebook_workspace(page: Path, titles: dict[str, str]) -> None:
+    """Insert the topic index into the rendered Zensical workspace page."""
+    if sorted(slug for slugs in NOTEBOOK_TOPICS.values() for slug in slugs) != (
+        sorted(titles)
+    ):
+        raise ValueError("Assign each browser notebook to one Handbook topic")
+    groups = []
+    for topic, slugs in NOTEBOOK_TOPICS.items():
+        links = "\n".join(
+            f'<li class="md-nav__item"><a class="md-nav__link" id="{slug}" '
+            f'href="#{slug}" data-notebook="{slug}.html">'
+            f'<span class="md-ellipsis">{escape(titles[slug])}</span></a></li>'
+            for slug in slugs
+        )
+        if topic is None:
+            groups.append(links)
+            continue
+        groups.append(
+            '<li class="md-nav__item marimo-notebook-topic">'
+            f'<p class="marimo-notebook-topic-label">{escape(topic)}</p>'
+            f'<ul class="md-nav__list">{links}</ul></li>'
+        )
+    html = page.read_text(encoding="utf-8")
+    start = html.index("<!-- notebook-index -->") + len(
+        "<!-- notebook-index -->"
+    )
+    end = html.index("<!-- /notebook-index -->", start)
+    page.write_text(
+        html[:start] + "\n" + "\n".join(groups) + "\n" + html[end:],
+        encoding="utf-8",
+    )
+
 
 def build_fatigue_wheel(context: Context, destination: Path) -> Path:
     """Cross-build the checkout using the exporter's Pyodide release."""
@@ -151,13 +207,6 @@ def export_browser_notebooks(
             )
             page.write_text(html, encoding="utf-8")
 
-    navigation = "\n".join(
-        f'<a id="{slug}" href="#{slug}" data-notebook="{slug}.html">'
-        f"<span>{escape(title)}</span></a>"
-        for title, slug in links
-    )
-    template = Path(__file__).with_name("notebook_workspace.html")
-    html = template.read_text(encoding="utf-8")
-    (destination / "index.html").write_text(
-        html.replace("<!-- notebook-links -->", navigation), encoding="utf-8"
+    populate_notebook_workspace(
+        destination / "index.html", {slug: title for title, slug in links}
     )

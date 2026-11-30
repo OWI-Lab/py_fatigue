@@ -97,13 +97,21 @@ def browser(context: Context) -> None:
     from scripts.wasm_notebooks import export_browser_notebooks
 
     build_dir = Path(DOCS_BUILD_DIR)
+    destination = build_dir / "notebooks/browser"
+    workspace = destination / "index.html"
+    if (
+        not workspace.is_file()
+        or "<!-- notebook-index -->"
+        not in workspace.read_text(encoding="utf-8")
+    ):
+        context.run("zensical build")
     starter = build_dir / "user/getting-started-notebook.py"
     if not starter.is_file():
         getting_started(context)
     export_browser_notebooks(
         context,
         {starter: "getting-started", **notebook_slugs()},
-        build_dir / "notebooks/browser",
+        destination,
     )
 
 

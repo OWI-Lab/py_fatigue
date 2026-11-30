@@ -87,6 +87,26 @@ html:has(marimo-server-token[data-token="static"])
 .docs-browser-notebook .markdown strong { color: inherit; }
 .docs-browser-notebook .markdown a { color: var(--link); }
 
+.docs-browser-notebook,
+.docs-browser-notebook body,
+.docs-browser-notebook #App,
+.docs-browser-notebook [data-testid="helper"] {
+  overscroll-behavior-y: contain;
+}
+
+/* marimo's horizontal resize group accounts for right-to-left dragging. */
+.docs-browser-notebook [data-panel-group]:has(> [data-testid="chrome-sidebar"]) {
+  direction: rtl;
+}
+
+.docs-browser-notebook [data-panel-group]:has(> [data-testid="chrome-sidebar"]) > * {
+  direction: ltr;
+}
+
+.docs-browser-notebook [data-testid="helper"] > span:has(> [data-panel-resize-handle-id]) {
+  flex-direction: row-reverse;
+}
+
 [data-docs-theme="light"] { --notebook-color-scheme: light; }
 
 :is([data-docs-theme="dark"], html:not([data-docs-theme]) body.dark) {
