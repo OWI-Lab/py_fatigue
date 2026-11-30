@@ -57,16 +57,16 @@ curve = NasgroCurve(
     threshold_zero=25, threshold_fanning=0, toughness=500,
     constraint=2, peak_to_flow=0.3,
 )
-loads = [LoadBlock(0, 40, 8.5), LoadBlock(10, 50, 10)]
+loads = [LoadBlock(0, 40, 85), LoadBlock(10, 50, 100)]
 result = simulate_crack_growth(
     geometry, curve, loads,
     max_cycle_step=1, length_tolerance=1e-6,
-    cycle_tolerance=1e-4, max_trials=40,
+    cycle_tolerance=1e-4, max_trials=400,
 )
 print(result.termination, result.final_cycles)
 ```
 
-Expect `spectrum_exhausted` at 18.5 cycles. Compare the last accepted
+Expect `spectrum_exhausted` at 185 cycles. Compare the last accepted
 geometry with the initial flaw. The
 [solver reference](../../api/damage/ordered_crack_growth.md#solver-controls-and-result)
 describes the controls, output conventions, and validation cases.

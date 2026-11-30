@@ -72,6 +72,8 @@ def compare(mo):
         )
         - 30
     )
+    midpoint = len(stress) // 2
+    stress = np.tile(stress.reshape(2, midpoint), (1, 10)).ravel()
     split = len(stress) // 2
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
     first = CycleCount.from_timeseries(stress[:split], timestamp=start)
@@ -124,9 +126,7 @@ def compare(mo):
     damage.set(
         xlabel="Original range (MPa)", ylabel="Miner damage contribution"
     )
-    damage.legend(
-        loc="upper center", bbox_to_anchor=(0.5, -0.23), ncols=2
-    )
+    damage.legend(loc="upper center", bbox_to_anchor=(0.5, -0.23), ncols=2)
     haigh_figures = []
     goodman_haigh_mean_stress_correction(
         [40.0, 80.0],

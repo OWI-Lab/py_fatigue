@@ -129,7 +129,7 @@ def long_case(FAC1_CRACK_RATIOS, FAC1_SIF, np, plt):
     long_case_view(
         _fig,
         "Hold c/D at 0.45 and scale both reference loads together using "
-        "each of the package's 300,000 synthetic peaks divided by the "
+        "each of the package's 3,000,000 synthetic peaks divided by the "
         "maximum peak. Calculate the combined intensity at every peak "
         "before sampling for display. The crack length is fixed.",
         height="460px",

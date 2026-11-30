@@ -16,16 +16,16 @@ maps each class to its module.
 
 | Name | Inputs and output |
 | --- | --- |
-| `CenterThroughCrack(half_width, half_length)` | TC01 symmetric center crack. Its `stress_intensity(stress)` method returns one opening-mode intensity. Both dimensions are half-dimensions. |
-| `EdgeThroughCrack(width, length)` | TC02 single edge crack. Give the full plate width and the distance from the edge to the tip. Its `stress_intensity(stress)` method returns one opening-mode intensity. |
-| `SphereThroughCrack(mean_radius, thickness, half_length)` | TC06 through-wall arc on a great circle. The half-length follows the mid-wall arc. |
-| `AxialCylinderThroughCrack(mean_radius, thickness, half_length)` | TC07 longitudinal through-wall crack. Use hoop membrane stress to open the crack. |
-| `CircumferentialCylinderThroughCrack(mean_radius, thickness, half_length, length, poisson)` | TC08 through-wall arc in a thin cylinder. The half-length follows the mid-wall arc and `length` is the full axial cylinder length. Use axial membrane stress. |
-| `SemiEllipticalSurfaceCrack(half_width, thickness, depth, half_length)` | SC01 surface crack. Its `stress_intensity(stress)` method returns a pair ordered as deepest point, free surface. |
-| `CircumferentialCylinderSurfaceCrack(inner_radius, thickness, depth, half_length)` | SC05 external pipe crack under axial tension. `half_length` follows the outer-surface arc. Intensities are ordered as deepest point, free surface. |
-| `RoundBarSurfaceCrack(diameter, depth)` | SC07 circular surface crack in a solid bar. Its `stress_intensity(stress)` method returns one deepest-point intensity for remote tension. |
-| `RolledBoltThreadSurfaceCrack(major_diameter, minor_diameter, depth)` | SC08 thumbnail in a rolled thread. The single intensity is at the deepest point. |
-| `HoleBoreSurfaceCrack(width, thickness, hole_diameter, depth, half_length, crack_count)` | SC11 one or two symmetric cracks at a plate hole. Give the full plate dimensions. Intensities are ordered as radial tip, bore tip. |
+| `CenterThroughCrack(half_width, half_length)` | [TC01](../../user/guide/crack-propagation/geometries/tc01.md) symmetric center crack. Its `stress_intensity(stress)` method returns one opening-mode intensity. Both dimensions are half-dimensions. |
+| `EdgeThroughCrack(width, length)` | [TC02](../../user/guide/crack-propagation/geometries/tc02.md) single edge crack. Give the full plate width and the distance from the edge to the tip. Its `stress_intensity(stress)` method returns one opening-mode intensity. |
+| `SphereThroughCrack(mean_radius, thickness, half_length)` | [TC06](../../user/guide/crack-propagation/geometries/tc06.md) through-wall arc on a great circle. The half-length follows the mid-wall arc. |
+| `AxialCylinderThroughCrack(mean_radius, thickness, half_length)` | [TC07](../../user/guide/crack-propagation/geometries/tc07.md) longitudinal through-wall crack. Use hoop membrane stress to open the crack. |
+| `CircumferentialCylinderThroughCrack(mean_radius, thickness, half_length, length, poisson)` | [TC08](../../user/guide/crack-propagation/geometries/tc08.md) through-wall arc in a thin cylinder. The half-length follows the mid-wall arc and `length` is the full axial cylinder length. Use axial membrane stress. |
+| `SemiEllipticalSurfaceCrack(half_width, thickness, depth, half_length)` | [SC01](../../user/guide/crack-propagation/geometries/sc01.md) surface crack. Its `stress_intensity(stress)` method returns a pair ordered as deepest point, free surface. |
+| `CircumferentialCylinderSurfaceCrack(inner_radius, thickness, depth, half_length)` | [SC05](../../user/guide/crack-propagation/geometries/sc05.md) external pipe crack under axial tension. `half_length` follows the outer-surface arc. Intensities are ordered as deepest point, free surface. |
+| `RoundBarSurfaceCrack(diameter, depth)` | [SC07](../../user/guide/crack-propagation/geometries/sc07.md) circular surface crack in a solid bar. Its `stress_intensity(stress)` method returns one deepest-point intensity for remote tension. |
+| `RolledBoltThreadSurfaceCrack(major_diameter, minor_diameter, depth)` | [SC08](../../user/guide/crack-propagation/geometries/sc08.md) thumbnail in a rolled thread. The single intensity is at the deepest point. |
+| `HoleBoreSurfaceCrack(width, thickness, hole_diameter, depth, half_length, crack_count)` | [SC11](../../user/guide/crack-propagation/geometries/sc11.md) one or two symmetric cracks at a plate hole. Give the full plate dimensions. Intensities are ordered as radial tip, bore tip. |
 | `NasgroCurve` | Stores calibrated material inputs. `get_growth_rate(length, k_min, k_max)` evaluates one growth rate in mm/cycle at a crack-front point. This is a material calculation without integration. |
 | `LoadBlock(minimum, maximum, cycles)` | Represents repeated loading between two stress extrema. A sequence of blocks preserves the applied order. |
 | `simulate_crack_growth(geometry, curve, loads, ...)` | Combines the geometry, NASGRO material law, and ordered loads to advance the crack over time. |

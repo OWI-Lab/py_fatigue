@@ -127,7 +127,7 @@ The damage and crack growth analyses will be also executed by means of the panda
 import py_fatigue.testing as test
 
 # Simulate a random signal
-t = test.get_sampled_time(duration=10000, fs=10)
+t = test.get_sampled_time(duration=100_000, fs=10)
 s = test.get_random_data(
     t=t, min_=-30, range_=180, random_type="weibull", a=2., seed=42
 )

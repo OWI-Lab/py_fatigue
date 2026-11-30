@@ -15,8 +15,8 @@ MINIMUM_STRESS = 10.0
 
 
 def synthetic_peaks() -> NDArray[np.float64]:
-    """Generate the same 300,000 tensile peaks (MPa) used in lesson 34."""
-    cycle_time = get_sampled_time(fs=1, duration=300_000)
+    """Generate the same 3,000,000 tensile peaks (MPa) used in lesson 34."""
+    cycle_time = get_sampled_time(fs=1, duration=3_000_000)
     return get_random_data(cycle_time, seed=2, min_=40.0, range_=60.0)
 
 

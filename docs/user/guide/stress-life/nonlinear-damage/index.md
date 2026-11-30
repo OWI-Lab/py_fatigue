@@ -86,7 +86,7 @@ from py_fatigue.damage.stress_life import (
 )
 
 stress = np.array([50.0, 100.0, 150.0])
-counts = np.array([1000.0, 2000.0, 3000.0])
+counts = np.array([10_000.0, 20_000.0, 30_000.0])
 curve = SNCurve([3, 5], [11.764, 15.606])
 rules = {
     "manson": {"base_exponent": 0.4},
@@ -115,8 +115,8 @@ for order, ranges, cycles in [
 
 ### Manson–Halford { #manson-halford }
 
-Miner gives 0.02096 in both orders. Manson–Halford gives 0.01753 for
-low-to-high loading and 0.49268 for high-to-low loading. Compare the
+Miner gives 0.20955 in both orders. Manson–Halford gives 0.17851 for
+low-to-high loading and 0.75449 for high-to-low loading. Compare the
 jump in the panel at each block transition.
 [Model equation](index.md#manson-halford).
 

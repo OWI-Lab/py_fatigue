@@ -1,6 +1,6 @@
 # Getting started
 
-Count the cycles in a 480-sample stress history and calculate its
+Count the cycles in a 4,800-sample stress history and calculate its
 Palmgren–Miner damage. You will use the same synthetic data and
 illustrative S–N curve as the [first MCP example](../mcp/04-analyze-stress-history.md).
 
@@ -25,12 +25,12 @@ stress = [
     27, 43, 54, 54, 27, 15, 30, 46, 70, 83, 57, 27, 15, 9, 28, 53,
     45, 23, 2, -23, -21, 3, 10, 12, 8, -13, -19, -5, 4, 20, 35, 25,
     19, 25, 25, 39, 61, 60, 53, 47, 28, 29, 48, 54, 55, 46, 11, -10,
-] * 10
+] * 100
 cycles = CycleCount.from_timeseries(stress)
 print(len(cycles.count_cycle), cycles.count_cycle.sum())
 ```
 
-Expect **82 cycle rows** and a **total weight of 70.0 cycles**. Each
+Expect **802 cycle rows** and a **total weight of 700.0 cycles**. Each
 closed cycle contributes 1.0 and each half-cycle contributes 0.5.
 
 ## Calculate Miner damage
@@ -45,7 +45,7 @@ damage = calc_pm(cycles.stress_range, cycles.count_cycle, curve)
 print(f"{damage.sum():.8g}")
 ```
 
-Expect a dimensionless total of about **`1.7129287e-5`**. Each row
+Expect a dimensionless total of about **`1.7435929e-4`**. Each row
 contributes its cycle weight divided by the number of cycles to failure
 at that stress range.
 

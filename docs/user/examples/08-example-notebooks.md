@@ -42,7 +42,7 @@ The first digit groups the topic. The second gives the lesson order within
 that topic. Start at `00` for a tour, then work through cycle counting
 (`1x`), stress-life analysis (`2x`), and crack growth (`3x`).
 
-Every lesson applies its workflow to the same **300,000 seeded tensile
+Every lesson applies its workflow to the same **3,000,000 seeded tensile
 cycles**. The shared notebook helper uses `py_fatigue.testing.get_random_data`
 to generate the peaks. Rainflow examples count the full **600,001-sample**
 waveform formed by returning to a fixed tensile minimum between peaks.
@@ -72,7 +72,7 @@ self-contained inputs so they can run from this checkout. [OWI-Lab tutorial note
 Each tutorial defines a material curve, a geometry and a load history, then
 runs the analysis and plots the results. Crack-growth tutorials show the
 initial and final crack profiles. Each analysis includes a seeded
-300,000-cycle load spectrum and explains the outcome.
+3,000,000-cycle load spectrum and explains the outcome.
 
 | Tutorial | Analysis |
 | --- | --- |

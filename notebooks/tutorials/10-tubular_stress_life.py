@@ -77,9 +77,9 @@ def material_geometry_and_load(
         )
     section.set(xlabel="Section x (m)", ylabel="Section y (m)", aspect="equal")
     section.legend()
-    history.plot(stress[:41])
+    history.plot(stress[:401])
     history.set(
-        xlabel="Sample · first 20 cycles", ylabel="Nominal stress (MPa)"
+        xlabel="Sample · first 200 cycles", ylabel="Nominal stress (MPa)"
     )
     curve.plot(ax=law)
     mo.vstack(

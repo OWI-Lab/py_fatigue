@@ -967,8 +967,22 @@ body:has(.home-intro) :is(.md-header__topic:nth-child(2), .md-sidebar-button__wr
   }
 }
 
-/* Scale every catalog illustration from its shared SVG view box. */
-.handbook-schematics img { width: 100%; max-width: 340px; }
+/* Keep labels at the same scale across case illustrations. */
+.md-typeset .handbook-schematics > ul,
+.md-typeset .handbook-schematics.grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.handbook-schematics li > p:has(img),
+.handbook-geometry-detail { text-align: center; }
+
+.handbook-schematics img { width: 100%; max-width: 440px; }
+.md-typeset figure.handbook-geometry-detail {
+  width: 100%;
+  max-width: 630px;
+}
+.handbook-geometry-detail img { width: 100%; }
 [data-md-color-scheme="slate"] :is(
-  .handbook-schematics img, img[src*="/_img/handbook/"]
+  .handbook-schematics img, .handbook-geometry-detail img,
+  img[src*="/_img/handbook/"]
 ) { filter: invert(1) hue-rotate(180deg); }

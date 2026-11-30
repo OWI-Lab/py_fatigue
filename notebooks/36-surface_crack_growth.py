@@ -47,9 +47,9 @@ def propagate(ceil):
     )
     curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)
     loads = [
-        LoadBlock(10.0, 70.0, 50_000),
-        LoadBlock(20.0, 90.0, 25_005),
-        LoadBlock(10.0, 60.0, 25_000),
+        LoadBlock(10.0, 70.0, 500_000),
+        LoadBlock(20.0, 90.0, 250_050),
+        LoadBlock(10.0, 60.0, 250_000),
     ]
     step = 10.0
     trial_budget = 2 * sum(ceil(block.cycles / step) for block in loads)

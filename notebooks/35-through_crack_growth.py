@@ -38,9 +38,9 @@ def propagate():
         "TC02": EdgeThroughCrack(width=100.0, length=4.0),
     }
     loads = [
-        LoadBlock(10.0, 70.0, 50_000),
-        LoadBlock(20.0, 90.0, 25_005),
-        LoadBlock(10.0, 60.0, 25_000),
+        LoadBlock(10.0, 70.0, 500_000),
+        LoadBlock(20.0, 90.0, 250_050),
+        LoadBlock(10.0, 60.0, 250_000),
     ]
     step = 10.0
     # Start with the steps needed to cover each block and allow for retries.

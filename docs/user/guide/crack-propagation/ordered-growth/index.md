@@ -37,22 +37,22 @@ curve = NasgroCurve(
     coefficient=1e-10, exponent=2, p=0.5, q=1, threshold_zero=25,
     threshold_fanning=0, toughness=500, constraint=2, peak_to_flow=0.3,
 )
-loads = [LoadBlock(0, 40, 85), LoadBlock(10, 50, 100)]
+loads = [LoadBlock(0, 40, 850), LoadBlock(10, 50, 1000)]
 controls = dict(
     max_cycle_step=1.0, length_tolerance=1e-6,
-    cycle_tolerance=1e-4, max_trials=4000,
+    cycle_tolerance=1e-4, max_trials=25_000,
 )
 result = simulate_crack_growth(crack, curve, loads, **controls)
 print(result.termination, result.final_cycles, result.history[-1].sizes)
 
 forecast = simulate_crack_growth(
-    crack, curve, [*loads, LoadBlock(10, 120, 2000)], **controls
+    crack, curve, [*loads, LoadBlock(10, 120, 20_000)], **controls
 )
 print(forecast.termination, forecast.final_cycles - result.final_cycles)
 fig, ax = crack.plot(result=forecast)
 ```
 
-The initial two blocks supply 185 cycles. The illustrative continuation
+The initial two blocks supply 1,850 cycles. The illustrative continuation
 cycles between 10 and 120 MPa. Subtract the observed cycles from the
 forecast's final accepted cycle estimate, and confirm that the returned
 termination is toughness before interpreting it as remaining life.

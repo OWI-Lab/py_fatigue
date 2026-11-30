@@ -13,7 +13,7 @@ def introduction():
     mo.md("""
         # Rainflow counting
 
-        Count a short stress history and inspect the full and half cycles.
+        Count a 100-sample stress history and inspect the full and half cycles.
         Export the spectrum as a sparse dictionary with `as_dict()`, then
         rebuild it with `CycleCount.from_rainflow()`. Compare the summed
         counts by range before and after binning. Each half cycle has
@@ -29,7 +29,8 @@ def calculate(mo):
     from py_fatigue import CycleCount
     from _examples.charts import plot_views
 
-    stress = np.array([4, 7, 2, 10, 5, 9, 3, 4, 2, 12], dtype=float)
+    pattern = np.array([4, 7, 2, 10, 5, 9, 3, 4, 2, 12], dtype=float)
+    stress = np.tile(pattern, 10)
     cycles = CycleCount.from_timeseries(
         stress, unit="MPa", range_bin_width=1.0, mean_bin_width=1.0
     )
@@ -38,7 +39,11 @@ def calculate(mo):
 
     fig, (signal, counted) = plt.subplots(2, 1, layout="constrained")
     signal.plot(np.arange(stress.size), stress, "o-")
-    signal.set(xlabel="Sample", ylabel="Stress (MPa)", title="Input history")
+    signal.set(
+        xlabel="Sample",
+        ylabel="Stress (MPa)",
+        title=f"Input history · {stress.size} samples",
+    )
 
     for spectrum, label, marker in (
         (cycles, "From signal", "o"),

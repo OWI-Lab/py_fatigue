@@ -37,7 +37,7 @@ from py_fatigue.damage import get_pm
 
 import numpy as np
 
-time = np.arange(500) / 20
+time = np.arange(5000) / 20
 amplitude = 50 + 15 * np.sin(2 * np.pi * 0.08 * time)
 stress = 15 + amplitude * np.sin(2 * np.pi * time)
 spectrum = CycleCount.from_timeseries(stress)
@@ -49,7 +49,7 @@ fig, ax = spectrum.plot_histogram(
 )
 ```
 
-The 500 samples describe a 1 Hz oscillation with a slowly varying
+The 5,000 samples describe a 1 Hz oscillation with a slowly varying
 amplitude. Rainflow pairs its reversals and retains fractional counts.
 The total sums all rows on the same illustrative S–N curve.
 

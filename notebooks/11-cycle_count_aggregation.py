@@ -17,7 +17,7 @@ def introduction():
         then call `solve_lffd()` to recount the turning points left over at
         the window boundaries. Compare with counting the whole signal at once.
 
-        The example uses a short synthetic signal. Check how both the spectrum
+        The example uses two synthetic windows of 1,200 samples each. Check how both the spectrum
         and Miner damage change when the residuals are resolved.
         """)
     return (mo,)
@@ -65,7 +65,7 @@ def compare(mo):
         dtype=float,
     )
     midpoint = len(stress) // 2
-    stress = np.tile(stress.reshape(2, midpoint), (1, 10)).ravel()
+    stress = np.tile(stress.reshape(2, midpoint), (1, 100)).ravel()
     split = len(stress) // 2
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
     first = CycleCount.from_timeseries(stress[:split], timestamp=start)
@@ -84,7 +84,7 @@ def compare(mo):
         ("Window 1", stress[:split], 0),
         ("Window 2", stress[split:], split),
     ):
-        signal.plot(np.arange(len(window)) + offset, window, "o-", label=label)
+        signal.plot(np.arange(len(window)) + offset, window, "-", label=label)
         _, residual, indices = rainflow(window)
         signal.plot(
             indices + offset, residual, "s--", label=f"{label} residual"

@@ -34,7 +34,7 @@ def calculate(mo):
     cycles = CycleCount(
         stress_range=np.array([50.0, 80.0, 120.0]),
         mean_stress=np.zeros(3),
-        count_cycle=np.array([1000.0, 1000.0, 100.0]),
+        count_cycle=np.array([10_000.0, 10_000.0, 1000.0]),
     )
     curve = SNCurve.from_knee_points(
         knee_stress=[150.0, 86.0, 56.0],

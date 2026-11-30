@@ -49,10 +49,10 @@ def propagate():
         peak_to_flow=0.3,
     )
     loads = [
-        LoadBlock(10.0, 70.0, 50_000),
-        LoadBlock(20.0, 90.0, 25_005),
-        LoadBlock(10.0, 60.0, 25_000),
-        LoadBlock(40.0, 100.0, 10_000),
+        LoadBlock(10.0, 70.0, 500_000),
+        LoadBlock(20.0, 90.0, 250_050),
+        LoadBlock(10.0, 60.0, 250_000),
+        LoadBlock(40.0, 100.0, 100_000),
     ]
     max_cycle_step = 10.0
     minimum_steps = sum(ceil(load.cycles / max_cycle_step) for load in loads)

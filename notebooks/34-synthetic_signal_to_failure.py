@@ -116,8 +116,8 @@ def show_results(
     fig, (signal, miner, growth) = plt.subplots(
         3, 1, figsize=(7, 9), layout="constrained"
     )
-    preview = stress[:51]
-    signal.plot(np.arange(preview.size) / 2, preview, "o-")
+    preview = stress[:501]
+    signal.plot(np.arange(preview.size) / 2, preview)
     signal.set(
         xlabel="Cycle position",
         ylabel="Stress (MPa)",

@@ -67,7 +67,7 @@ The dot at zero mean on each curve is its fully reversed amplitude. Transform in
 
 ## Worked example
 
-These four cycles represent an already resolved spectrum. The example
+These four rows represent 50 cycles in an already resolved spectrum. The example
 uses MPa for ranges, means, and strength.
 
 ```python
@@ -76,7 +76,7 @@ import numpy as np
 from py_fatigue import CycleCount
 
 spectrum = CycleCount(
-    count_cycle=np.array([1.0, 2.0, 1.0, 1.0]),
+    count_cycle=np.array([10.0, 20.0, 10.0, 10.0]),
     stress_range=np.array([30.0, 60.0, 50.0, 60.0]),
     mean_stress=np.array([-10.0, -10.0, 30.0, 65.0]),
     lffd_solved=True,

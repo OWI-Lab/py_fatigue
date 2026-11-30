@@ -36,7 +36,7 @@ def compare(mo):
     from _examples.charts import plot_views
 
     ranges = np.array([50.0, 100.0, 150.0])
-    counts = np.array([1000.0, 2000.0, 3000.0])
+    counts = np.array([10_000.0, 20_000.0, 30_000.0])
     curve = SNCurve(slope=[3, 5], intercept=[11.764, 15.606])
     damage_bands = np.array(
         [0, 0.025, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1]
