@@ -50,6 +50,4 @@ the residuals or binning if the difference matters to your analysis.
 
 ## Worked notebook
 
-[Open lesson 11](../../11-cycle_count_aggregation.html).
-
 <iframe class="docs-notebook" src="../../11-cycle_count_aggregation.html" title="Combining fatigue spectra and resolving residuals" loading="lazy"></iframe>

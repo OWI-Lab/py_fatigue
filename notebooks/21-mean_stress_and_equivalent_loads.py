@@ -131,7 +131,7 @@ def compare(mo):
     goodman_haigh_mean_stress_correction(
         [40.0, 80.0],
         [50.0, 90.0],
-        np.linspace(-1.0, 0.5, 31),
+        np.linspace(-1.0, 0.995, 200),
         ult_s=400.0,
         correction_exponent=2.0,
         plot=haigh_figures.append,

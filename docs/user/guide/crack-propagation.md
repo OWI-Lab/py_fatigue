@@ -34,6 +34,7 @@ Choose a supported load and geometry, check its validity range, and plot its cra
 ## Crack propagation analysis
 
 [Work through an ordered load history](crack-propagation/ordered-growth/index.md).
+[Longer load histories and geometry comparisons](crack-propagation/ordered-growth/examples.md).
 
 <span id="ordered-tensile-growth"></span>
 <span id="simplified-growth-from-a-cycle-spectrum"></span>

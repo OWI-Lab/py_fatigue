@@ -34,6 +34,7 @@ def compare(mo):
         calc_theil_sn_damage,
     )
     from _examples.charts import plot_views
+    from _examples.synthetic import display_indices as _display_indices
 
     ranges = np.array([50.0, 100.0, 150.0])
     counts = np.array([10_000.0, 20_000.0, 30_000.0])
@@ -106,9 +107,10 @@ def compare(mo):
         for index, (_, elapsed, effective) in enumerate(
             calc_theil_sn_damage(stress, cycles, curve)
         ):
+            samples = _display_indices(elapsed.size)
             history.plot(
-                elapsed,
-                effective,
+                elapsed[samples],
+                effective[samples],
                 color="C1" if label == "Low to high" else "C2",
                 label=label if index == 0 else None,
             )

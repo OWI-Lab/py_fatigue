@@ -56,6 +56,6 @@ ax.legend()
 
 The plotted ordinate is the stress-only SWT equivalent stress.
 
-[Open lesson 21](../../../../21-mean_stress_and_equivalent_loads.html). The notebook applies the corrections to a combined spectrum and compares the resulting Miner damage and equivalent loads.
+The notebook applies the corrections to a combined spectrum and compares the resulting Miner damage and equivalent loads.
 
 <iframe class="docs-notebook" src="../../../../21-mean_stress_and_equivalent_loads.html" title="Worked mean stress corrections" loading="lazy"></iframe>

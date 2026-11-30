@@ -38,34 +38,52 @@ critical ranges for the piecewise curve.
 · [Paris and Erdogan](https://doi.org/10.1115/1.3656900)
 · [Walker, ASTM STP 462](https://doi.org/10.1520/STP32032S).
 
+![Paris and Walker growth rates at three reference load ratios](../../../../_static/_img/handbook/paris-walker.svg)
+
+All three curves use the same $C$ and $m$. At a fixed $\Delta K$ the
+Walker law gives about 1.40 times the Paris reference rate at $R=0.2$
+and 2.83 times at $R=0.5$. Here $\gamma=0.5$. Changing $R$ shifts
+the curve vertically while its slope stays constant.
+
 ## Worked example
 
 ```python
+import matplotlib.pyplot as plt
+from matplotlib.ticker import NullFormatter
+import numpy as np
+
 from py_fatigue.material.crack_growth_curve import ParisCurve, WalkerCurve
 
-paris = ParisCurve(3.0, 1e-10, threshold=20, critical=500)
-walker = WalkerCurve(3.0, 1e-10, load_ratio=0.2, walker_exponent=0.5)
+delta_k = np.geomspace(20.0, 400.0, 100)
+paris = ParisCurve(3.0, 1e-10)
+fig, ax = plt.subplots()
+ax.loglog(delta_k, paris.get_growth_rate(delta_k), "--", label="Paris · R = 0")
+for ratio in (0.2, 0.5):
+    walker = WalkerCurve(3.0, 1e-10, load_ratio=ratio, walker_exponent=0.5)
+    ax.loglog(delta_k, walker.get_growth_rate(delta_k), label=f"Walker · R = {ratio:g}")
+ax.set(xlabel="Stress-intensity range ΔK (MPa √mm)", ylabel="Growth rate (mm/cycle)")
+ticks = [20, 50, 100, 200, 400]
+ax.set_xticks(ticks, labels=[str(tick) for tick in ticks])
+ax.xaxis.set_minor_formatter(NullFormatter())
+ax.legend()
+
 piecewise = ParisCurve.from_knee_points([20, 50, 100], [1e-8, 1e-6, 3e-5])
-fig, ax = paris.plot()
-walker.plot(ax=ax)
-piecewise.plot(ax=ax)
+piecewise.plot()
 print(piecewise.get_growth_rate([30.0, 75.0]))
 ```
 
 ### Classical Paris
 
-The first curve uses one positive slope and a finite threshold and
-critical intensity. [Paris equation](index.md#classical-paris).
+The reference curve uses a single slope of three. [Paris equation](index.md#classical-paris).
 
 ### Walker
 
-The second curve evaluates a fixed load ratio of 0.2 and a Walker
-exponent of 0.5. Compare its slope and rate to the classical curve
-where both curves propagate. [Walker correction](index.md#walker).
+The Walker curves use two ratios and a fixed exponent of 0.5. Compare
+the rates at the same stress-intensity range. [Walker correction](index.md#walker).
 
 ### Piecewise Paris
 
-The third curve passes through the three supplied intensity–rate pairs.
+The separate piecewise curve passes through the three supplied intensity–rate pairs.
 The printed rates lie on either side of the middle knee at 50 MPa √mm.
 [Piecewise interpolation](index.md#piecewise-paris).
 

@@ -53,8 +53,9 @@ The 5,000 samples describe a 1 Hz oscillation with a slowly varying
 amplitude. Rainflow pairs its reversals and retains fractional counts.
 The total sums all rows on the same illustrative S–N curve.
 
-[Open lesson 20](../../../../20-sn_curves_and_miner_damage.html) to see the
-fatigue-limit curve, the applied ranges, calculated lives and individual
-damage contributions.
+The notebook compares the fatigue-limit curve, applied ranges, lives,
+and individual damage contributions.
+
+<iframe class="docs-notebook" src="../../../../20-sn_curves_and_miner_damage.html" title="Rainflow and Miner damage" loading="lazy"></iframe>
 
 [Additional Miner calculations](../../../examples/06-stress-life-damage.md#1-palmgren-miner).

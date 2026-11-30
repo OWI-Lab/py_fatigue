@@ -58,11 +58,9 @@ forecast's final accepted cycle estimate, and confirm that the returned
 termination is toughness before interpreting it as remaining life.
 The estimate is conditional on that continuation.
 
-<iframe class="docs-notebook" src="../../../../33-ordered_crack_growth.html" title="Ordered plate crack growth" loading="lazy"></iframe>
+[More ordered growth examples](examples.md) embeds the longer load
+history and the through- and surface-crack comparisons.
 
-[Ordered plate example](../../../../33-ordered_crack_growth.html) ·
-[History to failure](../../../../34-synthetic_signal_to_failure.html) ·
-[Through-crack cases](../../../../35-through_crack_growth.html) ·
-[Surface-crack cases](../../../../36-surface_crack_growth.html).
+<iframe class="docs-notebook" src="../../../../33-ordered_crack_growth.html" title="Ordered plate crack growth" loading="lazy"></iframe>
 
 [Full ordered growth walkthrough](../../../examples/07-ordered-crack-growth.md).

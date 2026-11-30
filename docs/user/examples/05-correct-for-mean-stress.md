@@ -36,6 +36,4 @@ load history.
 
 ## Worked notebook
 
-[Open lesson 21](../../21-mean_stress_and_equivalent_loads.html).
-
 <iframe class="docs-notebook" src="../../21-mean_stress_and_equivalent_loads.html" title="Mean stress corrections and equivalent loads" loading="lazy"></iframe>

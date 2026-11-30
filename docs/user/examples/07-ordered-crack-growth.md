@@ -2,26 +2,16 @@
 
 [Jump to the worked notebook](#worked-notebook)
 
-The [plate crack tutorial](../../tutorials/30-ordered_plate_crack_growth.html)
-follows a through crack and a surface crack from their initial profiles to
-their final dimensions, using a NASGRO material fit and the same tensile
-load history for both cases.
+The [embedded plate tutorial](../guide/crack-propagation/ordered-growth/examples.md#plate-tutorial)
+follows both plate geometries from initial profile to final dimensions
+under the same ordered tensile history. The
+[worked notebook below](#worked-notebook) aligns stress, crack size and
+intensity on the same cycle axis.
 
-[Open lesson 33](../../33-ordered_crack_growth.html) to compare
-both plate geometries using the same ordered load blocks. The plots align
-applied stress, crack dimensions, and peak stress intensity on cumulative
-cycles. To edit and rerun it locally, use
-`uv run marimo edit notebooks/33-ordered_crack_growth.py`.
-
-[Open lesson 34](../../34-synthetic_signal_to_failure.html) to generate a
-long tensile waveform and follow it to a Miner damage limit and a
-crack-growth toughness stop.
-
-Use the family notebooks to run ordered crack propagation and overlay the
-initial and last accepted profiles. [Through cracks · lesson 35](../../35-through_crack_growth.html)
-· [Surface cracks · lesson 36](../../36-surface_crack_growth.html)
-
-For an SC07 circular surface crack in a round bar, open lesson 36 or
+For comparisons by crack family and a long tensile waveform, see
+[Ordered crack growth examples](../guide/crack-propagation/ordered-growth/examples.md).
+For a circular round-bar crack, use the
+[surface-crack cases](../guide/crack-propagation/ordered-growth/examples.md#surface-crack-cases) or
 follow the [same three tensile load blocks through MCP](../../mcp/07-propagate-sc07.md).
 
 ## Choose a geometry and tensile load { #what-each-new-name-does }
@@ -112,7 +102,6 @@ label="Surface crack")`. The plot uses the accepted points in
 
 ## Worked notebook
 
-[Open notebook](../../33-ordered_crack_growth.html) ·
 [Edit the notebook locally](08-example-notebooks.md)
 
 <iframe class="docs-notebook" src="../../33-ordered_crack_growth.html" title="Ordered crack-growth analysis" loading="lazy"></iframe>

@@ -81,6 +81,4 @@ print(rate, delta_k)  # mm/cycle and MPa √mm
 fig, ax = curve.plot(scale="semilogx")
 ```
 
-[Open the notebook](../../../../32-nasgro_growth_rate.html).
-
 <iframe class="docs-notebook" src="../../../../32-nasgro_growth_rate.html" title="NASGRO growth rate" loading="lazy"></iframe>

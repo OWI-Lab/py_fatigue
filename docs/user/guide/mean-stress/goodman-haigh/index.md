@@ -102,6 +102,8 @@ amplitude, mean = goodman_haigh_mean_stress_correction(
 print(2 * amplitude, mean)
 ```
 
-[Open lesson 21](../../../../21-mean_stress_and_equivalent_loads.html). The notebook applies the corrections to a combined spectrum and compares the resulting Miner damage and equivalent loads.
+The notebook applies the corrections to a combined spectrum and compares
+Miner damage and equivalent loads. Its Haigh plots sweep the target
+ratio from −1 to 0.995. The outlined yellow points mark the input cycles.
 
 <iframe class="docs-notebook" src="../../../../21-mean_stress_and_equivalent_loads.html" title="Worked mean stress corrections" loading="lazy"></iframe>

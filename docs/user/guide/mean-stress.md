@@ -39,8 +39,6 @@ Translate cycles to a specified ratio on the same constant-life curve.
 
 ## Compare corrections
 
-[Open the notebook](../../21-mean_stress_and_equivalent_loads.html).
-
 <iframe class="docs-notebook" src="../../21-mean_stress_and_equivalent_loads.html" title="Mean stress model comparison" loading="lazy"></iframe>
 
 [Earlier mean stress examples](../examples/05-correct-for-mean-stress.md).

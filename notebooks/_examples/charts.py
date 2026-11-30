@@ -65,14 +65,18 @@ function styleCharts() {
         const colors = {};
         if (neutralInk.test(lineStyle?.color)) colors.lineStyle = lineStyle.color;
         if (neutralInk.test(itemStyle?.color)) colors.itemStyle = itemStyle.color;
+        if (itemStyle?.borderColor === "#000000") colors.borderColor = itemStyle.borderColor;
         return colors;
       }));
     }
-    const series = originalInks.get(chart).map((colors) => Object.fromEntries(
-      Object.entries(colors).map(([key, color]) => [
-        key, { color: dark || color.toLowerCase() === "#ffffff" ? ink : color },
-      ]),
-    ));
+    const contrasted = color => dark || color === "#ffffff" ? ink : color;
+    const series = originalInks.get(chart).map(colors => ({
+      ...(colors.lineStyle && { lineStyle: { color: contrasted(colors.lineStyle) } }),
+      itemStyle: {
+        ...(colors.itemStyle && { color: contrasted(colors.itemStyle) }),
+        ...(colors.borderColor && { borderColor: dark ? "#ffffff" : "#000000" }),
+      },
+    }));
     const axes = (list) => list.map(() => ({
       axisLabel: text,
       nameTextStyle: text,

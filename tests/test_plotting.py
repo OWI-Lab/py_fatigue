@@ -70,6 +70,23 @@ def test_goodman_plot_callback_captures_both_panels():
         assert html.count("locale: 'EN'") == len(axes)
         for ax in axes:
             assert ax.get_title() in html
+        ratio_chart, mean_chart = (to_echarts(ax) for ax in axes)
+        assert "σₘᵢₙ" in ratio_chart.options["xAxis"][0]["name"]
+        assert "σₘ" in mean_chart.options["xAxis"][0]["name"]
+        for panel in (ratio_chart, mean_chart):
+            assert any(
+                "Aᵢₙ" in label for label in panel.options["legend"]["data"]
+            )
+            original = next(
+                series
+                for series in panel.options["series"]
+                if series["name"] == "Original Data"
+            )
+            assert original["itemStyle"] == {
+                "color": "#ffff00",
+                "borderColor": "#000000",
+                "borderWidth": 1,
+            }
     finally:
         plt.close(fig)
 

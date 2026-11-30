@@ -67,6 +67,9 @@ documentation = "https://owi-lab.github.io/py_fatigue"
 "Bug Tracker" = "https://github.com/owi-lab/py_fatigue/issues"
 "Organisation Homepage" = "https://www.owi-lab.be/"
 
+[tool.marimo.runtime]
+output_max_bytes = 40_000_000
+
 [tool.pytest.ini_options]
 markers = [
     "success",

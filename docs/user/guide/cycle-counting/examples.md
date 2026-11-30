@@ -20,8 +20,6 @@ Compare the range and mean bins in the plot. The colours include fractional cycl
 
 [Serialize a cycle count](../../examples/03-count-stress-cycles.md).
 
-[Open the notebook](../../../10-rainflow_counting.html).
-
 <iframe class="docs-notebook" src="../../../10-rainflow_counting.html" title="Rainflow counts and residuals" loading="lazy"></iframe>
 ## Residuals and low-frequency fatigue damage
 ```python
@@ -43,7 +41,7 @@ for label, count in [("Separate windows", added), ("Whole record", whole)]:
 
 The separate windows give 3.79415 × 10⁻⁷. The whole record gives
 3.80017 × 10⁻⁷. Compare the **Added windows** and **Whole signal** rows
-in [lesson 11](../../../11-cycle_count_aggregation.html). Then
+in the notebook under [Residual concatenation](#residual-concatenation). Then
 [recover the missing cross-window cycles](#residual-concatenation).
 ## Residual concatenation
 ```python
@@ -71,7 +69,7 @@ counting both give **3.80017 × 10⁻⁷**.
 The interactive result shows each original window, its residuals over the
 full time series, common-bin histograms, and numerical damage differences
 relative to the whole signal. For real data, inspect gaps and discarded or
-binned cycles when interpreting the difference. [Open lesson 11](../../../11-cycle_count_aggregation.html).
+binned cycles when interpreting the difference.
 
 <iframe class="docs-notebook" src="../../../11-cycle_count_aggregation.html" title="Residual concatenation and fatigue damage" loading="lazy"></iframe>
 

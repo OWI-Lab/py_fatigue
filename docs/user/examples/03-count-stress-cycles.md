@@ -96,6 +96,4 @@ sequence and supply tensile stress extrema as explicit load blocks.
 
 ## Worked notebook
 
-[Open lesson 10](../../10-rainflow_counting.html).
-
 <iframe class="docs-notebook" src="../../10-rainflow_counting.html" title="Rainflow counting and spectrum export" loading="lazy"></iframe>

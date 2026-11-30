@@ -456,40 +456,43 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
         for i in range(len(amp_in)):
             ax1.plot(srt_r_out, srt_amp_out[:, i],
                     marker='.', markersize=2, linewidth=0.5,
-                    label=f"$amp_{{in}}={np.round(amp_in[i], 1)}, "
-                        f"r_{{in}}={np.round(r_in[i], 2)}$")
+                    label=f"$A_{{in}}={np.round(amp_in[i], 1)}, "
+                        f"R_{{in}}={np.round(r_in[i], 2)}$")
         ax1.plot(r_in, amp_in,
-                'o', color='yellow', markersize=4, markeredgecolor='black',
-                markeredgewidth=0.5, label='Original Data')
+                'o', color='yellow', markersize=5, markeredgecolor='black',
+                markeredgewidth=1, zorder=4, label='Original Data')
         ax1.set_xlabel("load ratio, $\\sigma_{min}/ \\sigma_{max}$")
-        ax1.set_ylabel("MSC stress amplitude, $\\Delta \\sigma_{MSC} / 2$")
+        ax1.set_ylabel("MSC stress amplitude, $\\Delta \\sigma / 2$")
         ax1.set_title("Goodman Correction - Amplitude vs R")
-        ax1.set_xlim(right=1.25, left=max(-5, min(r_in) - 0.25))
-        ax1.set_ylim(top=min(max(amp_in) * 1.5, ult_s))
+        ax1.set_xlim(
+            left=max(-5.0, min(np.min(r_in), srt_r_out.min(initial=np.inf)) - 0.04),
+            right=max(np.max(r_in), srt_r_out.max(initial=1.0)) + 0.02,
+        )
+        ax1.set_ylim(bottom=0, top=min(max(amp_in) * 1.5, ult_s))
         ax1.grid(True)
 
         # Second subplot: mean_out vs amp_out
         for i in range(len(amp_in)):
             ax2.plot(srt_mean_out[:, i], srt_amp_out[:, i],
                     marker='.', markersize=2, linewidth=0.5,
-                    label=f"$amp_{{in}}={np.round(amp_in[i], 1)}, "
-                        f"r_{{in}}={np.round(r_in[i], 2)}$")
+                    label=f"$A_{{in}}={np.round(amp_in[i], 1)}, "
+                        f"R_{{in}}={np.round(r_in[i], 2)}$")
         # stress_amplitude * (1 + load_ratio) / (1 - load_ratio)
         ax2.plot(amp_in * (1 + r_in) / (1 - r_in), amp_in,
-                'o', color='yellow', markersize=4, markeredgecolor='black',
-                markeredgewidth=0.5, label='Original Data')
+                'o', color='yellow', markersize=5, markeredgecolor='black',
+                markeredgewidth=1, zorder=4, label='Original Data')
 
         # Set limits to maximum stress amplitude and ultimate strength
         ax2.set_xlim(right=ult_s * 1.1)
-        ax2.set_ylim(top=min(max(amp_in) * 1.5, ult_s))
+        ax2.set_ylim(bottom=0, top=min(max(amp_in) * 1.5, ult_s))
         # draw lines at constant load ratio for better visualization
 
-        for r in [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75]:
-            sample_mean_out = np.linspace(0, ult_s * i, 2)
+        for r in [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 0.9, 0.99]:
+            sample_mean_out = np.array([0.0, ult_s])
             ax2.plot(sample_mean_out, (1 - r) / (1 + r) * sample_mean_out, ':',
                     color='#AAAAAA', linewidth=0.75)
-        ax2.set_xlabel("MSC mean stress, $\\sigma_{m,MSC}$")
-        ax2.set_ylabel("MSC stress amplitude, $\\Delta \\sigma_{MSC} / 2$")
+        ax2.set_xlabel("MSC mean stress, $\\sigma_m$")
+        ax2.set_ylabel("MSC stress amplitude, $\\Delta \\sigma / 2$")
         ax2.set_title("Goodman Correction - Amplitude vs Mean")
         handles, labels = ax2.get_legend_handles_labels()
         ax2.grid(False)

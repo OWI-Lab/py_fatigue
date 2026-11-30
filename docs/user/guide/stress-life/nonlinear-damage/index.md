@@ -155,7 +155,7 @@ applied blocks. The life estimates use different continuations because
 the final block has a different range in each order.
 [Model equation](index.md#theil-effective-stress).
 
-[Open lesson 22](../../../../22-nonlinear_damage.html) for separate model
-plots and the S–N intersection view.
+The embedded notebook shows separate model plots and the S–N
+intersection.
 
 <iframe class="docs-notebook" src="../../../../22-nonlinear_damage.html" title="Damage evolution by model and block order" loading="lazy"></iframe>

@@ -16,7 +16,6 @@ For a full moment-to-stress conversion and long history, use the
 
 ## Worked notebook
 
-[Open lesson 20](../../20-sn_curves_and_miner_damage.html) for linear
-damage or [compare nonlinear load orders](../guide/stress-life/nonlinear-damage/index.md#worked-example).
+Use the notebook below for linear damage, or [compare nonlinear load orders](../guide/stress-life/nonlinear-damage/index.md#worked-example).
 
 <iframe class="docs-notebook" src="../../20-sn_curves_and_miner_damage.html" title="Stress–life and Miner damage" loading="lazy"></iframe>

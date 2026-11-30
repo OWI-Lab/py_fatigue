@@ -1,6 +1,7 @@
 """Interactive rendering for Py-Fatigue's Matplotlib plots."""
 
 from collections.abc import Callable
+import re
 from typing import TYPE_CHECKING, Any, Literal, overload
 
 from matplotlib.axes import Axes
@@ -16,6 +17,67 @@ from pyecharts.commons.utils import JsCode
 from pyecharts.globals import Locale
 
 _CurveScale = Literal["loglog", "semilogx", "semilogy"]
+_SUPERSCRIPTS = str.maketrans("0123456789+-=()in", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿ")
+_SUBSCRIPTS = str.maketrans(
+    "0123456789+-=()aehijklmnoprstuvx",
+    "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ",
+)
+_MATH_SYMBOLS = {
+    "Delta": "Δ",
+    "Gamma": "Γ",
+    "Pi": "Π",
+    "Sigma": "Σ",
+    "alpha": "α",
+    "beta": "β",
+    "gamma": "γ",
+    "delta": "δ",
+    "epsilon": "ε",
+    "lambda": "λ",
+    "mu": "μ",
+    "nu": "ν",
+    "pi": "π",
+    "rho": "ρ",
+    "sigma": "σ",
+    "tau": "τ",
+    "phi": "φ",
+    "theta": "θ",
+    "omega": "ω",
+    "times": "×",
+    "cdot": "·",
+    "pm": "±",
+    "leq": "≤",
+    "geq": "≥",
+    "infty": "∞",
+    "sqrt": "√",
+}
+
+
+def _chart_text(text: str) -> str:
+    """Translate common MathText labels to readable ECharts text."""
+
+    def replace_math(match: re.Match[str]) -> str:
+        math = re.sub(
+            r"\\(?:mathrm|mathit|mathbf|text)\{([^{}]*)\}", r"\1", match[1]
+        )
+        math = re.sub(r"\\sqrt\{([^{}]+)\}", r"√(\1)", math)
+        math = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", math)
+        math = re.sub(
+            r"\\([A-Za-z]+)",
+            lambda command: _MATH_SYMBOLS.get(command[1], command[1]),
+            math,
+        )
+        math = re.sub(r"\\[,;:! ]", " ", math)
+        return re.sub(r"([_^])(?:\{([^{}]*)\}|([^\s]))", replace_script, math)
+
+    def replace_script(match: re.Match[str]) -> str:
+        marker, group, single = match.groups()
+        script = group if group is not None else single
+        table = _SUBSCRIPTS if marker == "_" else _SUPERSCRIPTS
+        if all(ord(char) in table for char in script):
+            return script.translate(table)
+        return f"{marker}({script})"
+
+    return re.sub(r"(?<!\\)\$([^$]+)\$", replace_math, text)
 
 
 def _plot_curve(
@@ -107,9 +169,15 @@ def _axes_chart(ax: Axes) -> Line:
     y_limits = ax.get_ylim()
     tick_format = JsCode("""function (value) {
             const magnitude = Math.abs(value);
-            return magnitude > 0 && (magnitude < 0.001 || magnitude >= 1e6)
-                ? value.toExponential(2)
-                : Number(value.toPrecision(6)).toString();
+            if (magnitude > 0 && (magnitude < 0.001 || magnitude >= 1e6)) {
+                const [mantissa, exponent] = value.toExponential(2).split('e');
+                const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+                const power = String(Number(exponent)).replace(
+                    /[0-9-]/g, char => char === '-' ? '⁻' : superscripts[char]
+                );
+                return mantissa + '×10' + power;
+            }
+            return Number(value.toPrecision(6)).toString();
         }""")
     for name, axis, limits in (
         ("xAxis", ax.xaxis, x_limits),
@@ -123,7 +191,7 @@ def _axes_chart(ax: Axes) -> Line:
         axis_opts = chart.options[name][0]
         axis_opts.update(
             type="log" if scale == "log" else "value",
-            name=axis.get_label_text(),
+            name=_chart_text(axis.get_label_text()),
             show=axis.get_visible(),
             nameLocation="middle",
             nameGap=36 if name == "xAxis" else 58,
@@ -133,7 +201,7 @@ def _axes_chart(ax: Axes) -> Line:
             axisLabel={"hideOverlap": True, "formatter": tick_format},
         )
 
-    title = ax.get_title()
+    title = _chart_text(ax.get_title())
     chart.options.update(
         animation=False,
         aria={"enabled": True},
@@ -153,7 +221,7 @@ def _axes_chart(ax: Axes) -> Line:
     for line in ax.lines:
         if not line.get_visible():
             continue
-        name = line.get_label()
+        name = _chart_text(line.get_label())
         if name and not name.startswith("_"):
             legend.append(name)
         color = to_hex(line.get_color())
@@ -170,6 +238,8 @@ def _axes_chart(ax: Axes) -> Line:
             y = np.asarray(y_limits)
         elif line.get_transform() == ax.get_yaxis_transform():
             x = np.asarray(x_limits)
+        face = line.get_markerfacecolor()
+        edge = line.get_markeredgecolor()
         series.append(
             {
                 "name": name if name in legend else f"Series {len(series) + 1}",
@@ -179,7 +249,15 @@ def _axes_chart(ax: Axes) -> Line:
                 "symbol": symbol,
                 "z": line.get_zorder(),
                 "symbolSize": line.get_markersize(),
-                "itemStyle": {"color": color},
+                "itemStyle": {
+                    "color": (
+                        "transparent" if str(face) == "none" else to_hex(face)
+                    ),
+                    "borderColor": (
+                        "transparent" if str(edge) == "none" else to_hex(edge)
+                    ),
+                    "borderWidth": line.get_markeredgewidth(),
+                },
                 "lineStyle": {
                     "color": color,
                     "width": 0 if linestyle == "None" else line.get_linewidth(),
@@ -197,7 +275,7 @@ def _axes_chart(ax: Axes) -> Line:
             or not collection.get_visible()
         ):
             continue
-        name = collection.get_label()
+        name = _chart_text(collection.get_label())
         if name and not name.startswith("_"):
             legend.append(name)
         x, y = (
@@ -261,6 +339,7 @@ def _set_color_scale(
     label = "Value"
     if colorbar is not None:
         label = colorbar.ax.get_ylabel() or colorbar.ax.get_xlabel() or label
+    label = _chart_text(label)
     scatter["dimensions"] = ["x", "y", label]
     scatter["encode"] = {"x": 0, "y": 1, "tooltip": [0, 1, 2]}
     chart.options.setdefault("visualMap", []).append(
