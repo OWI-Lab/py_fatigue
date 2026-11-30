@@ -229,6 +229,8 @@ def long_case(
     simulate_crack_growth,
     surface_cases,
 ):
+    import sys
+
     from _examples.synthetic import (
         MINIMUM_STRESS,
         long_case_view,
@@ -236,6 +238,9 @@ def long_case(
     )
 
     peaks = synthetic_peaks()
+    if sys.platform == "emscripten":
+        # shortcut: bound browser memory until growth histories can be streamed.
+        peaks = peaks[:300_000]
     schedule = [LoadBlock(MINIMUM_STRESS, float(peak), 1.0) for peak in peaks]
     long_fig, _axes = plt.subplots(2, 2, figsize=(10, 8), layout="constrained")
     _summary = []

@@ -83,14 +83,37 @@ def notebook_sources() -> list[Path]:
     return [notebook for notebook in notebooks if notebook.name not in archived]
 
 
+def notebook_slugs() -> dict[Path, str]:
+    """Map notebook source paths to their published names."""
+    return {
+        notebook: notebook.stem.partition("-")[2].replace("_", "-")
+        for notebook in notebook_sources()
+    }
+
+
+@task
+def browser(context: Context) -> None:
+    """Build and export the browser-run Handbook notebooks."""
+    from scripts.wasm_notebooks import export_browser_notebooks
+
+    build_dir = Path(DOCS_BUILD_DIR)
+    starter = build_dir / "user/getting-started-notebook.py"
+    if not starter.is_file():
+        getting_started(context)
+    export_browser_notebooks(
+        context,
+        {starter: "getting-started", **notebook_slugs()},
+        build_dir / "notebooks/browser",
+    )
+
+
 @task
 def build(context: Context) -> None:
     """Build the documentation and export the example notebooks."""
     context.run("zensical build --clean")
     getting_started(context)
-    for notebook in notebook_sources():
+    for notebook, title in notebook_slugs().items():
         relative = notebook.relative_to("notebooks")
-        title = relative.stem.partition("-")[2].replace("_", "-")
         destination = (
             Path(DOCS_BUILD_DIR)
             / "notebooks"
@@ -101,6 +124,7 @@ def build(context: Context) -> None:
         context.run(
             f'marimo export html "{notebook}" -o "{destination}" --force'
         )
+    browser(context)
     add_doc_redirects(Path(DOCS_BUILD_DIR))
 
 

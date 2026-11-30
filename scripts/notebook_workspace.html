@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive notebooks · Py-Fatigue</title>
+  <style>
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("../../stylesheets/fonts/IBMPlexMono-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#18376a, #e2eaf3);
+      --surface: light-dark(#f3f4f3, #171d25);
+      --rule: light-dark(#cbd4df, #425165);
+      --selected: light-dark(#e0e9f2, #253950);
+      font: 15px system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    body {
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / 17rem minmax(0, 1fr);
+    }
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      padding: .8rem 1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    header a { color: inherit; }
+    nav {
+      padding: .6rem;
+      border-right: 1px solid var(--rule);
+      overflow: auto;
+      font: .85rem/1.35 "IBM Plex Mono", monospace;
+    }
+    nav a {
+      display: block;
+      padding: .52rem .6rem;
+      color: inherit;
+      text-decoration: none;
+    }
+    nav a:hover, nav a[aria-current="page"] { background: var(--selected); }
+    nav a[aria-current="page"] { box-shadow: inset 3px 0 currentColor; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    main { min-height: 0; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+    [hidden] { display: none; }
+    .instructions { padding: clamp(1.25rem, 5vw, 4rem); }
+    @media (max-width: 720px) {
+      body { grid-template: auto auto minmax(60dvh, 1fr) / 1fr; }
+      nav { max-height: 30dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../../user/notebooks.html">Handbook</a>
+    <strong>Interactive notebooks</strong>
+  </header>
+  <nav aria-label="Notebooks">
+    <!-- notebook-links -->
+  </nav>
+  <main>
+    <div class="instructions">
+      <h1>Choose a notebook</h1>
+      <p>Open a notebook from the sidebar, then use marimo’s run control to execute its cells in your browser.</p>
+    </div>
+    <iframe title="Notebook editor" hidden></iframe>
+  </main>
+  <script>
+    const links = Array.from(document.querySelectorAll("nav a"));
+    const editor = document.querySelector("iframe");
+    const instructions = document.querySelector(".instructions");
+
+    function openNotebook() {
+      const current = links.find(link => link.hash === location.hash);
+      for (const link of links) {
+        if (link === current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      instructions.hidden = Boolean(current);
+      editor.hidden = !current;
+      if (current) {
+        editor.title = current.textContent;
+        editor.src = current.dataset.notebook;
+      } else {
+        editor.removeAttribute("src");
+      }
+    }
+
+    window.addEventListener("hashchange", openNotebook);
+    openNotebook();
+  </script>
+</body>
+</html>

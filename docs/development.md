@@ -59,9 +59,15 @@ Add each new guide to the navigation in `zensical.toml`, check its links,
 and run the build from the repository root.
 
 ```sh
+rustup target add wasm32-unknown-emscripten --toolchain stable
 uv sync --group dev --group docs
 uv run --no-sync invoke docs.build
 ```
+
+The build produces saved outputs and browser-run notebook exports. It
+cross-builds a Pyodide wheel from this checkout for the runtime bundled
+with marimo. Use `uv run --no-sync invoke docs.browser` to refresh only
+the browser exports.
 
 Check the rendered page at desktop and phone widths. Verify that long
 code blocks scroll within their frames and that copied examples run as

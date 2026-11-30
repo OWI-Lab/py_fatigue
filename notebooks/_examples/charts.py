@@ -12,10 +12,10 @@ from py_fatigue.plotting import to_echarts
 
 def configure_plots() -> None:
     """Use the documentation font and transparent Matplotlib surfaces."""
-    font = (
-        Path(__file__).resolve().parents[2]
-        / "docs/stylesheets/fonts/IBMPlexMono-Regular.ttf"
-    )
+    module = Path(__file__).resolve()
+    font = module.with_name("IBMPlexMono-Regular.ttf")
+    if not font.is_file():
+        font = module.parents[2] / "docs/stylesheets/fonts" / font.name
     font_manager.fontManager.addfont(str(font))
     mpl.rcParams.update(
         {

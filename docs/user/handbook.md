@@ -6,8 +6,8 @@ to material and geometry imports, see the [migration guide](migrate-v3.md).
 
 ## Interactive notebooks
 
-[Run the examples live in marimo](notebooks.md). Recompute the examples
-in the project's Python environment or open the saved notebook outputs.
+[Run the examples in your browser](notebooks.md). Each notebook also
+links to its saved outputs.
 
 ## Cycle counting
 

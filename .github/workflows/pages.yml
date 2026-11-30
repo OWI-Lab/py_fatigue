@@ -81,7 +81,11 @@ jobs:
           enable-cache: true
       - name: Install Rust
         if: hashFiles('zensical.toml') != ''
-        run: rustup toolchain install stable --profile minimal
+        run: |
+          rustup toolchain install stable --profile minimal
+          if [[ -f scripts/wasm_notebooks.py ]]; then
+            rustup target add wasm32-unknown-emscripten --toolchain stable
+          fi
       - name: Install the project
         run: |
           if [[ -f zensical.toml ]]; then
