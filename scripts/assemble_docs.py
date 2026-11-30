@@ -90,6 +90,7 @@ def add_version_picker(site: Path) -> None:
 def add_doc_redirects(root: Path) -> None:
     """Preserve moved paths and deep links within the same docs version."""
     moves = {
+        "user/additional/01-index.html": "user/02-user-guide.html",
         **{
             f"user/examples/{old}.html": f"user/examples/{new}.html"
             for old, new in EXAMPLE_MOVES.items()

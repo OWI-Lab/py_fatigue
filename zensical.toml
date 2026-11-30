@@ -48,10 +48,12 @@ nav = [
       { "Crack geometries" = "user/guide/crack-propagation/geometries/index.md" },
       { "Crack growth analysis" = "user/guide/crack-propagation/ordered-growth/index.md" },
     ] },
+    { "Interactive notebooks" = "user/examples/08-example-notebooks.md" },
     { "Background" = [
-      "user/additional/01-index.md",
-      "user/additional/glossary.md",
-      "user/additional/relevant_guidelines.md",
+      { Glossary = "user/additional/glossary.md" },
+      { "Rainflow and residuals" = "user/additional/02-rainflow-and-residuals.md" },
+      { "How crack growth works" = "user/additional/03-understand-ordered-crack-growth.md" },
+      { "Engineering guidelines" = "user/additional/relevant_guidelines.md" },
     ] },
   ] },
   { MCP = [

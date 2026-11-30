@@ -17,15 +17,15 @@ Count stress cycles, estimate fatigue damage, and predict crack growth with Pyth
 
 <div class="home-links" markdown="1">
 
-- **[Cycle counting](user/examples/03-count-stress-cycles.md)**
+- **[Cycle counting](user/guide/cycle-counting.md)**
 
     Cycle-count time series and combine counting windows.
 
-- **[Stress–life analysis](user/examples/06-stress-life-damage.md)**
+- **[Stress–life analysis](user/guide/stress-life.md)**
 
     Perform (non)linear damage accumulation analysis.
 
-- **[Crack growth](user/examples/07-ordered-crack-growth.md)**
+- **[Crack growth](user/guide/crack-propagation.md)**
 
     Perform complex crack propagation analysis.
 
@@ -51,7 +51,7 @@ Count stress cycles, estimate fatigue damage, and predict crack growth with Pyth
 
 Pass a stress history to `CycleCount` and inspect the stress range and count of each cycle.
 
-[Follow the beginner’s guide](user/01-absolute-noob.md)
+[Work through the cycle counting examples](user/guide/cycle-counting/examples.md)
 
 </div>
 
@@ -76,7 +76,7 @@ print(cycles.count_cycle)
 
 Count cycles in a stress history and use an illustrative S–N curve to sum the Palmgren–Miner damage.
 
-[Explore stress-life analysis](user/examples/06-stress-life-damage.md)
+[Calculate linear fatigue damage](user/guide/stress-life/linear-damage/index.md)
 
 </div>
 
@@ -104,7 +104,7 @@ print(f"Total Miner damage: {damage.sum():.3g}")
 
 Grow a through crack in a plate under repeated tensile loading. This example uses an illustrative NASGRO fit and returns the final crack half-length in mm.
 
-[Explore crack growth](user/examples/07-ordered-crack-growth.md)
+[Work through a crack growth analysis](user/guide/crack-propagation/ordered-growth/index.md)
 
 </div>
 

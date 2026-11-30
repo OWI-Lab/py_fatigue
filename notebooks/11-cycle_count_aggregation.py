@@ -17,8 +17,10 @@ def introduction():
         then call `solve_lffd()` to recount the turning points left over at
         the window boundaries. Compare with counting the whole signal at once.
 
-        The example uses two synthetic windows of 1,200 samples each. Check how both the spectrum
-        and Miner damage change when the residuals are resolved.
+        The first window draws 120 integer stresses from 1 to 12 MPa.
+        The second draws 120 from 21 to 32 MPa. The fixed seed reproduces
+        the Handbook example. Look for the 31 MPa range in the recovered
+        and whole-signal spectra.
         """)
     return (mo,)
 
@@ -35,38 +37,11 @@ def compare(mo):
     from py_fatigue.cycle_count.rainflow import rainflow
     from _examples.charts import plot_views
 
-    stress = np.array(
-        [
-            4,
-            7,
-            2,
-            10,
-            5,
-            9,
-            3,
-            4,
-            2,
-            12,
-            5,
-            11,
-            1,
-            4,
-            3,
-            10,
-            6,
-            12,
-            4,
-            8,
-            1,
-            9,
-            4,
-            6,
-        ],
-        dtype=float,
-    )
-    midpoint = len(stress) // 2
-    stress = np.tile(stress.reshape(2, midpoint), (1, 100)).ravel()
-    split = len(stress) // 2
+    split = 120
+    rng = np.random.default_rng(0)
+    first_stress = rng.integers(1, 13, size=split)
+    second_stress = rng.integers(21, 33, size=split)
+    stress = np.concatenate((first_stress, second_stress))
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
     first = CycleCount.from_timeseries(stress[:split], timestamp=start)
     second = CycleCount.from_timeseries(

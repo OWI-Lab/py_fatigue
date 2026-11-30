@@ -63,6 +63,7 @@ def test_publish_documentation_redirects(tmp_path: Path) -> None:
     (build / "user/examples").mkdir(parents=True)
     (build / "index.html").write_text("Current homepage")
     (build / "mcp/01-overview.html").write_text("MCP overview")
+    (build / "user/02-user-guide.html").write_text("Handbook")
     (build / "user/examples/01-sn-curves.html").write_text("S–N curves")
     site = tmp_path / "site"
     assemble_site(published, build, site, "3.0.0", stable=True)
@@ -75,6 +76,8 @@ def test_publish_documentation_redirects(tmp_path: Path) -> None:
         assert "location.search + anchor" in mcp
         example = (root / "user/examples/02-sn_curve.html").read_text()
         assert 'href="01-sn-curves.html"' in example
+        background = (root / "user/additional/01-index.html").read_text()
+        assert 'href="../02-user-guide.html"' in background
         assert not (root / "user/examples/mcp-hosted.html").exists()
     assert (
         site / "3.0.0rc1/user/mcp.html"

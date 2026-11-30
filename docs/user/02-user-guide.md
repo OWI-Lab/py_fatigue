@@ -36,5 +36,5 @@ a load history.
 - [Crack growth topics and examples](guide/crack-propagation.md)
 - [Run the example notebooks](examples/08-example-notebooks.md)
 
-[API reference](../api/01-index.md) · [Background and glossary](additional/01-index.md)
+[API reference](../api/01-index.md) · [Glossary](additional/glossary.md)
 · [MCP guide](../mcp/01-overview.md)
