@@ -321,19 +321,63 @@ class AbstractCrackGrowthCurve(metaclass=abc.ABCMeta):
 
 
 class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
-    """Evaluate a single- or multi-segment Paris crack growth law.
+    """Define a crack growth curve in the form of Paris' law that can
+    have an arbitrary number of slopes/intercepts as well as a
+    threshold and critical stress intensity factor. For example:
 
-    Each segment follows `da/dN = intercept * ΔK ** slope`. Use
-    `from_knee_points` to interpolate successive knees in log-log space.
-    Below the threshold the rate is zero. Above the critical
-    intensity the rate is infinite. Use `WalkerCurve` for a load-ratio
-    correction.
+    >>> #
+    >>> #         ^                log da/dN - log ΔK
+    >>> #         │                                *
+    >>> #         │                                *
+    >>> #         │                                *
+    >>> #         │                                *
+    >>> #         │                             *  .
+    >>> #         │                          *  │  .
+    >>> #         │                       *     │ m2
+    >>> #         │                    *        │  .
+    >>> #         │                 *-----------┘  .
+    >>> #         │              *                 .
+    >>> #         │           .*│                  .
+    >>> #         │        . *  │ m1               .
+    >>> #         │     .  *    │                  .
+    >>> #         │  .   *------┘                  .
+    >>> # (da/dN)1+    *                           .
+    >>> #         │  . *                           .
+    >>> #         │.   *                           .
+    >>> # (da/dN)2+----|---------------------------|--------------->
+    >>> #             ΔK0                         ΔKc
+    >>> #                          Stress intensity range
 
-    Examples
-    --------
-    >>> curve = ParisCurve(slope=2.0, intercept=0.125)
-    >>> curve.get_growth_rate([2.0, 4.0]).tolist()
-    [0.5, 2.0]
+    The slope–intercept pairs `((m1, a1), (m2, a2))` define the
+    Paris segments in log–log space. The threshold and critical stress
+    intensities bound the curve. The critical intensity defaults to infinity.
+
+    !!! note
+
+        Use `WalkerCurve` to apply a mean stress correction. The default
+        load ratio is zero, so the reference Paris curve is recovered.
+
+    Example
+    -------
+
+    >>> from py_fatigue import ParisCurve
+    >>> import numpy as np
+
+    >>> # Define a Paris' law with 5 slopes and 5 intercepts
+    >>> SIF = np.linspace(1,2500, 300)
+    >>> SLOPE_5 = np.array([2.88, 5.1, 8.16, 5.1, 2.88])
+    >>> INTERCEPT_5 = np.array([1E-16, 1E-20, 1E-27, 1E-19, 1E-13])
+    >>> THRESHOLD = 20
+    >>> CRITICAL = 2000
+
+    >>> pc = ParisCurve(
+    ...     slope=SLOPE_5, intercept=INTERCEPT_5,
+    ...     threshold=THRESHOLD, critical=CRITICAL, norm="The norm",
+    ...     environment="Environment", curve="nr. 4",
+    ... )
+    >>> np.round(pc.get_knee_sif(), 4).tolist()
+    [63.358, 193.9017, 411.5088, 504.3159]
+
     """
 
     # pylint: disable=too-many-arguments
@@ -846,18 +890,66 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
 
 
 class WalkerCurve(ParisCurve):
-    """Evaluate Paris segments at a specified load ratio.
+    """Define a crack growth curve in the form of Paris' law that can
+    have an arbitrary number of slopes/intercepts as well as a
+    threshold and critical stress intensity factor. For example:
 
-    The Walker multiplier on each intercept is
-    `(1 - load_ratio) ** (-slope * (1 - walker_exponent))`. The
-    intensity threshold and critical bound scale by
-    `(1 - load_ratio) ** (1 - walker_exponent)`.
+    >>> #
+    >>> #         ^                log da/dN - log ΔK
+    >>> #         │                                *
+    >>> #         │                                *
+    >>> #         │                                *
+    >>> #         │                                *
+    >>> #         │                             *  .
+    >>> #         │                          *  │  .
+    >>> #         │                       *     │ m2
+    >>> #         │                    *        │  .
+    >>> #         │                 *-----------┘  .
+    >>> #         │              *                 .
+    >>> #         │           .*│                  .
+    >>> #         │        . *  │ m1               .
+    >>> #         │     .  *    │                  .
+    >>> #         │  .   *------┘                  .
+    >>> # (da/dN)1+    *                           .
+    >>> #         │  . *                           .
+    >>> #         │.   *                           .
+    >>> # (da/dN)2+----|---------------------------|--------------->
+    >>> #             ΔK0                         ΔKc
+    >>> #                          Stress intensity range
 
-    Examples
-    --------
-    >>> curve = WalkerCurve(2.0, 0.125, load_ratio=0.5, walker_exponent=0.0)
-    >>> curve.get_growth_rate([2.0, 4.0]).tolist()
-    [2.0, 8.0]
+    The slope–intercept pairs `((m1, a1), (m2, a2))` define the
+    Paris segments in log–log space. The threshold and critical stress
+    intensities bound the curve. The critical intensity defaults to infinity.
+
+    !!! note
+
+        The multiplier on each intercept is
+        `(1 - load_ratio) ** (-slope * (1 - walker_exponent))`.
+        The threshold and critical intensities scale by
+        `(1 - load_ratio) ** (1 - walker_exponent)`.
+        The default load ratio is zero, which recovers the Paris curve.
+
+    Example
+    -------
+
+    >>> from py_fatigue import WalkerCurve
+    >>> import numpy as np
+
+    >>> # Define a Paris' law with 5 slopes and 5 intercepts
+    >>> SIF = np.linspace(1,2500, 300)
+    >>> SLOPE_5 = np.array([2.88, 5.1, 8.16, 5.1, 2.88])
+    >>> INTERCEPT_5 = np.array([1E-16, 1E-20, 1E-27, 1E-19, 1E-13])
+    >>> THRESHOLD = 20
+    >>> CRITICAL = 2000
+
+    >>> pc = WalkerCurve(
+    ...     slope=SLOPE_5, intercept=INTERCEPT_5,
+    ...     threshold=THRESHOLD, critical=CRITICAL, norm="The norm",
+    ...     environment="Environment", curve="nr. 4",
+    ... )
+    >>> np.round(pc.get_knee_sif(), 4).tolist()
+    [63.358, 193.9017, 411.5088, 504.3159]
+
     """
 
     def __init__(  # pylint: disable=R0913, R0917

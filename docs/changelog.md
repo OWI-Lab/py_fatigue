@@ -5,7 +5,7 @@
 - Consolidate Paris, Walker, piecewise Paris and NASGRO curve definitions
   in the material API.
 - Move ordered geometries into plate, cylinder, sphere and threaded
-  modules and label the schematic dimensions for SVG export. See the
+  modules and add axis-free NASFLA reference SVGs in IBM Plex Mono. See the
   [3.1 import changes](user/migrate-v3.md#move-geometry-and-material-imports-for-31).
 - Batch nonlinear Goodman–Haigh solves into one native call per output
   ratio. Keep the fully reversed and linear analytical paths.

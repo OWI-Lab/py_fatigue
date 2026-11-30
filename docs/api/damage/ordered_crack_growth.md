@@ -131,13 +131,57 @@ fig, _ = crack.plot()
 fig.savefig("surface-crack.svg", bbox_inches="tight")
 ```
 
-![Dimensioned SC01 plate section](../../_static/_img/geometry/sc01-plate.svg)
+### NASFLA geometry schematics
 
-![Dimensioned SC07 round-bar section](../../_static/_img/geometry/sc07-round-bar.svg)
-
-The schematics follow the geometric conventions in the August 2022
-NASFLA catalog. The numerical domains above follow each cited solution.
+These axis-free SVGs preserve the specimen views, crack outlines,
+dimension arrows and loading diagrams from the August 2022 NASFLA
+catalog. The labels use IBM Plex Mono. Use the load and geometry limits
+above when running an analysis.
 [SwRI NASFLA geometry catalog](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf)
+
+<div class="grid cards" markdown>
+
+- **TC01 · Center through crack**
+
+    ![Center-cracked plate with width and full crack length](../../_static/_img/geometry/tc01-plate-center.svg)
+
+- **TC02 · Edge through crack**
+
+    ![Edge-cracked plate with width and crack length](../../_static/_img/geometry/tc02-plate-edge.svg)
+
+- **TC06 · Sphere**
+
+    ![Hollow sphere and shell section with a meridional crack arc](../../_static/_img/geometry/tc06-sphere.svg)
+
+- **TC07 · Axial cylinder**
+
+    ![Axial through crack and cross-section of a pressurized cylinder](../../_static/_img/geometry/tc07-cylinder-axial.svg)
+
+- **TC08 · Circumferential cylinder**
+
+    ![Cylinder and cross-section with the circumferential crack angle](../../_static/_img/geometry/tc08-cylinder-circumferential.svg)
+
+- **SC01 · Plate surface crack**
+
+    ![Plate with a semi-elliptical crack and depth, width, and thickness dimensions](../../_static/_img/geometry/sc01-plate.svg)
+
+- **SC05 · External pipe surface crack**
+
+    ![Pipe and annular section with an external circumferential surface crack](../../_static/_img/geometry/sc05-cylinder-external.svg)
+
+- **SC07 · Round bar**
+
+    ![Round bar and transverse section with an orthogonal circular crack front](../../_static/_img/geometry/sc07-round-bar.svg)
+
+- **SC08 · Rolled thread**
+
+    ![Rolled-thread joint and cracked bolt section with major and minor diameters](../../_static/_img/geometry/sc08-rolled-thread.svg)
+
+- **SC11 · Plate hole**
+
+    ![Plate-hole sections with one and two surface cracks](../../_static/_img/geometry/sc11-plate-hole.svg)
+
+</div>
 
 ## Material inputs
 
