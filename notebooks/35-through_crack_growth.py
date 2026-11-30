@@ -28,13 +28,9 @@ def introduction():
 def propagate():
     from math import ceil
 
-    from py_fatigue.crack_growth import (
-        CenterThroughCrack,
-        EdgeThroughCrack,
-        LoadBlock,
-        NasgroCurve,
-        simulate_crack_growth,
-    )
+    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.geometry.plate import CenterThroughCrack, EdgeThroughCrack
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
 
     curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)
     geometries = {
@@ -93,11 +89,11 @@ def ordered_profiles(geometries, loads, mo, results):
 def shell_cases(curve, loads, mo, simulate_crack_growth):
     from math import ceil as _ceil
     import matplotlib.pyplot as _shell_plt
-    from py_fatigue.crack_growth import (
+    from py_fatigue.geometry.cylinder import (
         AxialCylinderThroughCrack,
         CircumferentialCylinderThroughCrack,
-        SphereThroughCrack,
     )
+    from py_fatigue.geometry.sphere import SphereThroughCrack
     from _examples.charts import plot_views as _plot_views
 
     shells = (

@@ -133,11 +133,17 @@ def _axes_chart(ax: Axes) -> Line:
             axisLabel={"hideOverlap": True, "formatter": tick_format},
         )
 
+    title = ax.get_title()
     chart.options.update(
         animation=False,
         aria={"enabled": True},
-        title={"text": ax.get_title(), "left": "center"},
-        grid={"top": 58, "bottom": 80, "left": 105, "right": 38},
+        title={"text": title, "left": "center"},
+        grid={
+            "top": 58 + 20 * title.count("\n"),
+            "bottom": 80,
+            "left": 105,
+            "right": 38,
+        },
         toolbox={
             "feature": {"dataZoom": {}, "restore": {}, "saveAsImage": {}},
         },

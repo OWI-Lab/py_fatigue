@@ -7,21 +7,22 @@ import numpy as np
 import pytest
 
 from py_fatigue import CycleCount, SNCurve
-from py_fatigue.crack_growth import (
+from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.geometry.cylinder import (
     AxialCylinderThroughCrack,
     CircumferentialCylinderSurfaceCrack,
     CircumferentialCylinderThroughCrack,
-    SphereThroughCrack,
+    RoundBarSurfaceCrack,
+)
+from py_fatigue.geometry.plate import (
     CenterThroughCrack,
     EdgeThroughCrack,
     HoleBoreSurfaceCrack,
-    LoadBlock,
-    NasgroCurve,
-    RolledBoltThreadSurfaceCrack,
-    RoundBarSurfaceCrack,
     SemiEllipticalSurfaceCrack,
-    simulate_crack_growth,
 )
+from py_fatigue.geometry.sphere import SphereThroughCrack
+from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+from py_fatigue.material.crack_growth_curve import NasgroCurve
 from py_fatigue.stress_life import CycleCount as SharedCycleCount
 from py_fatigue.stress_life import SNCurve as StressLifeCurve
 

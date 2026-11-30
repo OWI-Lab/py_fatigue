@@ -6,7 +6,7 @@ and the material law uses that intensity to advance the crack.
 
 ## NASGRO growth law
 
-[`NasgroCurve`][py_fatigue.crack_growth.NasgroCurve] evaluates growth at a
+[`NasgroCurve`][py_fatigue.material.crack_growth_curve.NasgroCurve] evaluates growth at a
 crack-front point from the crack length and the two mode-I stress intensity
 extrema. The user supplies the material coefficient and exponent, crack-opening
 parameters, threshold parameters, and toughness. The threshold in the rate

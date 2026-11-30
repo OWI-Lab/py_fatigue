@@ -6,22 +6,44 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field, FiniteFloat, StrictBool
 
 from py_fatigue.crack_growth import (
-    AxialCylinderThroughCrack,
-    CenterThroughCrack,
-    CircumferentialCylinderSurfaceCrack,
-    CircumferentialCylinderThroughCrack,
-    EdgeThroughCrack,
     GrowthPoint,
     GrowthResult,
-    HoleBoreSurfaceCrack,
     LoadBlock,
-    NasgroCurve,
-    RolledBoltThreadSurfaceCrack,
-    RoundBarSurfaceCrack,
-    SemiEllipticalSurfaceCrack,
-    SphereThroughCrack,
     simulate_crack_growth,
 )
+
+try:
+    from py_fatigue.geometry.plate import (
+        CenterThroughCrack,
+        EdgeThroughCrack,
+        HoleBoreSurfaceCrack,
+        SemiEllipticalSurfaceCrack,
+    )
+    from py_fatigue.geometry.cylinder import (
+        AxialCylinderThroughCrack,
+        CircumferentialCylinderSurfaceCrack,
+        CircumferentialCylinderThroughCrack,
+        RoundBarSurfaceCrack,
+    )
+    from py_fatigue.geometry.sphere import SphereThroughCrack
+    from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
+except ModuleNotFoundError as error:
+    if error.name != "py_fatigue.geometry.plate":
+        raise
+    from py_fatigue.crack_growth import (
+        AxialCylinderThroughCrack,
+        CenterThroughCrack,
+        CircumferentialCylinderSurfaceCrack,
+        CircumferentialCylinderThroughCrack,
+        EdgeThroughCrack,
+        HoleBoreSurfaceCrack,
+        NasgroCurve,
+        RolledBoltThreadSurfaceCrack,
+        RoundBarSurfaceCrack,
+        SemiEllipticalSurfaceCrack,
+        SphereThroughCrack,
+    )
 
 from .csv_io import CsvExport, CsvFile, read_csv_rows, write_csv_rows
 from .models import InputModel, Nonnegative, Number, Positive, preview_indices

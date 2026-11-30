@@ -258,6 +258,47 @@ fn solve_goodman(
     })
 }
 
+#[pyfunction]
+fn solve_goodman_batch<'py>(
+    py: Python<'py>,
+    initial: PyReadonlyArray1<'_, f64>,
+    amplitude: PyReadonlyArray1<'_, f64>,
+    ratio_in: PyReadonlyArray1<'_, f64>,
+    active: PyReadonlyArray1<'_, bool>,
+    parameters: (f64, f64, f64),
+) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    let (ratio_out, ultimate, exponent) = parameters;
+    let initial = initial.as_array();
+    let amplitude = amplitude.as_array();
+    let ratio_in = ratio_in.as_array();
+    let active = active.as_array();
+    let size = amplitude.len();
+    if [initial.len(), ratio_in.len(), active.len()] != [size; 3] {
+        return Err(PyValueError::new_err("invalid Goodman input dimensions"));
+    }
+    let mut output = Vec::new();
+    output
+        .try_reserve_exact(size)
+        .map_err(|_| PyMemoryError::new_err("could not allocate Goodman results"))?;
+    output.resize(size, 0.0);
+    for (index, corrected) in output.iter_mut().enumerate() {
+        let amp = amplitude[index];
+        *corrected = if active[index] {
+            solve_goodman(
+                initial[index],
+                amp,
+                ratio_in[index],
+                ratio_out,
+                ultimate,
+                exponent,
+            )?
+        } else {
+            amp
+        };
+    }
+    Ok(output.into_pyarray(py))
+}
+
 type TheilOutput<'py> = (
     Bound<'py, PyArray1<f64>>,
     Bound<'py, PyArray1<f64>>,
@@ -498,6 +539,7 @@ fn _rust(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(hollow_cylinder_factor, module)?)?;
     module.add_function(wrap_pyfunction!(legacy_growth, module)?)?;
     module.add_function(wrap_pyfunction!(solve_goodman, module)?)?;
+    module.add_function(wrap_pyfunction!(solve_goodman_batch, module)?)?;
     module.add_function(wrap_pyfunction!(theil_history, module)?)?;
     module.add_function(wrap_pyfunction!(plate_factors, module)?)?;
     module.add_function(wrap_pyfunction!(plate_net_section_stress, module)?)?;

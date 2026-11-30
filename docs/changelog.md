@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.1.0rc1
+
+- Consolidate Paris, Walker, piecewise Paris and NASGRO curve definitions
+  in the material API.
+- Move ordered geometries into plate, cylinder, sphere and threaded
+  modules and label the schematic dimensions for SVG export. See the
+  [3.1 import changes](user/migrate-v3.md#move-geometry-and-material-imports-for-31).
+- Batch nonlinear Goodman–Haigh solves into one native call per output
+  ratio. Keep the fully reversed and linear analytical paths.
+- Retain the published-solution domains and document the scope of their
+  validation in the [ordered crack growth reference](api/damage/ordered_crack_growth.md).
+
 ## 3.0.1
 
 - Refresh the package README with the documentation domain and MCP guide.

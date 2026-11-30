@@ -29,7 +29,7 @@ def introduction():
 def calculate(mo):
     import matplotlib.pyplot as plt
     import numpy as np
-    from py_fatigue.crack_growth import NasgroCurve
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
     from _examples.charts import plot_views
 
     curve = NasgroCurve(
@@ -76,7 +76,7 @@ def long_case(curve, length):
         long_case_view,
         synthetic_peaks,
     )
-    from py_fatigue.crack_growth import CenterThroughCrack
+    from py_fatigue.geometry.plate import CenterThroughCrack
 
     peaks = synthetic_peaks()
     geometry = CenterThroughCrack(half_width=50.0, half_length=length)

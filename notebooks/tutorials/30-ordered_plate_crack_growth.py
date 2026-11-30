@@ -16,13 +16,12 @@ def inputs():
         plot_views,
         synthetic_peaks,
     )
-    from py_fatigue.crack_growth import (
+    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.geometry.plate import (
         CenterThroughCrack,
-        LoadBlock,
-        NasgroCurve,
         SemiEllipticalSurfaceCrack,
-        simulate_crack_growth,
     )
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
 
     mo.md("""
         # Ordered fatigue crack growth in a plate

@@ -14,10 +14,9 @@ import numpy as np
 import pandas as pd
 
 from py_fatigue import ParisCurve, WalkerCurve
-from py_fatigue.crack_growth import NasgroCurve
 from py_fatigue.plotting import to_echarts
 
-from .crack_growth import GEOMETRY_TYPES, run_ordered_growth
+from .crack_growth import GEOMETRY_TYPES, NasgroCurve, run_ordered_growth
 from .cycle_count import build_cycle_count
 from .geometry import PLOT_GEOMETRY_TYPES
 from .plot_inputs import (

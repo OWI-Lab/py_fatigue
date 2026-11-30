@@ -7,6 +7,13 @@ For the equations, see [How ordered crack growth works](../../user/additional/03
 
 ## Geometry cases and public objects { #what-each-new-name-does }
 
+Import the listed geometry classes from `py_fatigue.geometry.plate`,
+`py_fatigue.geometry.cylinder`, `py_fatigue.geometry.sphere`, or
+`py_fatigue.geometry.threaded`. Import the material law from
+`py_fatigue.material.crack_growth_curve`. The
+[3.1 migration table](../../user/migrate-v3.md#move-geometry-and-material-imports-for-31)
+maps each class to its module.
+
 | Name | Inputs and output |
 | --- | --- |
 | `CenterThroughCrack(half_width, half_length)` | TC01 symmetric center crack. Its `stress_intensity(stress)` method returns one opening-mode intensity. Both dimensions are half-dimensions. |
@@ -110,6 +117,28 @@ solver evaluates stress intensity from the applied gross-section stress
 and the geometry solution. The Appendix B yield and flow checks require
 separate material inputs.
 
+## Schematic export
+
+A geometry's `plot()` returns a Matplotlib figure and axes. Save the figure
+as SVG for vector artwork. Pass the ordered result as `result=` if you
+want to overlay the last accepted crack.
+
+```python
+from py_fatigue.geometry.plate import SemiEllipticalSurfaceCrack
+
+crack = SemiEllipticalSurfaceCrack(half_width=50, thickness=15, depth=4, half_length=8)
+fig, _ = crack.plot()
+fig.savefig("surface-crack.svg", bbox_inches="tight")
+```
+
+![Dimensioned SC01 plate section](../../_static/_img/geometry/sc01-plate.svg)
+
+![Dimensioned SC07 round-bar section](../../_static/_img/geometry/sc07-round-bar.svg)
+
+The schematics follow the geometric conventions in the August 2022
+NASFLA catalog. The numerical domains above follow each cited solution.
+[SwRI NASFLA geometry catalog](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf)
+
 ## Material inputs
 
 `coefficient` and `exponent` set the scale and power of the growth law.
@@ -184,4 +213,21 @@ and output history.
 - [NASGRO 3.0 rate and threshold equations](https://ntrs.nasa.gov/citations/19990028759)
 - [Newman opening law](https://ntrs.nasa.gov/citations/19840050000)
 
+## Scope of validation
+
+The numerical suite checks the source equations, tables and interpolation
+domains separately from published engineering comparisons. TC01 has a
+published life comparison, and SC01 has predicted shape and pre-breakthrough
+depth histories. The other cases have the stress-intensity evidence cited
+above. Version-specific NASGRO parity requires matched inputs and outputs
+from an identified program build and remains unverified.
+
 ::: py_fatigue.crack_growth
+
+::: py_fatigue.geometry.plate
+
+::: py_fatigue.geometry.sphere
+
+::: py_fatigue.geometry.threaded
+
+See [Cylinders](../geometry/cylinder.md) for the cylindrical geometry API.

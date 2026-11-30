@@ -30,13 +30,12 @@ def introduction():
 def propagate():
     from math import ceil
 
-    from py_fatigue.crack_growth import (
+    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.geometry.plate import (
         CenterThroughCrack,
-        LoadBlock,
-        NasgroCurve,
         SemiEllipticalSurfaceCrack,
-        simulate_crack_growth,
     )
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
 
     curve = NasgroCurve(
         coefficient=1e-10,

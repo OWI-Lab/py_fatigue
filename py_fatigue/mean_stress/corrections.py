@@ -15,7 +15,7 @@ import numpy as np
 
 # from scipy.optimize import fsolve
 
-from .._rust import solve_goodman
+from .._rust import solve_goodman_batch
 from ..utils import make_axes
 from ..styling import py_fatigue_formatwarning
 
@@ -393,16 +393,12 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
     # Set initial guess equal to zero wherever r_in > 1
     initial_guess[r_in > 1] = 0
 
-    # Solve for each amp_out using fsolve
     amp_out = np.zeros((len(r_out), len(initial_guess)))
-    mean_out = np.zeros((len(r_out), len(initial_guess)))
-    # amp_out = []
-    # mean_out = []
+    mean_out = np.zeros_like(amp_out)
+    batch_input = None
+    bypass: np.ndarray
+    uncorrected: np.ndarray
     for r_out_val in r_out:
-        # NOTE: Special cases for r_out = -1 and r_out = 0
-        # NOTE: These cases are solved analytically to improve performance
-        # NOTE: The case correction_exponent = 1 is also solved
-        #       analytically, as the equation becomes linear in amp_out.
         if r_out_val == -1:
             # amp_out.append(
             #     amp_in / (1 - (mean_in / ult_s) ** correction_exponent)
@@ -424,33 +420,23 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
                 / (1 - r_out_val)
             )
             continue
-        amp_out_fsolve = []
-        for i in range(len(initial_guess)):
-            # Solve the implicit equation using fsolve
-            # fmt: off
-            if mean_in[i] + amp_in[i] > 0:
-                sol = solve_goodman(initial_guess[i], amp_in[i], r_in[i],
-                                    r_out_val, ult_s, correction_exponent)
-                # sol = fsolve(__goodman_equation, x0=initial_guess[i],
-                #              args=(amp_in[i], r_in[i], r_out_val, ult_s,
-                #                    correction_exponent), xtol=1E-6)
-            else:
-                sol = amp_in[i]
-            # Check if fsolve converged or not
-            if sol is None:
-                if logger is not None:
-                    logger.warning(f"fsolve did not converge for amp_in="
-                                   f"{amp_in[i]}, r_in={r_in[i]}, r_out="
-                                   f"{r_out_val}")
-                amp_out_fsolve.append(np.nan)
-            else:
-                amp_out_fsolve.append(np.clip(sol, 0.0, ult_s))
-            # fmt: on
-        # amp_out.append(amp_out_fsolve)
-        # mean_out.append(
-        #     np.array(amp_out_fsolve) * (1 + r_out_val) / (1 - r_out_val)
-        # )
-        amp_out[r_out == r_out_val, :] = np.asarray(amp_out_fsolve)
+        if batch_input is None:
+            active = mean_in + amp_in > 0
+            bypass = ~active
+            # Clip bypassed amplitudes in their original NumPy dtype.
+            uncorrected = np.clip(amp_in[bypass], 0.0, ult_s)
+            batch_input = (
+                np.asarray(initial_guess, dtype=np.float64),
+                np.asarray(amp_in, dtype=np.float64),
+                np.asarray(r_in, dtype=np.float64),
+                active,
+            )
+        corrected = solve_goodman_batch(
+            *batch_input, (r_out_val, ult_s, correction_exponent)
+        )
+        np.clip(corrected, 0.0, ult_s, out=corrected)
+        corrected[bypass] = uncorrected
+        amp_out[r_out == r_out_val, :] = corrected
         mean_out[r_out == r_out_val, :] = (
             amp_out[r_out == r_out_val, :] * (1 + r_out_val) / (1 - r_out_val)
         )

@@ -733,3 +733,44 @@ class TestIntegration:
         for result in [result_dnvgl, result_walker, result_swt]:
             assert np.all(np.isfinite(result))
             assert np.all(result >= 0)
+
+
+def test_goodman_batch_matches_scalar_on_strided_inputs() -> None:
+    """Reuse the scalar result, bypass compression and preserve input order."""
+    from py_fatigue._rust import solve_goodman, solve_goodman_batch
+
+    amplitudes = np.array([25.0, 80.0, 45.0])[::-1]
+    means = np.array([8.0, 40.0, -60.0])
+    ratios = (means - amplitudes) / (means + amplitudes)
+    active = means + amplitudes > 0.0
+    guesses = amplitudes.copy()
+    parameters = (0.5, 400.0, 2.0)
+    expected = [
+        (
+            solve_goodman(guess, amplitude, ratio, *parameters)
+            if tensile
+            else amplitude
+        )
+        for guess, amplitude, ratio, tensile in zip(
+            guesses, amplitudes, ratios, active
+        )
+    ]
+    np.testing.assert_array_equal(
+        solve_goodman_batch(guesses, amplitudes, ratios, active, parameters),
+        expected,
+    )
+    with pytest.raises(ValueError, match="invalid Goodman input dimensions"):
+        solve_goodman_batch(
+            guesses[:-1], amplitudes, ratios, active, parameters
+        )
+
+
+def test_goodman_compressive_float32_preserves_clipping_precision() -> None:
+    """Keep scalar clipping precision for a bypassed compressive input."""
+    amplitude = np.array([125.0], dtype=np.float32)
+    mean = np.array([-200.0], dtype=np.float32)
+    ultimate = 100.1
+    corrected, _ = goodman_haigh_mean_stress_correction(
+        amplitude, mean, 0.5, ultimate, 2.0
+    )
+    assert corrected[0, 0] == float(np.clip(amplitude[0], 0.0, ultimate))

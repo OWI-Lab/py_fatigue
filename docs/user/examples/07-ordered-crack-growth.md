@@ -47,12 +47,9 @@ The following center-cracked plate example uses two tensile load blocks
 and a synthetic NASGRO curve.
 
 ```python
-from py_fatigue.crack_growth import (
-    CenterThroughCrack,
-    LoadBlock,
-    NasgroCurve,
-    simulate_crack_growth,
-)
+from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.geometry.plate import CenterThroughCrack
+from py_fatigue.material.crack_growth_curve import NasgroCurve
 
 geometry = CenterThroughCrack(half_width=50, half_length=5)
 curve = NasgroCurve(

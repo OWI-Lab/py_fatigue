@@ -1,5 +1,13 @@
-# Packages from non-standard libraries
-from typing import Dict, Optional
+"""Cylindrical geometries and crack models."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass as frozen_dataclass
+from typing import TYPE_CHECKING, Dict, Optional
+
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from numpy.typing import ArrayLike
 
 import matplotlib
 import numpy as np
@@ -8,8 +16,19 @@ from pydantic.dataclasses import dataclass
 
 # Local imports
 from .. import utils as pfu
-from .._rust import hollow_cylinder_factor
+from .._rust import hollow_cylinder_factor, plate_factors
+from ..utils import make_axes
+from ._ordered import (
+    GeometryState,
+    OrderedCrackGeometry,
+    final_profile,
+    plot_profiles,
+    _ShellThroughCrack,
+)
 from .generic import AbstractCrackGeometry
+
+if TYPE_CHECKING:
+    from ..crack_growth import GrowthResult
 
 
 @dataclass(repr=False)
@@ -151,7 +170,15 @@ class HollowCylinder(AbstractCrackGeometry):
             label="Internal crack depth",
             **kwargs,
         )
-        axes.set(aspect="equal", title="Hollow cylinder cross-section")
+        axes.set(
+            aspect="equal",
+            title=(
+                "Hollow cylinder, internal crack\n"
+                f"Outer diameter {self.outer_diameter:g}, "
+                f"wall thickness {self.thickness:g}, "
+                f"depth {self.initial_depth:g}"
+            ),
+        )
         axes.legend()
         return fig, axes
 
@@ -209,7 +236,15 @@ class HollowCylinder(AbstractCrackGeometry):
 
         # plot
         fig, axes = pfu.make_axes(fig=fig, ax=ax)
-        axes.set_aspect("equal")
+        axes.set(
+            aspect="equal",
+            title=(
+                "Hollow cylinder, external crack\n"
+                f"Outer diameter {self.outer_diameter:g}, "
+                f"wall thickness {self.thickness:g}\n"
+                f"Depth {depth:g}, arc half-length {crack_width:g}"
+            ),
+        )
         axes.plot(x_o, y_o, c="k", lw=0.5, **kwargs)  # type: ignore
         axes.plot(x_i, y_i, c="k", lw=0.5, **kwargs)  # type: ignore
         axes.plot(x_c, y_c, c="r", lw=1.0, **kwargs)  # type: ignore
@@ -238,19 +273,30 @@ class Cylinder(AbstractCrackGeometry):
         fig: Optional[matplotlib.figure.Figure] = None,
         ax: Optional[matplotlib.axes.Axes] = None,
     ) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]:
-        """Draw the full cylinder's diameter and height in a side view."""
+        """Draw a side view with depth marked at a representative location."""
         fig, axes = pfu.make_axes(fig, ax)
         radius = self.diameter / 2
         axes.plot(
             [-radius, radius, radius, -radius, -radius],
             [0, 0, self.height, self.height, 0],
         )
+        axes.plot(
+            [radius, radius - self.initial_depth],
+            [self.height / 2, self.height / 2],
+            color="firebrick",
+            label="Crack depth",
+        )
         axes.set(
             xlabel="Position across diameter",
             ylabel="Height",
-            title="Solid cylinder side view",
+            title=(
+                "Solid cylinder side view\n"
+                f"Diameter {self.diameter:g}, height {self.height:g}, "
+                f"depth {self.initial_depth:g}"
+            ),
             aspect="equal",
         )
+        axes.legend()
         return fig, axes
 
     def __post_init__(self):  # pragma: no cover
@@ -289,3 +335,200 @@ def f_hol_cyl_01(crack_depth: float, crack_geometry: Dict[str, float]) -> float:
     return hollow_cylinder_factor(
         crack_depth, cylinder_dimensions(crack_geometry)
     )
+
+
+@frozen_dataclass(frozen=True)
+class RoundBarSurfaceCrack(OrderedCrackGeometry):
+    """SC07 circular-arc surface crack in a solid round bar in tension.
+
+    Diameter and depth are in mm. The opening-mode solution applies for
+    0 < depth < diameter / 2. The front meets the bar surface at right angles.
+    """
+
+    diameter: float
+    depth: float
+
+    def _growth_state(self) -> GeometryState:
+        return (
+            ("SC07", self.diameter, None, None),
+            (self.depth, 0.0),
+            ("Depth",),
+        )
+
+    def stress_intensity(self, stress: float) -> float:
+        """Return deepest-point stress intensity in MPa sqrt(mm)."""
+        section, sizes, _ = self._growth_state()
+        factor, _ = plate_factors(section, sizes)
+        return stress * factor
+
+    def plot(
+        self,
+        fig: Figure | None = None,
+        ax: Axes | None = None,
+        *,
+        result: GrowthResult | None = None,
+    ) -> tuple[Figure, Axes]:
+        """Draw the bar cross section and the initial and final crack fronts."""
+        self.stress_intensity(1.0)
+        final = final_profile((self.depth,), result)
+        radius = self.diameter / 2
+        end = None
+        if final is not None:
+            RoundBarSurfaceCrack(self.diameter, final[0]).stress_intensity(1.0)
+            end = _round_bar_front(radius, final[0])
+        fig, ax = make_axes(fig, ax)
+        angle = np.linspace(0, 2 * np.pi, 201)
+        ax.plot(radius * np.cos(angle), radius * np.sin(angle), label="Bar")
+        plot_profiles(
+            ax, _round_bar_front(radius, self.depth), end, "Crack front"
+        )
+        ax.set(
+            xlabel="Position across bar (mm)",
+            ylabel="Position across bar (mm)",
+            title=(
+                "SC07 · Surface crack in a solid round bar\n"
+                f"Diameter {self.diameter:g} mm, "
+                f"initial depth {self.depth:g} mm"
+            ),
+            aspect="equal",
+        )
+        ax.legend()
+        return fig, ax
+
+
+@frozen_dataclass(frozen=True)
+class CircumferentialCylinderSurfaceCrack(OrderedCrackGeometry):
+    """External SC05 thumbnail crack subject to remote axial tension.
+
+    Parameters
+    ----------
+    inner_radius, thickness : float
+        Pipe inner radius and wall thickness in mm.
+    depth, half_length : float
+        Radial depth and outer-surface arc half-length in mm.
+
+    Notes
+    -----
+    Interpolates NASA TM-87594 Table 1 within 1 <= R/t <= 10,
+    0.2 <= a/t <= 0.8 and 0.6 <= a/c <= 1. The crack is external.
+    """
+
+    inner_radius: float
+    thickness: float
+    depth: float
+    half_length: float
+
+    def _growth_state(self) -> GeometryState:
+        return (
+            ("SC05", self.inner_radius, self.thickness, None),
+            (self.depth, self.half_length),
+            ("Radial depth", "Surface arc half-length"),
+        )
+
+    def stress_intensity(self, stress: float) -> tuple[float, float]:
+        """Return deepest and free-surface K in MPa sqrt(mm)."""
+        section, sizes, _ = self._growth_state()
+        depth, surface = plate_factors(section, sizes)
+        return stress * depth, stress * surface
+
+    def plot(
+        self,
+        fig: Figure | None = None,
+        ax: Axes | None = None,
+        *,
+        result: GrowthResult | None = None,
+    ) -> tuple[Figure, Axes]:
+        """Draw the pipe section and the initial and last accepted fronts."""
+        self.stress_intensity(1.0)
+        final = final_profile((self.depth, self.half_length), result)
+        fig, ax = make_axes(fig, ax)
+        radius = self.inner_radius + self.thickness
+        angle = np.linspace(0, 2 * np.pi, 201)
+        for wall, label in (
+            (radius, "Outer wall"),
+            (self.inner_radius, "Inner wall"),
+        ):
+            ax.plot(wall * np.cos(angle), wall * np.sin(angle), label=label)
+        plot_profiles(
+            ax,
+            _curved_surface_front(radius, self.depth, self.half_length),
+            _curved_surface_front(radius, *final) if final else None,
+            "Crack front",
+        )
+        ax.set(
+            xlabel="Section x (mm)",
+            ylabel="Section y (mm)",
+            title=(
+                "SC05 · External circumferential pipe crack\n"
+                f"Inner radius {self.inner_radius:g} mm, "
+                f"wall thickness {self.thickness:g} mm\n"
+                f"Initial radial depth {self.depth:g} mm, "
+                f"outer arc half-length {self.half_length:g} mm"
+            ),
+            aspect="equal",
+        )
+        ax.legend()
+        return fig, ax
+
+
+@frozen_dataclass(frozen=True)
+class AxialCylinderThroughCrack(_ShellThroughCrack):
+    """TC07 axial through crack in a cylinder opened by hoop stress, in mm."""
+
+    _case = "TC07"
+    _title = "TC07 · Axial cylinder through crack"
+
+
+@frozen_dataclass(frozen=True)
+class CircumferentialCylinderThroughCrack(_ShellThroughCrack):
+    """TC08 circumferential arc in a thin cylinder under axial tension.
+
+    Use the mid-wall radius and arc half-length. Length is the cylinder's
+    full axial length. All lengths are in mm. Supply Poisson's ratio.
+    """
+
+    length: float
+    poisson: float
+    _case = "TC08"
+    _title = "TC08 · Circumferential cylinder through crack"
+
+    def _growth_state(self) -> GeometryState:
+        return (
+            (
+                self._case,
+                self.mean_radius,
+                self.thickness,
+                (self.length, self.poisson),
+            ),
+            (self.half_length, 0.0),
+            ("Half-length",),
+        )
+
+
+def _round_bar_front(
+    radius: float, depth: float
+) -> tuple[ArrayLike, ArrayLike]:
+    # Orthogonal circles satisfy center² = bar radius² + front radius².
+    tip = radius - depth
+    ratio = tip / radius
+    theta_limit = 2 * np.arctan(ratio)
+    theta = np.linspace(-theta_limit, theta_limit, 101)
+    # Divide the sine by the ratio before multiplying by the front radius.
+    scaled_front_radius = depth * (1 + ratio) / 2
+    x = tip + scaled_front_radius * (np.sin(theta / 2) / ratio) * (
+        2 * np.sin(theta / 2)
+    )
+    y = scaled_front_radius * (np.sin(theta) / ratio)
+    return x, y
+
+
+def _curved_surface_front(
+    radius: float, depth: float, half_length: float
+) -> tuple[ArrayLike, ArrayLike]:
+    # NASA TM-87594 Appendix. The transformation preserves the outer arc.
+    angle = np.linspace(0, np.pi, 101)
+    sine = np.sin(angle)
+    sine[[0, -1]] = 0.0
+    radial = radius * np.exp(np.log1p(-depth / radius) * sine)
+    circumferential = half_length / radius * np.cos(angle)
+    return radial * np.cos(circumferential), radial * np.sin(circumferential)

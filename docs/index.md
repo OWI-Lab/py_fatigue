@@ -110,10 +110,9 @@ Grow a through crack in a plate under repeated tensile loading. This example use
 
 ```python
 from math import ceil
-from py_fatigue.crack_growth import (
-    CenterThroughCrack, LoadBlock, NasgroCurve,
-    simulate_crack_growth,
-)
+from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.geometry.plate import CenterThroughCrack
+from py_fatigue.material.crack_growth_curve import NasgroCurve
 
 plate = CenterThroughCrack(half_width=50, half_length=4)
 curve = NasgroCurve(

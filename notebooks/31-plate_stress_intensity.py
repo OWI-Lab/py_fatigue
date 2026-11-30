@@ -29,7 +29,7 @@ def calculate(mo):
 
     import matplotlib.pyplot as plt
     import numpy as np
-    from py_fatigue.crack_growth import (
+    from py_fatigue.geometry.plate import (
         CenterThroughCrack,
         SemiEllipticalSurfaceCrack,
     )
@@ -94,7 +94,7 @@ def geometry_views(center, surface):
 
 @app.cell
 def long_case(center, surface):
-    import matplotlib.pyplot as _plt
+    import matplotlib.pyplot as _long_plt
     import numpy as _np
     from _examples.synthetic import long_case_view, synthetic_peaks
 
@@ -109,7 +109,7 @@ def long_case(center, surface):
         _np.concatenate(list(intensities.values())), bins=60
     )
     centres = (edges[:-1] + edges[1:]) / 2
-    long_fig, long_ax = _plt.subplots()
+    long_fig, long_ax = _long_plt.subplots()
     for label, intensity in intensities.items():
         counts, _ = _np.histogram(intensity, bins=edges)
         long_ax.plot(centres, counts, label=label)

@@ -14,8 +14,8 @@ import mcp
 import pytest
 
 from py_fatigue import CycleCount, SNCurve
-from py_fatigue import crack_growth as cg
 from py_fatigue.damage.stress_life import calc_pm
+from py_fatigue_mcp import crack_growth as cg
 
 pytestmark = pytest.mark.anyio
 

@@ -58,3 +58,28 @@ residuals, plus the damage or final crack size you use downstream.
   fit, and a supported geometry.
 - Open the [marimo notebook catalogue](examples/08-example-notebooks.md) for
   current examples and tutorials.
+
+
+## Move geometry and material imports for 3.1
+
+Import crack growth curves from `py_fatigue.material.crack_growth_curve`.
+Import each ordered geometry from its structural module. Keep
+`LoadBlock`, result types and `simulate_crack_growth` in
+`py_fatigue.crack_growth`.
+
+| Previously imported from `py_fatigue.crack_growth` | Import from |
+| --- | --- |
+| `NasgroCurve`, `ParisCurve`, `WalkerCurve` | `py_fatigue.material.crack_growth_curve` |
+| `CenterThroughCrack`, `EdgeThroughCrack`, `SemiEllipticalSurfaceCrack`, `HoleBoreSurfaceCrack` | `py_fatigue.geometry.plate` |
+| `AxialCylinderThroughCrack`, `CircumferentialCylinderThroughCrack`, `CircumferentialCylinderSurfaceCrack`, `RoundBarSurfaceCrack` | `py_fatigue.geometry.cylinder` |
+| `SphereThroughCrack` | `py_fatigue.geometry.sphere` |
+| `RolledBoltThreadSurfaceCrack` | `py_fatigue.geometry.threaded` |
+| `HollowCylinder`, `InfiniteSurface` | `py_fatigue.geometry` |
+
+The top-level imports of `ParisCurve` and `WalkerCurve` still work.
+To migrate trusted pickle files containing moved classes, load them with
+3.0.1 and reconstruct the objects from their parameters in the new
+version. Use Py-Fatigue 3.0.x with the published MCP 0.2.0 wheel. To test
+3.1.0rc1 with MCP, use the companion source bundled with this release.
+
+Install the candidate explicitly with `pip install py-fatigue==3.1.0rc1`.

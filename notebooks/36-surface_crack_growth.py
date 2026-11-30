@@ -38,12 +38,9 @@ def introduction():
 
 @app.cell
 def propagate(ceil):
-    from py_fatigue.crack_growth import (
-        LoadBlock,
-        NasgroCurve,
-        SemiEllipticalSurfaceCrack,
-        simulate_crack_growth,
-    )
+    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.geometry.plate import SemiEllipticalSurfaceCrack
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
 
     geometry = SemiEllipticalSurfaceCrack(
         half_width=50.0, thickness=15.0, depth=4.0, half_length=8.0
@@ -106,7 +103,7 @@ def round_bar_case(
     simulate_crack_growth,
     plot_views,
 ):
-    from py_fatigue.crack_growth import RoundBarSurfaceCrack
+    from py_fatigue.geometry.cylinder import RoundBarSurfaceCrack
 
     bar = RoundBarSurfaceCrack(diameter=100.0, depth=4.0)
     bar_step = 10.0
@@ -141,11 +138,9 @@ def round_bar_case(
 
 @app.cell
 def additional_geometries():
-    from py_fatigue.crack_growth import (
-        CircumferentialCylinderSurfaceCrack,
-        HoleBoreSurfaceCrack,
-        RolledBoltThreadSurfaceCrack,
-    )
+    from py_fatigue.geometry.cylinder import CircumferentialCylinderSurfaceCrack
+    from py_fatigue.geometry.plate import HoleBoreSurfaceCrack
+    from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
 
     surface_cases = {
         "SC05 · Pipe": CircumferentialCylinderSurfaceCrack(

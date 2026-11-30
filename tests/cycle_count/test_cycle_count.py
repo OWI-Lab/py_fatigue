@@ -203,7 +203,8 @@ def test_from_sep005_requires_units_and_sampling_in_record(
 
 def test_from_pyexsi_and_sep005_feed_paris_growth() -> None:
     from py_fatigue import ParisCurve
-    from py_fatigue.crack_growth import InfiniteSurface, get_crack_growth
+    from py_fatigue.crack_growth import get_crack_growth
+    from py_fatigue.geometry import InfiniteSurface
 
     stress = np.tile([0.0, 20.0, 3.0, 40.0], 5)
     expected = CycleCount.from_timeseries(stress)
