@@ -24,26 +24,86 @@ nav = [
   { "Getting started" = "user/01-absolute-noob.md" },
   { "Python guide" = [
     "user/02-user-guide.md",
-    "user/guide/cycle-counting.md",
-    "user/guide/mean-stress.md",
-    "user/guide/stress-life.md",
-    "user/guide/crack-propagation.md",
-    { "Examples" = [
-      "user/examples/01-sn-curves.md",
-      "user/examples/02-crack-growth-curves.md",
-      "user/examples/03-count-stress-cycles.md",
-      "user/examples/04-combine-cycle-counts.md",
-      "user/examples/05-correct-for-mean-stress.md",
-      "user/examples/06-stress-life-damage.md",
-      "user/examples/07-ordered-crack-growth.md",
-      "user/examples/08-example-notebooks.md",
+    { "Cycle counting" = [
+      { Overview = "user/guide/cycle-counting.md" },
+      { "Rainflow cycle counting" = [
+        { Explanation = "user/guide/cycle-counting/rainflow/index.md" },
+        { "Worked examples" = "user/guide/cycle-counting/rainflow/examples.md" },
+      ] },
+      { "Residuals and low-frequency fatigue damage" = [
+        { Explanation = "user/guide/cycle-counting/residual-damage/index.md" },
+        { "Worked examples" = "user/guide/cycle-counting/residual-damage/examples.md" },
+      ] },
+      { "Residual concatenation" = [
+        { Explanation = "user/guide/cycle-counting/residual-concatenation/index.md" },
+        { "Worked examples" = "user/guide/cycle-counting/residual-concatenation/examples.md" },
+      ] },
+    ] },
+    { "Mean stress correction" = [
+      { Overview = "user/guide/mean-stress.md" },
+      { "DNV-RP-C203" = [
+        { Explanation = "user/guide/mean-stress/dnv/index.md" },
+        { "Worked examples" = "user/guide/mean-stress/dnv/examples.md" },
+      ] },
+      { "Walker" = [
+        { Explanation = "user/guide/mean-stress/walker/index.md" },
+        { "Worked examples" = "user/guide/mean-stress/walker/examples.md" },
+      ] },
+      { "Smith–Watson–Topper" = [
+        { Explanation = "user/guide/mean-stress/swt/index.md" },
+        { "Worked examples" = "user/guide/mean-stress/swt/examples.md" },
+      ] },
+      { "Goodman–Haigh" = [
+        { Explanation = "user/guide/mean-stress/goodman-haigh/index.md" },
+        { "Worked examples" = "user/guide/mean-stress/goodman-haigh/examples.md" },
+      ] },
+      { "Inverse Goodman–Haigh" = [
+        { Explanation = "user/guide/mean-stress/inverse-goodman-haigh/index.md" },
+        { "Worked examples" = "user/guide/mean-stress/inverse-goodman-haigh/examples.md" },
+      ] },
+    ] },
+    { "Stress-life fatigue" = [
+      { Overview = "user/guide/stress-life.md" },
+      { "S–N curve models" = [
+        { Explanation = "user/guide/stress-life/sn-curves/index.md" },
+        { "Worked examples" = "user/guide/stress-life/sn-curves/examples.md" },
+      ] },
+      { "Linear fatigue damage accumulation" = [
+        { Explanation = "user/guide/stress-life/linear-damage/index.md" },
+        { "Worked examples" = "user/guide/stress-life/linear-damage/examples.md" },
+      ] },
+      { "Non-linear fatigue damage accumulation" = [
+        { Explanation = "user/guide/stress-life/nonlinear-damage/index.md" },
+        { "Worked examples" = "user/guide/stress-life/nonlinear-damage/examples.md" },
+      ] },
+    ] },
+    { "Crack propagation" = [
+      { Overview = "user/guide/crack-propagation.md" },
+      { "Paris law and its extensions" = [
+        { Explanation = "user/guide/crack-propagation/paris-walker/index.md" },
+        { "Worked examples" = "user/guide/crack-propagation/paris-walker/examples.md" },
+      ] },
+      { "NASGRO law" = [
+        { Explanation = "user/guide/crack-propagation/nasgro/index.md" },
+        { "Worked examples" = "user/guide/crack-propagation/nasgro/examples.md" },
+      ] },
+      { "Crack geometries" = [
+        { Explanation = "user/guide/crack-propagation/geometries/index.md" },
+        { "Worked examples" = "user/guide/crack-propagation/geometries/examples.md" },
+      ] },
+      { "Simplified growth from a cycle spectrum" = [
+        { Explanation = "user/guide/crack-propagation/simplified-growth/index.md" },
+        { "Worked examples" = "user/guide/crack-propagation/simplified-growth/examples.md" },
+      ] },
+      { "Ordered tensile growth" = [
+        { Explanation = "user/guide/crack-propagation/ordered-growth/index.md" },
+        { "Worked examples" = "user/guide/crack-propagation/ordered-growth/examples.md" },
+      ] },
     ] },
     { "Upgrading" = ["user/migrate-v3.md"] },
     { "Background" = [
       "user/additional/01-index.md",
       "user/additional/glossary.md",
-      "user/additional/02-rainflow-and-residuals.md",
-      "user/additional/03-understand-ordered-crack-growth.md",
       "user/additional/relevant_guidelines.md",
     ] },
   ] },

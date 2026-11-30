@@ -188,7 +188,7 @@ def geometry_gallery(mo):
             encoded = b64encode(svg.getvalue()).decode("ascii")
         image = mo.image(
             f"data:image/svg+xml;base64,{encoded}", alt=f"{case} schematic"
-        )
+        ).style({"filter": "var(--notebook-plot-filter, none)"})
         gallery_plt.close(figure)
         details = f"`{shape!r}`"
         if case[:2] in {"TC", "SC"}:

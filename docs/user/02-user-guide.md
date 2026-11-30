@@ -30,14 +30,11 @@ and ordered crack growth analyses.
 
 ## Examples
 
-- [1. S–N curves](examples/01-sn-curves.md)
-- [2. Crack growth curves](examples/02-crack-growth-curves.md)
-- [3. Count stress cycles](examples/03-count-stress-cycles.md)
-- [4. Combine cycle counts](examples/04-combine-cycle-counts.md)
-- [5. Correct for mean stress](examples/05-correct-for-mean-stress.md)
-- [6. Calculate stress–life damage](examples/06-stress-life-damage.md)
-- [7. Simulate ordered crack growth](examples/07-ordered-crack-growth.md)
-- [8. Run the example notebooks](examples/08-example-notebooks.md)
+- [Cycle counting topics and examples](guide/cycle-counting.md)
+- [Mean stress correction topics and examples](guide/mean-stress.md)
+- [Stress-life fatigue topics and examples](guide/stress-life.md)
+- [Crack propagation topics and examples](guide/crack-propagation.md)
+- [Run the example notebooks](examples/08-example-notebooks.md)
 
 [API reference](../api/01-index.md) · [Background and glossary](additional/01-index.md)
 · [MCP guide](../mcp/01-overview.md)
