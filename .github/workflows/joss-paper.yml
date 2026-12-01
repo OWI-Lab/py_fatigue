@@ -1,0 +1,35 @@
+name: JOSS paper
+
+on:
+  pull_request:
+    paths:
+      - paper/**
+      - .github/workflows/joss-paper.yml
+  push:
+    branches: [develop]
+    paths:
+      - paper/**
+      - .github/workflows/joss-paper.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build JOSS draft PDF
+        uses: openjournals/openjournals-draft-action@af22ceb4b8f9eff6b3a13c05747ccc2f573cf2e6 # master
+        with:
+          journal: joss
+          paper-path: paper/paper.md
+      - name: Upload draft PDF
+        uses: actions/upload-artifact@v7
+        with:
+          path: paper/paper.pdf
+          if-no-files-found: error
+          archive: false
