@@ -79,8 +79,7 @@ def _(mo):
     | `CycleCount` | Rainflow histogram. Use `plot_type` to select the axes. |
     | `SNCurve`, `ParisCurve`, `WalkerCurve`, `NasgroCurve` | The material curve, including any supplied measurement overlay for S–N, Paris, or Walker curves. |
     | Plate, cylinder and infinite-surface geometries | A sketch using the dimensions supplied to the geometry. |
-    | `CalcCrackGrowth` from `get_crack_growth` | Crack depth recorded at the start of each legacy step. |
-    | `GrowthResult` from `simulate_crack_growth` | Accepted crack dimensions against cumulative cycles. |
+    | `GrowthResult` from `calc_crack_growth` | Accepted crack dimensions against cumulative cycles. |
     | `df.miner` and `df.gassner` | Contributions by stress range after calculating Miner damage or Gassner shift factors. |
     """)
 
@@ -127,12 +126,12 @@ def _(mo):
     2. Choose the material curve for the calculation.
         - An [S–N curve](additional/glossary.html#sn-curve) gives the life at a
           given stress range.
-        - A [Paris, Walker, or NASGRO curve](examples/02-crack-growth-curves.html) gives the
+        - A [Paris, Walker, or NASGRO curve](examples/crack-growth-curves.html) gives the
           growth rate of an existing crack.
     3. Choose an analysis.
-        - For [stress–life damage](examples/06-stress-life-damage.html), combine cycle
+        - For [stress–life damage](examples/stress-life-damage.html), combine cycle
           counts with the S–N curve.
-        - For [crack growth](examples/07-ordered-crack-growth.html), choose a
+        - For [crack growth](examples/crack-growth-analysis.html), choose a
           geometry and combine its stress-intensity solution with a growth curve.
     4. Use [`get_sampled_time` and `get_random_data`](../api/testing.html) to
        generate a sample history for the example below.
@@ -148,11 +147,10 @@ def _(mo):
     - reconstruct the CycleCount object from the exported matrix
     - define the SN curve
     - calculate the Palmgren-Miner damage
-    - define the Paris' law
-    - define a crack geometry
-    - run a crack growth analysis.
 
-    The damage and crack growth analyses will be also executed by means of the pandas DataFrame accessors that Py-Fatigue implements.
+    The example also calculates damage with the pandas `miner` accessor. For
+    crack growth with tensile load blocks, see the
+    [crack growth walkthrough](examples/crack-growth-analysis.html).
 
     ### Random signal simulation
     """)
@@ -163,7 +161,7 @@ def _(plot_views, plt):
     import py_fatigue.testing as test
 
     # Simulate a random signal
-    t = test.get_sampled_time(duration=10000, fs=10)
+    t = test.get_sampled_time(duration=100_000, fs=10)
     s = test.get_random_data(
         t=t, min_=-30, range_=180, random_type="weibull", a=2., seed=42
     )
@@ -284,7 +282,7 @@ def _(cycle_count, cycle_count_d, np, plot_views, plt):
             xlim=(mean_edges[0], mean_edges[-1]),
             ylim=(range_edges[0], range_edges[-1]),
         )
-    plot_views(histogram_figure)
+    plot_views(histogram_figure, height="420px")
 
 
 @app.cell(hide_code=True)
@@ -329,102 +327,18 @@ def _(c_air, cycle_count, cycle_count_d, pf):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Crack growth
-
-    A crack growth simulation necessitates of three ingredients (objects):
-
-    - Cycle-counted stress history
-    - Crack growth curve (e.g. Paris' law)
-    - Crack geometry
-
-    #### Paris' curve definition
-    """)
-
-
-@app.cell
-def _(np, pf, plot_views):
-    SLOPE = np.array([2.88, 5.1, 8.16, 5.1, 2.88])
-    INTER = np.array([1E-16, 1E-20, 1E-27, 1E-19, 1E-13])
-    THRESHOLD = 20
-    CRITICAL = 2000
-    pc = pf.ParisCurve(slope=SLOPE, intercept=INTER, threshold=THRESHOLD,
-                       critical=CRITICAL, norm="The norm",
-                       environment="Environment", curve="nr.")
-    paris_figure, paris_axis = pc.plot()
-    plot_views(paris_figure)
-    return (pc,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    #### Crack geometry definition
-    """)
-
-
-@app.cell
-def _(pf):
-    geo = pf.geometry.HollowCylinder(
-      initial_depth=5.,
-      thickness=10.,
-      height=30.,
-      outer_diameter=30.,
-      crack_position="external"
-    )
-    geo
-    return (geo,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    #### Crack growth analysis
-    """)
-
-
-@app.cell
-def _(cycle_count, geo, pc, pf):
-    cg = pf.damage.crack_growth.get_crack_growth(
-      cycle_count, pc, geo, express_mode=True
-    )
-    print(f"Cycles to end: {int(cg.final_cycles)}")
-
-
-@app.cell
-def _(cycle_count_d, geo, pc, pf):
-    cg_d = pf.damage.crack_growth.get_crack_growth(
-      cycle_count_d, pc, geo, express_mode=True
-    )
-    print(f"Cycles to end: {int(cg_d.final_cycles)}")
-    return (cg_d,)
-
-
-@app.cell
-def _(cg_d, display_indices, np, plot_views, plt):
-    growth_figure, growth_axis = plt.subplots()
-    growth_rows = display_indices(cg_d.crack_depth.size)
-    growth_axis.plot(np.cumsum(cg_d.count_cycle)[growth_rows], cg_d.crack_depth[growth_rows])
-    growth_axis.set(xlabel="Cumulative cycles", ylabel="Crack size, mm")
-    plot_views(growth_figure)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     ### Working with pandas DataFrames
 
-    It's possible to translate the CycleCount object to a pandas DataFrame and use the implemented accessors `py_fatigue.damage.stress_life.PalmgrenMiner` (`miner`) and `py_fatigue.damage.crack_growth.CrackGrowth` (`cg`) to perform the stress-life and propagation analyses as shown above.
+    It's possible to translate the CycleCount object to a pandas DataFrame and use its `miner` accessor to calculate stress-life damage.
     """)
 
 
 @app.cell
-def _(c_air, cycle_count, geo, pc):
+def _(c_air, cycle_count):
     df = cycle_count.to_df()
 
     # Stress-life
     df.miner.damage(sn_curve=c_air)
-    # Crack-growth
-    df.cg.calc_growth(cg_curve=pc, crack_geometry=geo)
     df.head()
     return (df,)
 
@@ -433,8 +347,7 @@ def _(c_air, cycle_count, geo, pc):
 def _(mo):
     mo.md(r"""
     The plots show a sample of the calculated rows. The damage plot includes
-    the largest stress range and largest damage contribution. The crack
-    history includes the first and last rows.
+    the largest stress range and largest damage contribution.
     """)
 
 
@@ -446,14 +359,6 @@ def _(df, display_indices, np, plot_views):
     )
     damage_figure, damage_axis = df.iloc[damage_rows].miner.plot_histogram()
     plot_views(damage_figure)
-
-
-@app.cell
-def _(df, display_indices, plot_views):
-    accessor_axis = df.iloc[display_indices(len(df))].plot(
-        kind="scatter", x="cumul_cycle", y="crack_depth", s=2
-    )
-    plot_views(accessor_axis.figure)
 
 
 if __name__ == "__main__":

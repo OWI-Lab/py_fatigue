@@ -3,13 +3,22 @@
   const navigation = document.querySelector(".md-header .md-tabs");
   const sidebar = document.querySelector(".md-sidebar--primary");
   const home = document.querySelector(".home-intro");
-  const section = navigation?.querySelector(".md-tabs__item--active > a");
+  const workspace = document.querySelector(".marimo-workspace");
+  const handbook = workspace ? new URL(workspace.dataset.handbook, location).href : null;
+  const section = workspace
+    ? [...(navigation?.querySelectorAll(".md-tabs__link") || [])].find(link => link.href === handbook)
+    : navigation?.querySelector(".md-tabs__item--active > a");
   const palette = document.querySelector('[data-md-component="palette"]');
   const radios = [...(palette?.querySelectorAll('input[name="__palette"]') || [])];
   const favicon = document.querySelector('link[rel="icon"]');
   const logos = document.querySelectorAll(".md-logo img");
 
   if (header && navigation) {
+    if (workspace && section) {
+      section.textContent = "Marimo";
+      section.href = location.pathname;
+      section.parentElement.classList.add("md-tabs__item--active");
+    }
     navigation.classList.add("dashboard-tabbar--ruled");
     navigation.querySelector(".md-tabs__list").classList.add("dashboard-tabs");
     section?.setAttribute("aria-current", "true");
@@ -24,6 +33,24 @@
     header.querySelector(".md-header__source")?.after(link);
   }
 
+  const footerBar = workspace && document.querySelector(".md-footer-meta__inner");
+  if (header && footerBar) {
+    const masthead = header.closest(".md-header");
+    const main = workspace.closest(".md-main__inner");
+    const footer = footerBar.closest(".md-footer");
+    function sizeWorkspace() {
+      const headerHeight = masthead.getBoundingClientRect().height;
+      const contentGap = parseFloat(getComputedStyle(main).marginBlockStart);
+      const footerHeight = footerBar.getBoundingClientRect().bottom - footer.getBoundingClientRect().top;
+      const occupied = Math.ceil(headerHeight + contentGap + footerHeight);
+      document.body.style.setProperty("--docs-workspace-offset", `${occupied}px`);
+    }
+    sizeWorkspace();
+    const resize = new ResizeObserver(sizeWorkspace);
+    resize.observe(masthead);
+    resize.observe(footerBar);
+  }
+
   const scrollwrap = sidebar?.querySelector(".md-sidebar__scrollwrap");
   for (const scroll of document.querySelectorAll(".md-sidebar > .md-sidebar__scrollwrap")) {
     const panel = document.createElement("div");
@@ -34,7 +61,7 @@
   if (scrollwrap && section && !home) {
     const indexHeading = document.createElement("div");
     indexHeading.className = "docs-index-heading";
-    indexHeading.textContent = section.textContent.trim();
+    indexHeading.textContent = workspace ? "Notebooks" : section.textContent.trim();
     scrollwrap.prepend(indexHeading);
   }
 
@@ -73,7 +100,7 @@
     const utility = document.createElement("div");
     utility.className = "docs-sidebar-utility";
     utility.append(selector());
-    sidebar.append(utility);
+    (workspace && scrollwrap ? scrollwrap.parentElement : sidebar).append(utility);
 
     function selectPalette() {
       const index = window.__md_get?.("__palette")?.index ?? 0;
@@ -98,7 +125,7 @@
     document.body.classList.add("docs-theme-ready");
   }
 
-  const notebooks = document.querySelectorAll("iframe.docs-notebook");
+  const notebooks = document.querySelectorAll("iframe.docs-notebook, iframe.marimo-workspace-editor");
   if (notebooks.length) {
     document.querySelector("article:has(#runnable-notebook)")?.classList.add("docs-notebook-page");
     const syncNotebookThemes = () => {
@@ -116,6 +143,7 @@
         const doc = frame.contentDocument;
         if (!doc?.documentElement) return;
         syncNotebookThemes();
+        if (frame.matches(".marimo-workspace-editor")) return;
         doc.documentElement.classList.add("docs-embedded-notebook");
         const mounting = new MutationObserver(observeApp);
         function observeApp() {
@@ -181,7 +209,45 @@
     document.body.classList.add("docs-inline-toc-ready");
   }
 
-  const activeGroup = sidebar?.querySelector(".md-nav--primary > ul > .md-nav__item--active.md-nav__item--nested");
+  const groups = [...(sidebar?.querySelectorAll(".md-nav--primary > ul > .md-nav__item--nested") || [])];
+  const activeGroup = workspace
+    ? groups.find(group => [...group.querySelectorAll(":scope > nav > ul > li > a")].some(link => link.href === handbook))
+    : groups.find(group => group.classList.contains("md-nav__item--active"));
+  if (workspace && activeGroup) {
+    activeGroup.classList.add("md-nav__item--active");
+    activeGroup.querySelector(":scope > .md-nav__toggle").checked = true;
+    const index = activeGroup.querySelector(":scope > nav > ul");
+    const template = workspace.querySelector(".marimo-notebook-index");
+    index.replaceChildren(template.content.cloneNode(true));
+    index.setAttribute("aria-label", "Notebooks");
+    const links = [...index.querySelectorAll("a[data-notebook]")];
+    for (const link of links) link.removeAttribute("id");
+    const editor = workspace.querySelector("iframe");
+    const intro = workspace.querySelector(".marimo-workspace-intro");
+
+    function openNotebook() {
+      const current = links.find(link => link.hash === location.hash);
+      for (const link of links) {
+        link.classList.toggle("md-nav__link--active", link === current);
+        if (link === current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      intro.hidden = Boolean(current);
+      editor.hidden = !current;
+      if (current) {
+        editor.title = current.textContent;
+        editor.src = current.dataset.notebook;
+      } else {
+        editor.removeAttribute("src");
+      }
+    }
+
+    index.addEventListener("click", event => {
+      if (event.target.closest("a[data-notebook]") && drawer?.checked) drawer.click();
+    });
+    window.addEventListener("hashchange", openNotebook);
+    openNotebook();
+  }
   if (scrollwrap && heading && !home && !activeGroup) {
     const index = document.createElement("nav");
     index.className = "docs-page-index";

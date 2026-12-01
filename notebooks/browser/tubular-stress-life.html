@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" class="docs-browser-notebook">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="./favicon.ico" />
+    <!-- Preload is necessary because we show these images when we disconnect from the server,
+    but at that point we cannot load these images from the server -->
+    <link rel="preload" href="./assets/gradient-yHQUC_QB.png" as="image" />
+    <link rel="preload" href="./assets/noise-60BoTA8O.png" as="image" />
+    <!-- Preload the fonts -->
+    <link rel="preload" href="./assets/Lora-VariableFont_wght-CZceb_kH.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Regular-Bam3NpBI.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Bold-C_DwAp7Z.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Regular-CEsLFVD9.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Medium-D5MAsWEG.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Bold-C6PDArdf.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="a marimo app" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
+
+    <script data-marimo="true">
+      function __resizeIframe(obj) {
+        const scrollbarHeight = 20; // Max between windows, mac, and linux
+
+        function setHeight() {
+          // Guard against race condition where iframe isn't ready
+          if (!obj.contentWindow?.document?.documentElement) {
+            return;
+          }
+          const element = obj.contentWindow.document.documentElement;
+          // If there is no vertical scrollbar, we don't need to resize the iframe
+          if (element.scrollHeight === element.clientHeight) {
+            return;
+          }
+
+          // Create a new height that includes the scrollbar height if it's visible
+          const hasHorizontalScrollbar = element.scrollWidth > element.clientWidth;
+          const newHeight = element.scrollHeight + (hasHorizontalScrollbar ? scrollbarHeight : 0);
+
+          // Only update the height if it's different from the current height
+          if (obj.style.height !== `${newHeight}px`) {
+            obj.style.height = `${newHeight}px`;
+          }
+        }
+
+        // Resize the iframe to the height of the content and bottom scrollbar height
+        setHeight();
+
+        // Resize the iframe when the content changes
+        const resizeObserver = new ResizeObserver((_entries) => {
+          setHeight();
+        });
+        // Only observe if iframe content is ready
+        if (obj.contentWindow?.document?.body) {
+          resizeObserver.observe(obj.contentWindow.document.body);
+        }
+      }
+    </script>
+    <marimo-filename hidden>notebook.py</marimo-filename>
+    <!-- TODO(Trevor): Legacy, required by VS Code plugin. Remove when plugin is updated (see marimo/server/_templates/template.py) -->
+    <marimo-version data-version="0.26.0" hidden></marimo-version>
+    <marimo-user-config data-config="{&quot;completion&quot;: {&quot;activate_on_typing&quot;: true, &quot;signature_hint_on_typing&quot;: false, &quot;copilot&quot;: false, &quot;auto_close_pairs&quot;: true}, &quot;display&quot;: {&quot;theme&quot;: &quot;light&quot;, &quot;code_editor_font_size&quot;: 14, &quot;cell_output&quot;: &quot;below&quot;, &quot;default_width&quot;: &quot;medium&quot;, &quot;dataframes&quot;: &quot;rich&quot;, &quot;default_table_page_size&quot;: 10, &quot;default_table_max_columns&quot;: 50, &quot;reference_highlighting&quot;: true, &quot;code_lens&quot;: true}, &quot;formatting&quot;: {&quot;line_length&quot;: 79, &quot;infer_types&quot;: &quot;off&quot;}, &quot;keymap&quot;: {&quot;preset&quot;: &quot;default&quot;, &quot;overrides&quot;: {}}, &quot;runtime&quot;: {&quot;auto_instantiate&quot;: false, &quot;auto_reload&quot;: &quot;off&quot;, &quot;reactive_tests&quot;: true, &quot;on_cell_change&quot;: &quot;autorun&quot;, &quot;watcher_on_save&quot;: &quot;lazy&quot;, &quot;output_max_bytes&quot;: 50000000, &quot;serve_cached_sessions_in_apps&quot;: false, &quot;std_stream_max_bytes&quot;: 1000000, &quot;pythonpath&quot;: [], &quot;default_sql_output&quot;: &quot;auto&quot;, &quot;default_auto_download&quot;: [], &quot;default_csv_encoding&quot;: &quot;utf-8&quot;, &quot;show_tracebacks&quot;: false, &quot;cache_cells&quot;: false, &quot;pin_modules&quot;: true}, &quot;save&quot;: {&quot;autosave&quot;: &quot;off&quot;, &quot;autosave_delay&quot;: 1000, &quot;format_on_save&quot;: false}, &quot;server&quot;: {&quot;host&quot;: &quot;127.0.0.1&quot;, &quot;port&quot;: null, &quot;proxy&quot;: null, &quot;base_url&quot;: &quot;&quot;, &quot;allow_origins&quot;: [], &quot;headless&quot;: false, &quot;watch&quot;: false, &quot;skew_protection&quot;: true, &quot;timeout&quot;: null, &quot;token_password&quot;: null, &quot;token_password_file&quot;: null, &quot;include_code&quot;: false, &quot;redirect_console_to_browser&quot;: false, &quot;skip_update_check&quot;: false, &quot;session_cookie_secure&quot;: false, &quot;session_cookie_partitioned&quot;: false, &quot;session_secret&quot;: null, &quot;browser&quot;: &quot;default&quot;, &quot;follow_symlink&quot;: false, &quot;disable_file_downloads&quot;: false}, &quot;package_management&quot;: {&quot;manager&quot;: &quot;uv&quot;}, &quot;ai&quot;: {&quot;enabled&quot;: true, &quot;rules&quot;: &quot;&quot;, &quot;max_tokens&quot;: null, &quot;mode&quot;: &quot;ask&quot;, &quot;allow_provider_config&quot;: true, &quot;models&quot;: {&quot;chat_model&quot;: null, &quot;edit_model&quot;: null, &quot;autocomplete_model&quot;: null, &quot;displayed_models&quot;: [], &quot;custom_models&quot;: []}, &quot;custom_providers&quot;: {}}, &quot;language_servers&quot;: {&quot;pylsp&quot;: {&quot;enabled&quot;: false, &quot;enable_mypy&quot;: true, &quot;enable_ruff&quot;: true, &quot;enable_flake8&quot;: false, &quot;enable_pydocstyle&quot;: false, &quot;enable_pylint&quot;: false, &quot;enable_pyflakes&quot;: false}}, &quot;diagnostics&quot;: {&quot;sql_linter&quot;: true}, &quot;lint&quot;: {&quot;select&quot;: [], &quot;ignore&quot;: []}, &quot;experimental&quot;: {&quot;isolate_apps&quot;: false, &quot;debugger&quot;: false, &quot;line_timing&quot;: false, &quot;execution_type&quot;: &quot;relaxed&quot;}, &quot;snippets&quot;: {&quot;custom_paths&quot;: [], &quot;include_default_snippets&quot;: true}, &quot;datasources&quot;: {}, &quot;file_browser&quot;: null, &quot;sharing&quot;: null, &quot;mcp&quot;: {&quot;mcpServers&quot;: {}, &quot;presets&quot;: []}, &quot;venv&quot;: {&quot;path&quot;: null, &quot;writable&quot;: false}, &quot;cache&quot;: {&quot;verification&quot;: &quot;off&quot;, &quot;store&quot;: null, &quot;loader&quot;: &quot;lazy&quot;}, &quot;signing&quot;: {&quot;trusted_signers&quot;: {}, &quot;private_key_path&quot;: null}}" hidden></marimo-user-config>
+    <marimo-server-token data-token="unused" hidden></marimo-server-token>
+    <!-- /TODO -->
+    <title>tubular-stress-life</title>
+    <script type="module" crossorigin src="./assets/index-Bz0PTGK3.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BWaJ3C7D.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-CaKr0epQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-dom-D1vpmnA3.js">
+    <link rel="modulepreload" crossorigin href="./assets/compiler-runtime-9wvElW8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/isArrayLikeObject-DH7ctiDt.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseSet-DAbS0RDv.js">
+    <link rel="modulepreload" crossorigin href="./assets/objects-rLPlQ3X_.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEventListener-C20Iz_A4.js">
+    <link rel="modulepreload" crossorigin href="./assets/jsx-runtime-lTuChwRC.js">
+    <link rel="modulepreload" crossorigin href="./assets/fullscreen-BFh3RA8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/now-CtjbmM3c.js">
+    <link rel="modulepreload" crossorigin href="./assets/debounce-BepPU2MG.js">
+    <link rel="modulepreload" crossorigin href="./assets/session-BqIuHOII.js">
+    <link rel="modulepreload" crossorigin href="./assets/Deferred-CrTnjj37.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-8BMsATQ3.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-toast-B1oMBlNq.js">
+    <link rel="modulepreload" crossorigin href="./assets/clsx-DB0hHKMi.js">
+    <link rel="modulepreload" crossorigin href="./assets/cn-BKfX5HOQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Bj41tEAo.js">
+    <link rel="modulepreload" crossorigin href="./assets/menu-items-WftlCX9O.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-restore-focus-Bw4Kf_7p.js">
+    <link rel="modulepreload" crossorigin href="./assets/createLucideIcon-DrOsZ82w.js">
+    <link rel="modulepreload" crossorigin href="./assets/circle-DxuLh0go.js">
+    <link rel="modulepreload" crossorigin href="./assets/button-9vH6TxbD.js">
+    <link rel="modulepreload" crossorigin href="./assets/check-IdgX_tPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/I18nProvider-VRzthBPr.js">
+    <link rel="modulepreload" crossorigin href="./assets/useNumberFormatter-DR41YWqt.js">
+    <link rel="modulepreload" crossorigin href="./assets/select-De22ygvN.js">
+    <link rel="modulepreload" crossorigin href="./assets/toast-BKd-k1EC.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-HEXc6Dw2.js">
+    <link rel="modulepreload" crossorigin href="./assets/paths-Dy0H32lC.js">
+    <link rel="modulepreload" crossorigin href="./assets/useLifecycle-BY8rdx0o.js">
+    <link rel="modulepreload" crossorigin href="./assets/toDate-BBTzZCr5.js">
+    <link rel="modulepreload" crossorigin href="./assets/database-zap-Doxb5Eic.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-dialog-CAqi94sn.js">
+    <link rel="modulepreload" crossorigin href="./assets/arrays-4uUR2vlM.js">
+    <link rel="modulepreload" crossorigin href="./assets/once-BBpw5_AD.js">
+    <link rel="modulepreload" crossorigin href="./assets/numbers-Bd_MVRmP.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEvent-9NY2PKGK.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDebounce-Cy1nZyqW.js">
+    <link rel="modulepreload" crossorigin href="./assets/input-8a8wH4d9.js">
+    <link rel="modulepreload" crossorigin href="./assets/requests-B0mIrY5g.js">
+    <link rel="modulepreload" crossorigin href="./assets/uuid-k9DpjH68.js">
+    <link rel="modulepreload" crossorigin href="./assets/write-secret-modal-E5FF4ZYz.js">
+    <link rel="modulepreload" crossorigin href="./assets/plus-aeAS4GoK.js">
+    <link rel="modulepreload" crossorigin href="./assets/trash-2-D7BpN5uv.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-CRzLMJPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/purify.es-BXhPiKO5.js">
+    <link rel="modulepreload" crossorigin href="./assets/connection-B9M8IBL7.js">
+    <link rel="modulepreload" crossorigin href="./assets/errors-CgJw--tR.js">
+    <link rel="modulepreload" crossorigin href="./assets/cjs-B2XXOp2p.js">
+    <link rel="modulepreload" crossorigin href="./assets/createReducer-CPRNMZbX.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-9uo8aAYM.js">
+    <link rel="modulepreload" crossorigin href="./assets/assertNever-BspUgErw.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BRDTfwM_.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-C8YdlBpC.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-OYFcNAop.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Bje8Vi4y.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BCSYBEKQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-CFglPSNQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-EFOfG5j6.js">
+    <link rel="modulepreload" crossorigin href="./assets/stex-DunGacnT.js">
+    <link rel="modulepreload" crossorigin href="./assets/capabilities-ML2ieXdx.js">
+    <link rel="modulepreload" crossorigin href="./assets/marked.esm-BPviFSZ1.js">
+    <link rel="modulepreload" crossorigin href="./assets/lru-BNKejxTA.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-5WwcIZ_2.js">
+    <link rel="modulepreload" crossorigin href="./assets/badge-DmF4MVYo.js">
+    <link rel="modulepreload" crossorigin href="./assets/useAsyncData-DBOHsKov.js">
+    <link rel="modulepreload" crossorigin href="./assets/cells-ctKB1VsK.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseFlatten-Fcj9_CzB.js">
+    <link rel="modulepreload" crossorigin href="./assets/_flatRest-BUIHfcAF.js">
+    <link rel="modulepreload" crossorigin href="./assets/hasIn-BaGBDzqj.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-CswxPZ-H.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-DNZJCFCv.js">
+    <link rel="modulepreload" crossorigin href="./assets/reload-safe-BrMEn0Sy.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DoSmp4Cr.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DOSmiv_1.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-icon-2gZyR-6V.js">
+    <link rel="modulepreload" crossorigin href="./assets/ErrorBoundary-CZ6dbcr6.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-right-DhBKN7P7.js">
+    <link rel="modulepreload" crossorigin href="./assets/dropdown-menu-Daw1s8v2.js">
+    <link rel="modulepreload" crossorigin href="./assets/html-to-image-DE731toM.js">
+    <link rel="modulepreload" crossorigin href="./assets/download-VhWHgc65.js">
+    <link rel="modulepreload" crossorigin href="./assets/switch-BdikBGMr.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-CQHYYAuY.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-C3OYYCDi.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-left-Bt4RwxPa.js">
+    <link rel="modulepreload" crossorigin href="./assets/eye-off-McXkW3zb.js">
+    <link rel="modulepreload" crossorigin href="./assets/refresh-cw-BihnsYRY.js">
+    <link rel="modulepreload" crossorigin href="./assets/tree-actions-C1niuGCI.js">
+    <link rel="modulepreload" crossorigin href="./assets/ellipsis-HzuwI-0E.js">
+    <link rel="modulepreload" crossorigin href="./assets/external-link-BiPpzChy.js">
+    <link rel="modulepreload" crossorigin href="./assets/package-Bh6oTnly.js">
+    <link rel="modulepreload" crossorigin href="./assets/terminal-Bk8l_Y5Q.js">
+    <link rel="modulepreload" crossorigin href="./assets/multi-map-Dyt-qqHB.js">
+    <link rel="modulepreload" crossorigin href="./assets/datasource-BogZ-WNy.js">
+    <link rel="modulepreload" crossorigin href="./assets/useRunCells-CgzcIASr.js">
+    <link rel="modulepreload" crossorigin href="./assets/RenderHTML-CaBHAguM.js">
+    <link rel="modulepreload" crossorigin href="./assets/kbd-BY6yDCM9.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-entries-CPxBSEgV.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-D4hrJkEE.js">
+    <link rel="modulepreload" crossorigin href="./assets/useInstallPackage-DfOFvxcJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-P-9rcRyb.js">
+    <link rel="modulepreload" crossorigin href="./assets/MarimoErrorOutput-DjItE1Hw.js">
+    <link rel="modulepreload" crossorigin href="./assets/spinner-mSpDhQjr.js">
+    <link rel="modulepreload" crossorigin href="./assets/en-US-DaWkDyqR.js">
+    <link rel="modulepreload" crossorigin href="./assets/isValid-BJuAEzD-.js">
+    <link rel="modulepreload" crossorigin href="./assets/dates-C4Dsal0e.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDateFormatter-tmCCedT6.js">
+    <link rel="modulepreload" crossorigin href="./assets/micromark-factory-space-DpF9uukC.js">
+    <link rel="modulepreload" crossorigin href="./assets/chunk-7TTQLYRW-CMusWEwW.js">
+    <link rel="modulepreload" crossorigin href="./assets/LazyAnyLanguageCodeMirror-BILojvhx.js">
+    <link rel="modulepreload" crossorigin href="./assets/markdown-renderer-DzgJacpY.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-CNPGWpMu.js">
+    <link rel="modulepreload" crossorigin href="./assets/precisionRound-Bq_nmf5u.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-D5bOh7g6.js">
+    <link rel="modulepreload" crossorigin href="./assets/vega-loader.browser-rkCEl7-e.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-Dvfb7jX_.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-icons.esm-Bk00LeT5.js">
+    <link rel="modulepreload" crossorigin href="./assets/extends-CvVTau-c.js">
+    <link rel="modulepreload" crossorigin href="./assets/objectWithoutPropertiesLoose-Do6ywDBO.js">
+    <link rel="modulepreload" crossorigin href="./assets/useIframeCapabilities-DDE5DsH_.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-banner-BANU8Ey6.js">
+    <link rel="modulepreload" crossorigin href="./assets/utils-DfElfBpz.js">
+    <link rel="modulepreload" crossorigin href="./assets/formats-B7r5icML.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-BlqJUGTJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-resizable-panels.browser.esm-CBPhkuD1.js">
+    <link rel="modulepreload" crossorigin href="./assets/useStateForKey-C9MNFTF1.js">
+    <link rel="modulepreload" crossorigin href="./assets/JsonOutput-BkvT8nb6.js">
+    <link rel="modulepreload" crossorigin href="./assets/file-headphone-Dw3n4EW9.js">
+    <link rel="modulepreload" crossorigin href="./assets/semaphore-DDThflM1.js">
+    <link rel="stylesheet" crossorigin href="./assets/cells-0PFKL3SH.css">
+    <link rel="stylesheet" crossorigin href="./assets/markdown-renderer-DjIHoF9Z.css">
+    <link rel="stylesheet" crossorigin href="./assets/JsonOutput-wjAPD6xX.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CPEJVejy.css">
+  <marimo-wasm hidden=""></marimo-wasm>
+    <script>
+        if (window.location.protocol === 'file:') {
+            alert('Warning: This file must be served by an HTTP server to function correctly.');
+        }
+    </script>
+    
+    <style>
+        #save-button {
+            display: none !important;
+        }
+        #filename-input {
+            display: none !important;
+        }
+    </style>
+    
+<script data-marimo="true">
+    Object.defineProperty(window, "__MARIMO_EXPORT_CONTEXT__", {
+        value: Object.freeze({
+            trusted: true,
+            notebookCode: "# /// script\n# dependencies = [\"py-fatigue @ ../public/wheels/py_fatigue-3.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl\", \"py-fatigue-examples @ ../public/wheels/py_fatigue_examples-0.1.0-py3-none-any.whl\"]\n# \n# [tool.marimo.export]\n# lock_kind = \"observed\"\n# ///\n\n\"\"\"Calculate stress-life damage from a tube's bending history.\"\"\"\n\nimport marimo\n\n__generated_with = \"0.26.0\"\napp = marimo.App()\n\n\n@app.cell\ndef introduction():\n    import marimo as mo\n    import matplotlib.pyplot as plt\n    import numpy as np\n    from py_fatigue_examples.synthetic import (\n        count_windows,\n        display_indices,\n        plot_views,\n        synthetic_peaks,\n        tensile_waveform,\n    )\n    from py_fatigue import CycleCount, SNCurve\n    from py_fatigue.damage import calc_pm, get_dem, get_des, get_pm\n\n    mo.md(\"\"\"\n        # Stress-life assessment of a tube in bending\n\n        Define an S\u2013N curve for the detail, convert a bending-moment history\n        to nominal stress, and rainflow count the signal in two windows.\n        Compare Miner damage and equivalent loads with and without a\n        Smith\u2013Watson\u2013Topper (SWT) mean-stress correction.\n\n        The section and moment history are illustrative. The S\u2013N inputs\n        follow the W3-C demonstration in lesson 00. Use MPa for stress\n        and metres for the tube radii.\n        \"\"\")\n    return (\n        CycleCount,\n        SNCurve,\n        calc_pm,\n        count_windows,\n        display_indices,\n        get_dem,\n        get_des,\n        get_pm,\n        mo,\n        np,\n        plot_views,\n        plt,\n        synthetic_peaks,\n        tensile_waveform,\n    )\n\n\n@app.cell\ndef material_geometry_and_load(\n    SNCurve,\n    mo,\n    np,\n    plot_views,\n    plt,\n    synthetic_peaks,\n    tensile_waveform,\n):\n    curve = SNCurve(slope=3.0, intercept=10.493)\n    outer_radius, inner_radius = 0.15, 0.13\n    section_modulus = (\n        np.pi * (outer_radius**4 - inner_radius**4) / (4 * outer_radius)\n    )\n    # Use the seeded generator's values as moment peaks in kN m.\n    moment = tensile_waveform(synthetic_peaks())\n    stress = moment * 1e3 / section_modulus / 1e6\n\n    _fig, (section, history, law) = plt.subplots(\n        3, 1, figsize=(8, 9), layout=\"constrained\"\n    )\n    angle = np.linspace(0, 2 * np.pi, 101)\n    for radius, label in (\n        (outer_radius, \"Outer wall\"),\n        (inner_radius, \"Inner wall\"),\n    ):\n        section.plot(\n            radius * np.cos(angle), radius * np.sin(angle), label=label\n        )\n    section.set(xlabel=\"Section x (m)\", ylabel=\"Section y (m)\", aspect=\"equal\")\n    section.legend()\n    history.plot(stress[:401])\n    history.set(\n        xlabel=\"Sample \u00b7 first 200 cycles\", ylabel=\"Nominal stress (MPa)\"\n    )\n    curve.plot(ax=law)\n    mo.vstack(\n        [\n            mo.md(\n                f\"## Section, material and load\\n\\nSection modulus is **{section_modulus:.5f} m\u00b3**. \"\n                f\"Count all **{stress.size:,} samples** using the elastic relation \u03c3 = M/W.\"\n            ),\n            plot_views(_fig),\n        ]\n    )\n    return curve, inner_radius, outer_radius, stress\n\n\n@app.cell\ndef damage_analysis(\n    CycleCount,\n    calc_pm,\n    count_windows,\n    curve,\n    display_indices,\n    get_dem,\n    get_des,\n    get_pm,\n    inner_radius,\n    mo,\n    np,\n    outer_radius,\n    plot_views,\n    plt,\n    stress,\n):\n    combined = count_windows(stress).solve_lffd()\n    whole = CycleCount.from_timeseries(stress)\n    corrected = combined.mean_stress_correction(\"SWT\")\n    reference_cycles = float(whole.count_cycle.sum())\n    slope = float(curve.slope[0])\n    rows = []\n    _fig, (spectrum, cumulative) = plt.subplots(\n        2, 1, figsize=(8, 7), layout=\"constrained\"\n    )\n    edges = np.histogram_bin_edges(\n        np.r_[combined.stress_range, corrected.stress_range], bins=50\n    )\n    for case, counted in ((\"Raw\", combined), (\"SWT\", corrected)):\n        damage = get_pm(counted, curve)\n        bins, _ = np.histogram(counted.stress_range, bins=edges, weights=damage)\n        spectrum.plot((edges[:-1] + edges[1:]) / 2, bins, label=case)\n        rows.append(\n            {\n                \"Spectrum\": case,\n                \"Miner damage\": float(damage.sum()),\n                \"DES (MPa)\": float(get_des(counted, slope, reference_cycles)),\n                \"DEM (kN m)\": float(\n                    get_dem(\n                        outer_radius,\n                        inner_radius,\n                        counted,\n                        slope,\n                        reference_cycles,\n                    )\n                    / 1000\n                ),\n            }\n        )\n    # This waveform returns to the same minimum between all peaks.\n    # Its ordered peak-to-minimum ranges give a separate Miner history.\n    ranges = stress[1::2] - stress[0]\n    damage_history = np.r_[\n        0.0, np.cumsum(calc_pm(ranges, np.ones_like(ranges), curve))\n    ]\n    indices = display_indices(damage_history.size)\n    cumulative.plot(\n        indices, damage_history[indices], label=\"Raw ordered cycles\"\n    )\n    cumulative.axhline(\n        1.0, color=\"firebrick\", linestyle=\"--\", label=\"Miner D = 1\"\n    )\n    spectrum.set(xlabel=\"Stress range (MPa)\", ylabel=\"Miner damage per bin\")\n    cumulative.set(xlabel=\"Applied cycles\", ylabel=\"Cumulative Miner damage\")\n    spectrum.legend()\n    cumulative.legend()\n    first_limit = np.searchsorted(damage_history, 1.0)\n    limit = (\n        f\"Raw Miner damage reaches one at cycle **{first_limit:,}**.\"\n        if first_limit \u003C damage_history.size\n        else \"Raw Miner damage stays below one.\"\n    )\n    mo.vstack(\n        [\n            mo.md(\n                f\"## Count, correct and assess\\n\\nThe full-signal count gives \"\n                f\"raw damage **{get_pm(whole, curve).sum():.4f}**. Compare it with \"\n                \"the combined windows below. DES and DEM use the full-signal \"\n                f\"count of **{reference_cycles:,.0f} reference cycles**. {limit}\\n\\n\"\n                \"For the SWT row, Py-Fatigue uses \u221a(maximum stress \u00d7 stress \"\n                \"amplitude) as the corrected range. On this spectrum that \"\n                \"reduces the range used in the damage calculation.\"\n            ),\n            mo.ui.table(\n                rows,\n                format_mapping={\n                    \"Miner damage\": \"{:.4f}\",\n                    \"DES (MPa)\": \"{:.2f}\",\n                    \"DEM (kN m)\": \"{:.2f}\",\n                },\n            ),\n            plot_views(_fig),\n        ]\n    )\n\n\nif __name__ == \"__main__\":\n    app.run()\n",
+        }),
+        writable: false,
+        configurable: false,
+    });
+</script>
+<marimo-code hidden="">%23%20%2F%2F%2F%20script%0A%23%20dependencies%20%3D%20%5B%22py-fatigue%20%40%20..%2Fpublic%2Fwheels%2Fpy_fatigue-3.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl%22%2C%20%22py-fatigue-examples%20%40%20..%2Fpublic%2Fwheels%2Fpy_fatigue_examples-0.1.0-py3-none-any.whl%22%5D%0A%23%20%0A%23%20%5Btool.marimo.export%5D%0A%23%20lock_kind%20%3D%20%22observed%22%0A%23%20%2F%2F%2F%0A%0A%22%22%22Calculate%20stress-life%20damage%20from%20a%20tube's%20bending%20history.%22%22%22%0A%0Aimport%20marimo%0A%0A__generated_with%20%3D%20%220.26.0%22%0Aapp%20%3D%20marimo.App()%0A%0A%0A%40app.cell%0Adef%20introduction()%3A%0A%20%20%20%20import%20marimo%20as%20mo%0A%20%20%20%20import%20matplotlib.pyplot%20as%20plt%0A%20%20%20%20import%20numpy%20as%20np%0A%20%20%20%20from%20py_fatigue_examples.synthetic%20import%20(%0A%20%20%20%20%20%20%20%20count_windows%2C%0A%20%20%20%20%20%20%20%20display_indices%2C%0A%20%20%20%20%20%20%20%20plot_views%2C%0A%20%20%20%20%20%20%20%20synthetic_peaks%2C%0A%20%20%20%20%20%20%20%20tensile_waveform%2C%0A%20%20%20%20)%0A%20%20%20%20from%20py_fatigue%20import%20CycleCount%2C%20SNCurve%0A%20%20%20%20from%20py_fatigue.damage%20import%20calc_pm%2C%20get_dem%2C%20get_des%2C%20get_pm%0A%0A%20%20%20%20mo.md(%22%22%22%0A%20%20%20%20%20%20%20%20%23%20Stress-life%20assessment%20of%20a%20tube%20in%20bending%0A%0A%20%20%20%20%20%20%20%20Define%20an%20S%E2%80%93N%20curve%20for%20the%20detail%2C%20convert%20a%20bending-moment%20history%0A%20%20%20%20%20%20%20%20to%20nominal%20stress%2C%20and%20rainflow%20count%20the%20signal%20in%20two%20windows.%0A%20%20%20%20%20%20%20%20Compare%20Miner%20damage%20and%20equivalent%20loads%20with%20and%20without%20a%0A%20%20%20%20%20%20%20%20Smith%E2%80%93Watson%E2%80%93Topper%20(SWT)%20mean-stress%20correction.%0A%0A%20%20%20%20%20%20%20%20The%20section%20and%20moment%20history%20are%20illustrative.%20The%20S%E2%80%93N%20inputs%0A%20%20%20%20%20%20%20%20follow%20the%20W3-C%20demonstration%20in%20lesson%2000.%20Use%20MPa%20for%20stress%0A%20%20%20%20%20%20%20%20and%20metres%20for%20the%20tube%20radii.%0A%20%20%20%20%20%20%20%20%22%22%22)%0A%20%20%20%20return%20(%0A%20%20%20%20%20%20%20%20CycleCount%2C%0A%20%20%20%20%20%20%20%20SNCurve%2C%0A%20%20%20%20%20%20%20%20calc_pm%2C%0A%20%20%20%20%20%20%20%20count_windows%2C%0A%20%20%20%20%20%20%20%20display_indices%2C%0A%20%20%20%20%20%20%20%20get_dem%2C%0A%20%20%20%20%20%20%20%20get_des%2C%0A%20%20%20%20%20%20%20%20get_pm%2C%0A%20%20%20%20%20%20%20%20mo%2C%0A%20%20%20%20%20%20%20%20np%2C%0A%20%20%20%20%20%20%20%20plot_views%2C%0A%20%20%20%20%20%20%20%20plt%2C%0A%20%20%20%20%20%20%20%20synthetic_peaks%2C%0A%20%20%20%20%20%20%20%20tensile_waveform%2C%0A%20%20%20%20)%0A%0A%0A%40app.cell%0Adef%20material_geometry_and_load(%0A%20%20%20%20SNCurve%2C%0A%20%20%20%20mo%2C%0A%20%20%20%20np%2C%0A%20%20%20%20plot_views%2C%0A%20%20%20%20plt%2C%0A%20%20%20%20synthetic_peaks%2C%0A%20%20%20%20tensile_waveform%2C%0A)%3A%0A%20%20%20%20curve%20%3D%20SNCurve(slope%3D3.0%2C%20intercept%3D10.493)%0A%20%20%20%20outer_radius%2C%20inner_radius%20%3D%200.15%2C%200.13%0A%20%20%20%20section_modulus%20%3D%20(%0A%20%20%20%20%20%20%20%20np.pi%20*%20(outer_radius**4%20-%20inner_radius**4)%20%2F%20(4%20*%20outer_radius)%0A%20%20%20%20)%0A%20%20%20%20%23%20Use%20the%20seeded%20generator's%20values%20as%20moment%20peaks%20in%20kN%20m.%0A%20%20%20%20moment%20%3D%20tensile_waveform(synthetic_peaks())%0A%20%20%20%20stress%20%3D%20moment%20*%201e3%20%2F%20section_modulus%20%2F%201e6%0A%0A%20%20%20%20_fig%2C%20(section%2C%20history%2C%20law)%20%3D%20plt.subplots(%0A%20%20%20%20%20%20%20%203%2C%201%2C%20figsize%3D(8%2C%209)%2C%20layout%3D%22constrained%22%0A%20%20%20%20)%0A%20%20%20%20angle%20%3D%20np.linspace(0%2C%202%20*%20np.pi%2C%20101)%0A%20%20%20%20for%20radius%2C%20label%20in%20(%0A%20%20%20%20%20%20%20%20(outer_radius%2C%20%22Outer%20wall%22)%2C%0A%20%20%20%20%20%20%20%20(inner_radius%2C%20%22Inner%20wall%22)%2C%0A%20%20%20%20)%3A%0A%20%20%20%20%20%20%20%20section.plot(%0A%20%20%20%20%20%20%20%20%20%20%20%20radius%20*%20np.cos(angle)%2C%20radius%20*%20np.sin(angle)%2C%20label%3Dlabel%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20section.set(xlabel%3D%22Section%20x%20(m)%22%2C%20ylabel%3D%22Section%20y%20(m)%22%2C%20aspect%3D%22equal%22)%0A%20%20%20%20section.legend()%0A%20%20%20%20history.plot(stress%5B%3A401%5D)%0A%20%20%20%20history.set(%0A%20%20%20%20%20%20%20%20xlabel%3D%22Sample%20%C2%B7%20first%20200%20cycles%22%2C%20ylabel%3D%22Nominal%20stress%20(MPa)%22%0A%20%20%20%20)%0A%20%20%20%20curve.plot(ax%3Dlaw)%0A%20%20%20%20mo.vstack(%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22%23%23%20Section%2C%20material%20and%20load%5Cn%5CnSection%20modulus%20is%20**%7Bsection_modulus%3A.5f%7D%20m%C2%B3**.%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22Count%20all%20**%7Bstress.size%3A%2C%7D%20samples**%20using%20the%20elastic%20relation%20%CF%83%20%3D%20M%2FW.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20plot_views(_fig)%2C%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20)%0A%20%20%20%20return%20curve%2C%20inner_radius%2C%20outer_radius%2C%20stress%0A%0A%0A%40app.cell%0Adef%20damage_analysis(%0A%20%20%20%20CycleCount%2C%0A%20%20%20%20calc_pm%2C%0A%20%20%20%20count_windows%2C%0A%20%20%20%20curve%2C%0A%20%20%20%20display_indices%2C%0A%20%20%20%20get_dem%2C%0A%20%20%20%20get_des%2C%0A%20%20%20%20get_pm%2C%0A%20%20%20%20inner_radius%2C%0A%20%20%20%20mo%2C%0A%20%20%20%20np%2C%0A%20%20%20%20outer_radius%2C%0A%20%20%20%20plot_views%2C%0A%20%20%20%20plt%2C%0A%20%20%20%20stress%2C%0A)%3A%0A%20%20%20%20combined%20%3D%20count_windows(stress).solve_lffd()%0A%20%20%20%20whole%20%3D%20CycleCount.from_timeseries(stress)%0A%20%20%20%20corrected%20%3D%20combined.mean_stress_correction(%22SWT%22)%0A%20%20%20%20reference_cycles%20%3D%20float(whole.count_cycle.sum())%0A%20%20%20%20slope%20%3D%20float(curve.slope%5B0%5D)%0A%20%20%20%20rows%20%3D%20%5B%5D%0A%20%20%20%20_fig%2C%20(spectrum%2C%20cumulative)%20%3D%20plt.subplots(%0A%20%20%20%20%20%20%20%202%2C%201%2C%20figsize%3D(8%2C%207)%2C%20layout%3D%22constrained%22%0A%20%20%20%20)%0A%20%20%20%20edges%20%3D%20np.histogram_bin_edges(%0A%20%20%20%20%20%20%20%20np.r_%5Bcombined.stress_range%2C%20corrected.stress_range%5D%2C%20bins%3D50%0A%20%20%20%20)%0A%20%20%20%20for%20case%2C%20counted%20in%20((%22Raw%22%2C%20combined)%2C%20(%22SWT%22%2C%20corrected))%3A%0A%20%20%20%20%20%20%20%20damage%20%3D%20get_pm(counted%2C%20curve)%0A%20%20%20%20%20%20%20%20bins%2C%20_%20%3D%20np.histogram(counted.stress_range%2C%20bins%3Dedges%2C%20weights%3Ddamage)%0A%20%20%20%20%20%20%20%20spectrum.plot((edges%5B%3A-1%5D%20%2B%20edges%5B1%3A%5D)%20%2F%202%2C%20bins%2C%20label%3Dcase)%0A%20%20%20%20%20%20%20%20rows.append(%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22Spectrum%22%3A%20case%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22Miner%20damage%22%3A%20float(damage.sum())%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22DES%20(MPa)%22%3A%20float(get_des(counted%2C%20slope%2C%20reference_cycles))%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22DEM%20(kN%20m)%22%3A%20float(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20get_dem(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20outer_radius%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20inner_radius%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20counted%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20slope%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20reference_cycles%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%2F%201000%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%23%20This%20waveform%20returns%20to%20the%20same%20minimum%20between%20all%20peaks.%0A%20%20%20%20%23%20Its%20ordered%20peak-to-minimum%20ranges%20give%20a%20separate%20Miner%20history.%0A%20%20%20%20ranges%20%3D%20stress%5B1%3A%3A2%5D%20-%20stress%5B0%5D%0A%20%20%20%20damage_history%20%3D%20np.r_%5B%0A%20%20%20%20%20%20%20%200.0%2C%20np.cumsum(calc_pm(ranges%2C%20np.ones_like(ranges)%2C%20curve))%0A%20%20%20%20%5D%0A%20%20%20%20indices%20%3D%20display_indices(damage_history.size)%0A%20%20%20%20cumulative.plot(%0A%20%20%20%20%20%20%20%20indices%2C%20damage_history%5Bindices%5D%2C%20label%3D%22Raw%20ordered%20cycles%22%0A%20%20%20%20)%0A%20%20%20%20cumulative.axhline(%0A%20%20%20%20%20%20%20%201.0%2C%20color%3D%22firebrick%22%2C%20linestyle%3D%22--%22%2C%20label%3D%22Miner%20D%20%3D%201%22%0A%20%20%20%20)%0A%20%20%20%20spectrum.set(xlabel%3D%22Stress%20range%20(MPa)%22%2C%20ylabel%3D%22Miner%20damage%20per%20bin%22)%0A%20%20%20%20cumulative.set(xlabel%3D%22Applied%20cycles%22%2C%20ylabel%3D%22Cumulative%20Miner%20damage%22)%0A%20%20%20%20spectrum.legend()%0A%20%20%20%20cumulative.legend()%0A%20%20%20%20first_limit%20%3D%20np.searchsorted(damage_history%2C%201.0)%0A%20%20%20%20limit%20%3D%20(%0A%20%20%20%20%20%20%20%20f%22Raw%20Miner%20damage%20reaches%20one%20at%20cycle%20**%7Bfirst_limit%3A%2C%7D**.%22%0A%20%20%20%20%20%20%20%20if%20first_limit%20%3C%20damage_history.size%0A%20%20%20%20%20%20%20%20else%20%22Raw%20Miner%20damage%20stays%20below%20one.%22%0A%20%20%20%20)%0A%20%20%20%20mo.vstack(%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22%23%23%20Count%2C%20correct%20and%20assess%5Cn%5CnThe%20full-signal%20count%20gives%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22raw%20damage%20**%7Bget_pm(whole%2C%20curve).sum()%3A.4f%7D**.%20Compare%20it%20with%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22the%20combined%20windows%20below.%20DES%20and%20DEM%20use%20the%20full-signal%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22count%20of%20**%7Breference_cycles%3A%2C.0f%7D%20reference%20cycles**.%20%7Blimit%7D%5Cn%5Cn%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22For%20the%20SWT%20row%2C%20Py-Fatigue%20uses%20%E2%88%9A(maximum%20stress%20%C3%97%20stress%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22amplitude)%20as%20the%20corrected%20range.%20On%20this%20spectrum%20that%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22reduces%20the%20range%20used%20in%20the%20damage%20calculation.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.ui.table(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20rows%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20format_mapping%3D%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22Miner%20damage%22%3A%20%22%7B%3A.4f%7D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22DES%20(MPa)%22%3A%20%22%7B%3A.2f%7D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22DEM%20(kN%20m)%22%3A%20%22%7B%3A.2f%7D%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20plot_views(_fig)%2C%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20)%0A%0A%0Aif%20__name__%20%3D%3D%20%22__main__%22%3A%0A%20%20%20%20app.run()%0A</marimo-code><link rel="stylesheet" href="../../stylesheets/custom.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script data-marimo="true">
+      Object.defineProperty(window, "__MARIMO_MOUNT_CONFIG__", {
+        value: Object.freeze({
+            "filename": "notebook.py",
+            "cwd": "",
+            "lspWorkspace": null,
+            "mode": "edit",
+            "version": "0.26.0",
+            "serverToken": "unused",
+            "config": {"ai": {"allow_provider_config": true, "custom_providers": {}, "enabled": true, "max_tokens": null, "mode": "ask", "models": {"autocomplete_model": null, "chat_model": null, "custom_models": [], "displayed_models": [], "edit_model": null}, "rules": ""}, "cache": {"loader": "lazy", "store": null, "verification": "off"}, "completion": {"activate_on_typing": true, "auto_close_pairs": true, "copilot": false, "signature_hint_on_typing": false}, "datasources": {}, "diagnostics": {"sql_linter": true}, "display": {"cell_output": "below", "code_editor_font_size": 14, "code_lens": true, "dataframes": "rich", "default_table_max_columns": 50, "default_table_page_size": 10, "default_width": "medium", "reference_highlighting": true, "theme": "light"}, "experimental": {"debugger": false, "execution_type": "relaxed", "isolate_apps": false, "line_timing": false}, "file_browser": null, "formatting": {"infer_types": "off", "line_length": 79}, "keymap": {"overrides": {}, "preset": "default"}, "language_servers": {"pylsp": {"enable_flake8": false, "enable_mypy": true, "enable_pydocstyle": false, "enable_pyflakes": false, "enable_pylint": false, "enable_ruff": true, "enabled": false}}, "lint": {"ignore": [], "select": []}, "mcp": {"mcpServers": {}, "presets": []}, "package_management": {"manager": "uv"}, "runtime": {"auto_instantiate": false, "auto_reload": "off", "cache_cells": false, "default_auto_download": [], "default_csv_encoding": "utf-8", "default_sql_output": "auto", "on_cell_change": "autorun", "output_max_bytes": 50000000, "pin_modules": true, "pythonpath": [], "reactive_tests": true, "serve_cached_sessions_in_apps": false, "show_tracebacks": false, "std_stream_max_bytes": 1000000, "watcher_on_save": "lazy"}, "save": {"autosave": "off", "autosave_delay": 1000, "format_on_save": false}, "server": {"allow_origins": [], "base_url": "", "browser": "default", "disable_file_downloads": false, "follow_symlink": false, "headless": false, "host": "127.0.0.1", "include_code": false, "port": null, "proxy": null, "redirect_console_to_browser": false, "session_cookie_partitioned": false, "session_cookie_secure": false, "session_secret": null, "skew_protection": true, "skip_update_check": false, "timeout": null, "token_password": null, "token_password_file": null, "watch": false}, "sharing": null, "signing": {"private_key_path": null, "trusted_signers": {}}, "snippets": {"custom_paths": [], "include_default_snippets": true}, "venv": {"path": null, "writable": false}},
+            "configOverrides": {},
+            "appConfig": {"sql_output": "auto", "width": "compact"},
+            "layout": null,
+            "view": {"showAppCode": false},
+            "notebook": null,
+            "session": null,
+            "runtimeConfig": null,
+            "pairConfig": {"command": "uvx marimo@latest", "hostEnabled": true, "templates": {"notebook": "Notebook: {notebook} (use --notebook for execution)\n", "prompt": "Pair with me on this running marimo notebook.\n\nURL: {url}\n{notebook}{session}\nRun `{command} pair --help` first.\nUse `{command}` for all marimo commands.{authentication}", "session": "Session: {session}\n", "token": "\n\nFor explicit server authentication, set `export MARIMO_TOKEN={token}` in the shell that runs marimo.", "token_file": "\n\nFor explicit server authentication, pass `--token-file {token_file}`."}}
+        }),
+        writable: false,
+        configurable: false,
+      });
+    </script>
+  </body>
+</html>

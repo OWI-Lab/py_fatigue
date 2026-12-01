@@ -42,7 +42,9 @@
 
 body { background: transparent; }
 
-.docs-embedded-notebook body { color-scheme: inherit; }
+/* Match the Handbook's 0.75rem prose on its 115% root. */
+:is(.docs-embedded-notebook, .docs-browser-notebook) { font-size: 86.25%; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) body { color-scheme: inherit; }
 
 .docs-embedded-notebook #root > .contents > .absolute {
   position: static;
@@ -79,7 +81,31 @@ html:has(marimo-server-token[data-token="static"])
   padding: 0;
 }
 
-.docs-embedded-notebook .markdown h1 { font-size: 1.65rem; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) .markdown h1 { font-size: 1.5rem; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) .markdown h2 { font-size: 1.33rem; }
+:is(.docs-embedded-notebook, .docs-browser-notebook) .markdown h3 { font-size: 1.17rem; }
+.docs-browser-notebook .markdown strong { color: inherit; }
+.docs-browser-notebook .markdown a { color: var(--link); }
+
+.docs-browser-notebook,
+.docs-browser-notebook body,
+.docs-browser-notebook #App,
+.docs-browser-notebook [data-testid="helper"] {
+  overscroll-behavior-y: contain;
+}
+
+/* marimo's horizontal resize group accounts for right-to-left dragging. */
+.docs-browser-notebook [data-panel-group]:has(> [data-testid="chrome-sidebar"]) {
+  direction: rtl;
+}
+
+.docs-browser-notebook [data-panel-group]:has(> [data-testid="chrome-sidebar"]) > * {
+  direction: ltr;
+}
+
+.docs-browser-notebook [data-testid="helper"] > span:has(> [data-panel-resize-handle-id]) {
+  flex-direction: row-reverse;
+}
 
 [data-docs-theme="light"] { --notebook-color-scheme: light; }
 

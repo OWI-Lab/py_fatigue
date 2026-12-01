@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" class="docs-browser-notebook">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="./favicon.ico" />
+    <!-- Preload is necessary because we show these images when we disconnect from the server,
+    but at that point we cannot load these images from the server -->
+    <link rel="preload" href="./assets/gradient-yHQUC_QB.png" as="image" />
+    <link rel="preload" href="./assets/noise-60BoTA8O.png" as="image" />
+    <!-- Preload the fonts -->
+    <link rel="preload" href="./assets/Lora-VariableFont_wght-CZceb_kH.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Regular-Bam3NpBI.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Bold-C_DwAp7Z.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Regular-CEsLFVD9.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Medium-D5MAsWEG.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Bold-C6PDArdf.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="a marimo app" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
+
+    <script data-marimo="true">
+      function __resizeIframe(obj) {
+        const scrollbarHeight = 20; // Max between windows, mac, and linux
+
+        function setHeight() {
+          // Guard against race condition where iframe isn't ready
+          if (!obj.contentWindow?.document?.documentElement) {
+            return;
+          }
+          const element = obj.contentWindow.document.documentElement;
+          // If there is no vertical scrollbar, we don't need to resize the iframe
+          if (element.scrollHeight === element.clientHeight) {
+            return;
+          }
+
+          // Create a new height that includes the scrollbar height if it's visible
+          const hasHorizontalScrollbar = element.scrollWidth > element.clientWidth;
+          const newHeight = element.scrollHeight + (hasHorizontalScrollbar ? scrollbarHeight : 0);
+
+          // Only update the height if it's different from the current height
+          if (obj.style.height !== `${newHeight}px`) {
+            obj.style.height = `${newHeight}px`;
+          }
+        }
+
+        // Resize the iframe to the height of the content and bottom scrollbar height
+        setHeight();
+
+        // Resize the iframe when the content changes
+        const resizeObserver = new ResizeObserver((_entries) => {
+          setHeight();
+        });
+        // Only observe if iframe content is ready
+        if (obj.contentWindow?.document?.body) {
+          resizeObserver.observe(obj.contentWindow.document.body);
+        }
+      }
+    </script>
+    <marimo-filename hidden>notebook.py</marimo-filename>
+    <!-- TODO(Trevor): Legacy, required by VS Code plugin. Remove when plugin is updated (see marimo/server/_templates/template.py) -->
+    <marimo-version data-version="0.26.0" hidden></marimo-version>
+    <marimo-user-config data-config="{&quot;completion&quot;: {&quot;activate_on_typing&quot;: true, &quot;signature_hint_on_typing&quot;: false, &quot;copilot&quot;: false, &quot;auto_close_pairs&quot;: true}, &quot;display&quot;: {&quot;theme&quot;: &quot;light&quot;, &quot;code_editor_font_size&quot;: 14, &quot;cell_output&quot;: &quot;below&quot;, &quot;default_width&quot;: &quot;medium&quot;, &quot;dataframes&quot;: &quot;rich&quot;, &quot;default_table_page_size&quot;: 10, &quot;default_table_max_columns&quot;: 50, &quot;reference_highlighting&quot;: true, &quot;code_lens&quot;: true}, &quot;formatting&quot;: {&quot;line_length&quot;: 79, &quot;infer_types&quot;: &quot;off&quot;}, &quot;keymap&quot;: {&quot;preset&quot;: &quot;default&quot;, &quot;overrides&quot;: {}}, &quot;runtime&quot;: {&quot;auto_instantiate&quot;: false, &quot;auto_reload&quot;: &quot;off&quot;, &quot;reactive_tests&quot;: true, &quot;on_cell_change&quot;: &quot;autorun&quot;, &quot;watcher_on_save&quot;: &quot;lazy&quot;, &quot;output_max_bytes&quot;: 50000000, &quot;serve_cached_sessions_in_apps&quot;: false, &quot;std_stream_max_bytes&quot;: 1000000, &quot;pythonpath&quot;: [], &quot;default_sql_output&quot;: &quot;auto&quot;, &quot;default_auto_download&quot;: [], &quot;default_csv_encoding&quot;: &quot;utf-8&quot;, &quot;show_tracebacks&quot;: false, &quot;cache_cells&quot;: false, &quot;pin_modules&quot;: true}, &quot;save&quot;: {&quot;autosave&quot;: &quot;off&quot;, &quot;autosave_delay&quot;: 1000, &quot;format_on_save&quot;: false}, &quot;server&quot;: {&quot;host&quot;: &quot;127.0.0.1&quot;, &quot;port&quot;: null, &quot;proxy&quot;: null, &quot;base_url&quot;: &quot;&quot;, &quot;allow_origins&quot;: [], &quot;headless&quot;: false, &quot;watch&quot;: false, &quot;skew_protection&quot;: true, &quot;timeout&quot;: null, &quot;token_password&quot;: null, &quot;token_password_file&quot;: null, &quot;include_code&quot;: false, &quot;redirect_console_to_browser&quot;: false, &quot;skip_update_check&quot;: false, &quot;session_cookie_secure&quot;: false, &quot;session_cookie_partitioned&quot;: false, &quot;session_secret&quot;: null, &quot;browser&quot;: &quot;default&quot;, &quot;follow_symlink&quot;: false, &quot;disable_file_downloads&quot;: false}, &quot;package_management&quot;: {&quot;manager&quot;: &quot;uv&quot;}, &quot;ai&quot;: {&quot;enabled&quot;: true, &quot;rules&quot;: &quot;&quot;, &quot;max_tokens&quot;: null, &quot;mode&quot;: &quot;ask&quot;, &quot;allow_provider_config&quot;: true, &quot;models&quot;: {&quot;chat_model&quot;: null, &quot;edit_model&quot;: null, &quot;autocomplete_model&quot;: null, &quot;displayed_models&quot;: [], &quot;custom_models&quot;: []}, &quot;custom_providers&quot;: {}}, &quot;language_servers&quot;: {&quot;pylsp&quot;: {&quot;enabled&quot;: false, &quot;enable_mypy&quot;: true, &quot;enable_ruff&quot;: true, &quot;enable_flake8&quot;: false, &quot;enable_pydocstyle&quot;: false, &quot;enable_pylint&quot;: false, &quot;enable_pyflakes&quot;: false}}, &quot;diagnostics&quot;: {&quot;sql_linter&quot;: true}, &quot;lint&quot;: {&quot;select&quot;: [], &quot;ignore&quot;: []}, &quot;experimental&quot;: {&quot;isolate_apps&quot;: false, &quot;debugger&quot;: false, &quot;line_timing&quot;: false, &quot;execution_type&quot;: &quot;relaxed&quot;}, &quot;snippets&quot;: {&quot;custom_paths&quot;: [], &quot;include_default_snippets&quot;: true}, &quot;datasources&quot;: {}, &quot;file_browser&quot;: null, &quot;sharing&quot;: null, &quot;mcp&quot;: {&quot;mcpServers&quot;: {}, &quot;presets&quot;: []}, &quot;venv&quot;: {&quot;path&quot;: null, &quot;writable&quot;: false}, &quot;cache&quot;: {&quot;verification&quot;: &quot;off&quot;, &quot;store&quot;: null, &quot;loader&quot;: &quot;lazy&quot;}, &quot;signing&quot;: {&quot;trusted_signers&quot;: {}, &quot;private_key_path&quot;: null}}" hidden></marimo-user-config>
+    <marimo-server-token data-token="unused" hidden></marimo-server-token>
+    <!-- /TODO -->
+    <title>surface-crack-growth</title>
+    <script type="module" crossorigin src="./assets/index-Bz0PTGK3.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BWaJ3C7D.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-CaKr0epQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-dom-D1vpmnA3.js">
+    <link rel="modulepreload" crossorigin href="./assets/compiler-runtime-9wvElW8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/isArrayLikeObject-DH7ctiDt.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseSet-DAbS0RDv.js">
+    <link rel="modulepreload" crossorigin href="./assets/objects-rLPlQ3X_.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEventListener-C20Iz_A4.js">
+    <link rel="modulepreload" crossorigin href="./assets/jsx-runtime-lTuChwRC.js">
+    <link rel="modulepreload" crossorigin href="./assets/fullscreen-BFh3RA8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/now-CtjbmM3c.js">
+    <link rel="modulepreload" crossorigin href="./assets/debounce-BepPU2MG.js">
+    <link rel="modulepreload" crossorigin href="./assets/session-BqIuHOII.js">
+    <link rel="modulepreload" crossorigin href="./assets/Deferred-CrTnjj37.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-8BMsATQ3.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-toast-B1oMBlNq.js">
+    <link rel="modulepreload" crossorigin href="./assets/clsx-DB0hHKMi.js">
+    <link rel="modulepreload" crossorigin href="./assets/cn-BKfX5HOQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Bj41tEAo.js">
+    <link rel="modulepreload" crossorigin href="./assets/menu-items-WftlCX9O.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-restore-focus-Bw4Kf_7p.js">
+    <link rel="modulepreload" crossorigin href="./assets/createLucideIcon-DrOsZ82w.js">
+    <link rel="modulepreload" crossorigin href="./assets/circle-DxuLh0go.js">
+    <link rel="modulepreload" crossorigin href="./assets/button-9vH6TxbD.js">
+    <link rel="modulepreload" crossorigin href="./assets/check-IdgX_tPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/I18nProvider-VRzthBPr.js">
+    <link rel="modulepreload" crossorigin href="./assets/useNumberFormatter-DR41YWqt.js">
+    <link rel="modulepreload" crossorigin href="./assets/select-De22ygvN.js">
+    <link rel="modulepreload" crossorigin href="./assets/toast-BKd-k1EC.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-HEXc6Dw2.js">
+    <link rel="modulepreload" crossorigin href="./assets/paths-Dy0H32lC.js">
+    <link rel="modulepreload" crossorigin href="./assets/useLifecycle-BY8rdx0o.js">
+    <link rel="modulepreload" crossorigin href="./assets/toDate-BBTzZCr5.js">
+    <link rel="modulepreload" crossorigin href="./assets/database-zap-Doxb5Eic.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-dialog-CAqi94sn.js">
+    <link rel="modulepreload" crossorigin href="./assets/arrays-4uUR2vlM.js">
+    <link rel="modulepreload" crossorigin href="./assets/once-BBpw5_AD.js">
+    <link rel="modulepreload" crossorigin href="./assets/numbers-Bd_MVRmP.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEvent-9NY2PKGK.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDebounce-Cy1nZyqW.js">
+    <link rel="modulepreload" crossorigin href="./assets/input-8a8wH4d9.js">
+    <link rel="modulepreload" crossorigin href="./assets/requests-B0mIrY5g.js">
+    <link rel="modulepreload" crossorigin href="./assets/uuid-k9DpjH68.js">
+    <link rel="modulepreload" crossorigin href="./assets/write-secret-modal-E5FF4ZYz.js">
+    <link rel="modulepreload" crossorigin href="./assets/plus-aeAS4GoK.js">
+    <link rel="modulepreload" crossorigin href="./assets/trash-2-D7BpN5uv.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-CRzLMJPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/purify.es-BXhPiKO5.js">
+    <link rel="modulepreload" crossorigin href="./assets/connection-B9M8IBL7.js">
+    <link rel="modulepreload" crossorigin href="./assets/errors-CgJw--tR.js">
+    <link rel="modulepreload" crossorigin href="./assets/cjs-B2XXOp2p.js">
+    <link rel="modulepreload" crossorigin href="./assets/createReducer-CPRNMZbX.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-9uo8aAYM.js">
+    <link rel="modulepreload" crossorigin href="./assets/assertNever-BspUgErw.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BRDTfwM_.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-C8YdlBpC.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-OYFcNAop.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Bje8Vi4y.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BCSYBEKQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-CFglPSNQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-EFOfG5j6.js">
+    <link rel="modulepreload" crossorigin href="./assets/stex-DunGacnT.js">
+    <link rel="modulepreload" crossorigin href="./assets/capabilities-ML2ieXdx.js">
+    <link rel="modulepreload" crossorigin href="./assets/marked.esm-BPviFSZ1.js">
+    <link rel="modulepreload" crossorigin href="./assets/lru-BNKejxTA.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-5WwcIZ_2.js">
+    <link rel="modulepreload" crossorigin href="./assets/badge-DmF4MVYo.js">
+    <link rel="modulepreload" crossorigin href="./assets/useAsyncData-DBOHsKov.js">
+    <link rel="modulepreload" crossorigin href="./assets/cells-ctKB1VsK.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseFlatten-Fcj9_CzB.js">
+    <link rel="modulepreload" crossorigin href="./assets/_flatRest-BUIHfcAF.js">
+    <link rel="modulepreload" crossorigin href="./assets/hasIn-BaGBDzqj.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-CswxPZ-H.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-DNZJCFCv.js">
+    <link rel="modulepreload" crossorigin href="./assets/reload-safe-BrMEn0Sy.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DoSmp4Cr.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DOSmiv_1.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-icon-2gZyR-6V.js">
+    <link rel="modulepreload" crossorigin href="./assets/ErrorBoundary-CZ6dbcr6.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-right-DhBKN7P7.js">
+    <link rel="modulepreload" crossorigin href="./assets/dropdown-menu-Daw1s8v2.js">
+    <link rel="modulepreload" crossorigin href="./assets/html-to-image-DE731toM.js">
+    <link rel="modulepreload" crossorigin href="./assets/download-VhWHgc65.js">
+    <link rel="modulepreload" crossorigin href="./assets/switch-BdikBGMr.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-CQHYYAuY.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-C3OYYCDi.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-left-Bt4RwxPa.js">
+    <link rel="modulepreload" crossorigin href="./assets/eye-off-McXkW3zb.js">
+    <link rel="modulepreload" crossorigin href="./assets/refresh-cw-BihnsYRY.js">
+    <link rel="modulepreload" crossorigin href="./assets/tree-actions-C1niuGCI.js">
+    <link rel="modulepreload" crossorigin href="./assets/ellipsis-HzuwI-0E.js">
+    <link rel="modulepreload" crossorigin href="./assets/external-link-BiPpzChy.js">
+    <link rel="modulepreload" crossorigin href="./assets/package-Bh6oTnly.js">
+    <link rel="modulepreload" crossorigin href="./assets/terminal-Bk8l_Y5Q.js">
+    <link rel="modulepreload" crossorigin href="./assets/multi-map-Dyt-qqHB.js">
+    <link rel="modulepreload" crossorigin href="./assets/datasource-BogZ-WNy.js">
+    <link rel="modulepreload" crossorigin href="./assets/useRunCells-CgzcIASr.js">
+    <link rel="modulepreload" crossorigin href="./assets/RenderHTML-CaBHAguM.js">
+    <link rel="modulepreload" crossorigin href="./assets/kbd-BY6yDCM9.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-entries-CPxBSEgV.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-D4hrJkEE.js">
+    <link rel="modulepreload" crossorigin href="./assets/useInstallPackage-DfOFvxcJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-P-9rcRyb.js">
+    <link rel="modulepreload" crossorigin href="./assets/MarimoErrorOutput-DjItE1Hw.js">
+    <link rel="modulepreload" crossorigin href="./assets/spinner-mSpDhQjr.js">
+    <link rel="modulepreload" crossorigin href="./assets/en-US-DaWkDyqR.js">
+    <link rel="modulepreload" crossorigin href="./assets/isValid-BJuAEzD-.js">
+    <link rel="modulepreload" crossorigin href="./assets/dates-C4Dsal0e.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDateFormatter-tmCCedT6.js">
+    <link rel="modulepreload" crossorigin href="./assets/micromark-factory-space-DpF9uukC.js">
+    <link rel="modulepreload" crossorigin href="./assets/chunk-7TTQLYRW-CMusWEwW.js">
+    <link rel="modulepreload" crossorigin href="./assets/LazyAnyLanguageCodeMirror-BILojvhx.js">
+    <link rel="modulepreload" crossorigin href="./assets/markdown-renderer-DzgJacpY.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-CNPGWpMu.js">
+    <link rel="modulepreload" crossorigin href="./assets/precisionRound-Bq_nmf5u.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-D5bOh7g6.js">
+    <link rel="modulepreload" crossorigin href="./assets/vega-loader.browser-rkCEl7-e.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-Dvfb7jX_.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-icons.esm-Bk00LeT5.js">
+    <link rel="modulepreload" crossorigin href="./assets/extends-CvVTau-c.js">
+    <link rel="modulepreload" crossorigin href="./assets/objectWithoutPropertiesLoose-Do6ywDBO.js">
+    <link rel="modulepreload" crossorigin href="./assets/useIframeCapabilities-DDE5DsH_.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-banner-BANU8Ey6.js">
+    <link rel="modulepreload" crossorigin href="./assets/utils-DfElfBpz.js">
+    <link rel="modulepreload" crossorigin href="./assets/formats-B7r5icML.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-BlqJUGTJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-resizable-panels.browser.esm-CBPhkuD1.js">
+    <link rel="modulepreload" crossorigin href="./assets/useStateForKey-C9MNFTF1.js">
+    <link rel="modulepreload" crossorigin href="./assets/JsonOutput-BkvT8nb6.js">
+    <link rel="modulepreload" crossorigin href="./assets/file-headphone-Dw3n4EW9.js">
+    <link rel="modulepreload" crossorigin href="./assets/semaphore-DDThflM1.js">
+    <link rel="stylesheet" crossorigin href="./assets/cells-0PFKL3SH.css">
+    <link rel="stylesheet" crossorigin href="./assets/markdown-renderer-DjIHoF9Z.css">
+    <link rel="stylesheet" crossorigin href="./assets/JsonOutput-wjAPD6xX.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CPEJVejy.css">
+  <marimo-wasm hidden=""></marimo-wasm>
+    <script>
+        if (window.location.protocol === 'file:') {
+            alert('Warning: This file must be served by an HTTP server to function correctly.');
+        }
+    </script>
+    
+    <style>
+        #save-button {
+            display: none !important;
+        }
+        #filename-input {
+            display: none !important;
+        }
+    </style>
+    
+<script data-marimo="true">
+    Object.defineProperty(window, "__MARIMO_EXPORT_CONTEXT__", {
+        value: Object.freeze({
+            trusted: true,
+            notebookCode: "# /// script\n# dependencies = [\"py-fatigue @ ../public/wheels/py_fatigue-3.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl\", \"py-fatigue-examples @ ../public/wheels/py_fatigue_examples-0.1.0-py3-none-any.whl\"]\n# \n# [tool.marimo.export]\n# lock_kind = \"observed\"\n# ///\n\n\"\"\"Propagate surface cracks in plates, pipes, bars and bolt threads.\"\"\"\n\nimport marimo\n\n__generated_with = \"0.26.0\"\napp = marimo.App(width=\"medium\")\n\n\n@app.cell\ndef introduction():\n    from math import ceil\n\n    import marimo as mo\n    import matplotlib.pyplot as plt\n    from py_fatigue_examples.charts import plot_views\n\n    mo.md(\"\"\"\n        # Surface-crack growth\n\n        Start with a finite-width plate and a semi-elliptical surface\n        crack (SC01). Under ordered tensile loads, the deepest point and\n        the free-surface point grow at different rates. The solver records\n        the **depth** and **surface half-length** in that order.\n\n        Overlay the initial crack front and the last accepted front on the\n        plate cross section. Depth is measured downward from the free\n        surface. The material and loads are synthetic.\n\n        In the round-bar case (SC07), only the deepest point advances.\n        The crack front stays circular and meets the bar surface at right angles.\n\n        The additional cases show an external pipe crack (SC05), a\n        rolled bolt thread (SC08), and symmetric cracks at a plate hole\n        (SC11). In each case, use the stress specified by its geometry.\n        \"\"\")\n    return ceil, mo, plot_views, plt\n\n\n@app.cell\ndef propagate(ceil):\n    from py_fatigue.crack_growth import LoadBlock, calc_crack_growth\n    from py_fatigue.geometry.plate import SemiEllipticalSurfaceCrack\n    from py_fatigue.material.crack_growth_curve import NasgroCurve\n\n    geometry = SemiEllipticalSurfaceCrack(\n        half_width=50.0, thickness=15.0, depth=4.0, half_length=8.0\n    )\n    curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)\n    loads = [\n        LoadBlock(10.0, 70.0, 500_000),\n        LoadBlock(20.0, 90.0, 250_050),\n        LoadBlock(10.0, 60.0, 250_000),\n    ]\n    step = 10.0\n    trial_budget = 2 * sum(ceil(block.cycles / step) for block in loads)\n    result = calc_crack_growth(\n        geometry,\n        curve,\n        loads,\n        max_cycle_step=step,\n        length_tolerance=1e-6,\n        cycle_tolerance=1e-4,\n        max_trials=trial_budget,\n    )\n    return LoadBlock, calc_crack_growth, curve, geometry, loads, result, step\n\n\n@app.cell\ndef ordered_profile(geometry, loads, mo, plot_views, plt, result):\n    fig, (profile, history) = plt.subplots(\n        2, 1, figsize=(7, 6), layout=\"constrained\"\n    )\n    geometry.plot(ax=profile, result=result)\n    result.plot(ax=history)\n    net_stress = geometry.net_section_stress(loads[0].maximum)\n    mo.vstack(\n        [\n            mo.md(\n                f\"**{result.final_cycles:,.0f} accepted cycles**. \"\n                f\"Stop: {result.termination.replace('_', ' ')}. \"\n                f\"Initial net-section stress at the first peak is {net_stress:.1f} MPa.\"\n            ),\n            plot_views(fig, height=\"840px\"),\n        ]\n    )\n\n\n@app.cell\ndef round_bar_case(calc_crack_growth, ceil, curve, loads, mo, plot_views, plt):\n    from py_fatigue.geometry.cylinder import RoundBarSurfaceCrack\n\n    bar = RoundBarSurfaceCrack(diameter=100.0, depth=4.0)\n    bar_step = 10.0\n    bar_result = calc_crack_growth(\n        bar,\n        curve,\n        loads,\n        max_cycle_step=bar_step,\n        length_tolerance=1e-6,\n        cycle_tolerance=1e-4,\n        max_trials=2 * sum(ceil(block.cycles / bar_step) for block in loads),\n    )\n    final_depth = bar_result.history[-1].sizes[0]\n    bar_fig, (bar_profile, bar_history) = plt.subplots(\n        2, 1, figsize=(7, 8), layout=\"constrained\"\n    )\n    bar.plot(ax=bar_profile, result=bar_result)\n    bar_result.plot(ax=bar_history)\n    mo.vstack(\n        [\n            mo.md(\n                f\"## SC07 under the same ordered loads\\n\\n\"\n                f\"The 100 mm diameter bar starts with a 4 mm deep crack. \"\n                f\"Under the three axial tensile blocks above, the depth reaches \"\n                f\"**{final_depth:.6f} mm** at **{bar_result.final_cycles:,.0f} \"\n                f\"cycles**. Termination is `{bar_result.termination}`.\"\n            ),\n            plot_views(bar_fig, height=\"840px\"),\n        ]\n    )\n\n\n@app.cell\ndef additional_geometries():\n    from py_fatigue.geometry.cylinder import CircumferentialCylinderSurfaceCrack\n    from py_fatigue.geometry.plate import HoleBoreSurfaceCrack\n    from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack\n\n    surface_cases = {\n        \"SC05 \u00b7 Pipe\": CircumferentialCylinderSurfaceCrack(\n            inner_radius=20.0, thickness=10.0, depth=4.0, half_length=5.0\n        ),\n        \"SC08 \u00b7 Rolled thread\": RolledBoltThreadSurfaceCrack(\n            major_diameter=12.0, minor_diameter=10.0, depth=1.5\n        ),\n        \"SC11 \u00b7 Hole bore\": HoleBoreSurfaceCrack(\n            width=80.0,\n            thickness=12.0,\n            hole_diameter=12.0,\n            depth=2.2,\n            half_length=2.5,\n            crack_count=2,\n        ),\n    }\n    return (surface_cases,)\n\n\n@app.cell\ndef additional_growth(\n    calc_crack_growth,\n    ceil,\n    curve,\n    loads,\n    mo,\n    plot_views,\n    plt,\n    step,\n    surface_cases,\n):\n    _cases = {}\n    for _name, _geometry in surface_cases.items():\n        _result = calc_crack_growth(\n            _geometry,\n            curve,\n            loads,\n            max_cycle_step=step,\n            length_tolerance=1e-6,\n            cycle_tolerance=1e-4,\n            max_trials=2 * sum(ceil(block.cycles / step) for block in loads),\n        )\n        _fig, (_profile, _history) = plt.subplots(\n            2, 1, figsize=(7, 8), layout=\"constrained\"\n        )\n        _geometry.plot(ax=_profile, result=_result)\n        _result.plot(ax=_history)\n        _cases[_name] = mo.vstack(\n            [\n                mo.md(\n                    f\"Accepted **{_result.final_cycles:,.0f} cycles** \u00b7 \"\n                    f\"{_result.termination.replace('_', ' ')}.\"\n                ),\n                plot_views(_fig, height=\"840px\"),\n            ]\n        )\n    mo.vstack(\n        [\n            mo.md(\"\"\"\n                ## Pipe, thread and plate-hole cases\n\n                - **SC05** uses axial stress on the uncracked pipe section.\n                  It advances the radial depth and outer-surface arc half-length.\n                - **SC08** uses nominal axial stress on the thread-root\n                  section. The arc half-length equals the crack depth.\n                - **SC11** uses remote gross-section plate stress. It\n                  advances radial depth and half-length along the bore.\n                  The two cracks grow symmetrically.\n\n                The same numbers are used for the three stress histories\n                to illustrate the geometry effects. Each solver stops at\n                toughness, at its geometry limit, or when the loads end.\n                \"\"\"),\n            mo.ui.tabs(_cases),\n        ]\n    )\n\n\n@app.cell\ndef long_case(\n    LoadBlock,\n    calc_crack_growth,\n    curve,\n    geometry,\n    mo,\n    plt,\n    surface_cases,\n):\n    import sys\n\n    if sys.platform == \"emscripten\":\n        _output = mo.md(\"\"\"\n            ## Long synthetic signal\n\n            Run this calculation in a local Python environment with enough\n            memory for the full crack histories.\n            [Run locally](../../user/notebooks.html#run-long-calculations-locally)\n            or [view the saved results](../surface-crack-growth.html).\n            \"\"\")\n    else:\n        from py_fatigue_examples.synthetic import (\n            MINIMUM_STRESS,\n            long_case_view,\n            synthetic_peaks,\n        )\n\n        peaks = synthetic_peaks()\n        schedule = [\n            LoadBlock(MINIMUM_STRESS, float(peak), 1.0) for peak in peaks\n        ]\n        long_fig, _axes = plt.subplots(\n            2, 2, figsize=(10, 8), layout=\"constrained\"\n        )\n        _summary = []\n        for (_name, _geometry), _ax in zip(\n            {\"SC01 \u00b7 Plate\": geometry, **surface_cases}.items(), _axes.flat\n        ):\n            _result = calc_crack_growth(\n                _geometry,\n                curve,\n                schedule,\n                max_cycle_step=1.0,\n                length_tolerance=1e-6,\n                cycle_tolerance=1e-4,\n                max_trials=2 * len(schedule),\n            )\n            _geometry.plot(ax=_ax, result=_result)\n            _summary.append(\n                f\"- **{_name}** \u00b7 {_result.final_cycles:,.2f} cycles, \"\n                f\"{_result.termination.replace('_', ' ')}.\"\n            )\n        _output = long_case_view(\n            long_fig,\n            f\"Apply up to **{peaks.size:,} tensile cycles** to each geometry in \"\n            \"their generated order, and compare the last accepted profiles.\\n\\n\"\n            + \"\\n\".join(_summary),\n            height=\"1640px\",\n        )\n    _output\n\n\nif __name__ == \"__main__\":\n    app.run()\n",
+        }),
+        writable: false,
+        configurable: false,
+    });
+</script>
+<marimo-code hidden="">%23%20%2F%2F%2F%20script%0A%23%20dependencies%20%3D%20%5B%22py-fatigue%20%40%20..%2Fpublic%2Fwheels%2Fpy_fatigue-3.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl%22%2C%20%22py-fatigue-examples%20%40%20..%2Fpublic%2Fwheels%2Fpy_fatigue_examples-0.1.0-py3-none-any.whl%22%5D%0A%23%20%0A%23%20%5Btool.marimo.export%5D%0A%23%20lock_kind%20%3D%20%22observed%22%0A%23%20%2F%2F%2F%0A%0A%22%22%22Propagate%20surface%20cracks%20in%20plates%2C%20pipes%2C%20bars%20and%20bolt%20threads.%22%22%22%0A%0Aimport%20marimo%0A%0A__generated_with%20%3D%20%220.26.0%22%0Aapp%20%3D%20marimo.App(width%3D%22medium%22)%0A%0A%0A%40app.cell%0Adef%20introduction()%3A%0A%20%20%20%20from%20math%20import%20ceil%0A%0A%20%20%20%20import%20marimo%20as%20mo%0A%20%20%20%20import%20matplotlib.pyplot%20as%20plt%0A%20%20%20%20from%20py_fatigue_examples.charts%20import%20plot_views%0A%0A%20%20%20%20mo.md(%22%22%22%0A%20%20%20%20%20%20%20%20%23%20Surface-crack%20growth%0A%0A%20%20%20%20%20%20%20%20Start%20with%20a%20finite-width%20plate%20and%20a%20semi-elliptical%20surface%0A%20%20%20%20%20%20%20%20crack%20(SC01).%20Under%20ordered%20tensile%20loads%2C%20the%20deepest%20point%20and%0A%20%20%20%20%20%20%20%20the%20free-surface%20point%20grow%20at%20different%20rates.%20The%20solver%20records%0A%20%20%20%20%20%20%20%20the%20**depth**%20and%20**surface%20half-length**%20in%20that%20order.%0A%0A%20%20%20%20%20%20%20%20Overlay%20the%20initial%20crack%20front%20and%20the%20last%20accepted%20front%20on%20the%0A%20%20%20%20%20%20%20%20plate%20cross%20section.%20Depth%20is%20measured%20downward%20from%20the%20free%0A%20%20%20%20%20%20%20%20surface.%20The%20material%20and%20loads%20are%20synthetic.%0A%0A%20%20%20%20%20%20%20%20In%20the%20round-bar%20case%20(SC07)%2C%20only%20the%20deepest%20point%20advances.%0A%20%20%20%20%20%20%20%20The%20crack%20front%20stays%20circular%20and%20meets%20the%20bar%20surface%20at%20right%20angles.%0A%0A%20%20%20%20%20%20%20%20The%20additional%20cases%20show%20an%20external%20pipe%20crack%20(SC05)%2C%20a%0A%20%20%20%20%20%20%20%20rolled%20bolt%20thread%20(SC08)%2C%20and%20symmetric%20cracks%20at%20a%20plate%20hole%0A%20%20%20%20%20%20%20%20(SC11).%20In%20each%20case%2C%20use%20the%20stress%20specified%20by%20its%20geometry.%0A%20%20%20%20%20%20%20%20%22%22%22)%0A%20%20%20%20return%20ceil%2C%20mo%2C%20plot_views%2C%20plt%0A%0A%0A%40app.cell%0Adef%20propagate(ceil)%3A%0A%20%20%20%20from%20py_fatigue.crack_growth%20import%20LoadBlock%2C%20calc_crack_growth%0A%20%20%20%20from%20py_fatigue.geometry.plate%20import%20SemiEllipticalSurfaceCrack%0A%20%20%20%20from%20py_fatigue.material.crack_growth_curve%20import%20NasgroCurve%0A%0A%20%20%20%20geometry%20%3D%20SemiEllipticalSurfaceCrack(%0A%20%20%20%20%20%20%20%20half_width%3D50.0%2C%20thickness%3D15.0%2C%20depth%3D4.0%2C%20half_length%3D8.0%0A%20%20%20%20)%0A%20%20%20%20curve%20%3D%20NasgroCurve(1e-10%2C%202.0%2C%200.5%2C%201.0%2C%2025.0%2C%200.0%2C%20500.0%2C%202.0%2C%200.3)%0A%20%20%20%20loads%20%3D%20%5B%0A%20%20%20%20%20%20%20%20LoadBlock(10.0%2C%2070.0%2C%20500_000)%2C%0A%20%20%20%20%20%20%20%20LoadBlock(20.0%2C%2090.0%2C%20250_050)%2C%0A%20%20%20%20%20%20%20%20LoadBlock(10.0%2C%2060.0%2C%20250_000)%2C%0A%20%20%20%20%5D%0A%20%20%20%20step%20%3D%2010.0%0A%20%20%20%20trial_budget%20%3D%202%20*%20sum(ceil(block.cycles%20%2F%20step)%20for%20block%20in%20loads)%0A%20%20%20%20result%20%3D%20calc_crack_growth(%0A%20%20%20%20%20%20%20%20geometry%2C%0A%20%20%20%20%20%20%20%20curve%2C%0A%20%20%20%20%20%20%20%20loads%2C%0A%20%20%20%20%20%20%20%20max_cycle_step%3Dstep%2C%0A%20%20%20%20%20%20%20%20length_tolerance%3D1e-6%2C%0A%20%20%20%20%20%20%20%20cycle_tolerance%3D1e-4%2C%0A%20%20%20%20%20%20%20%20max_trials%3Dtrial_budget%2C%0A%20%20%20%20)%0A%20%20%20%20return%20LoadBlock%2C%20calc_crack_growth%2C%20curve%2C%20geometry%2C%20loads%2C%20result%2C%20step%0A%0A%0A%40app.cell%0Adef%20ordered_profile(geometry%2C%20loads%2C%20mo%2C%20plot_views%2C%20plt%2C%20result)%3A%0A%20%20%20%20fig%2C%20(profile%2C%20history)%20%3D%20plt.subplots(%0A%20%20%20%20%20%20%20%202%2C%201%2C%20figsize%3D(7%2C%206)%2C%20layout%3D%22constrained%22%0A%20%20%20%20)%0A%20%20%20%20geometry.plot(ax%3Dprofile%2C%20result%3Dresult)%0A%20%20%20%20result.plot(ax%3Dhistory)%0A%20%20%20%20net_stress%20%3D%20geometry.net_section_stress(loads%5B0%5D.maximum)%0A%20%20%20%20mo.vstack(%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22**%7Bresult.final_cycles%3A%2C.0f%7D%20accepted%20cycles**.%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22Stop%3A%20%7Bresult.termination.replace('_'%2C%20'%20')%7D.%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22Initial%20net-section%20stress%20at%20the%20first%20peak%20is%20%7Bnet_stress%3A.1f%7D%20MPa.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20plot_views(fig%2C%20height%3D%22840px%22)%2C%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20)%0A%0A%0A%40app.cell%0Adef%20round_bar_case(calc_crack_growth%2C%20ceil%2C%20curve%2C%20loads%2C%20mo%2C%20plot_views%2C%20plt)%3A%0A%20%20%20%20from%20py_fatigue.geometry.cylinder%20import%20RoundBarSurfaceCrack%0A%0A%20%20%20%20bar%20%3D%20RoundBarSurfaceCrack(diameter%3D100.0%2C%20depth%3D4.0)%0A%20%20%20%20bar_step%20%3D%2010.0%0A%20%20%20%20bar_result%20%3D%20calc_crack_growth(%0A%20%20%20%20%20%20%20%20bar%2C%0A%20%20%20%20%20%20%20%20curve%2C%0A%20%20%20%20%20%20%20%20loads%2C%0A%20%20%20%20%20%20%20%20max_cycle_step%3Dbar_step%2C%0A%20%20%20%20%20%20%20%20length_tolerance%3D1e-6%2C%0A%20%20%20%20%20%20%20%20cycle_tolerance%3D1e-4%2C%0A%20%20%20%20%20%20%20%20max_trials%3D2%20*%20sum(ceil(block.cycles%20%2F%20bar_step)%20for%20block%20in%20loads)%2C%0A%20%20%20%20)%0A%20%20%20%20final_depth%20%3D%20bar_result.history%5B-1%5D.sizes%5B0%5D%0A%20%20%20%20bar_fig%2C%20(bar_profile%2C%20bar_history)%20%3D%20plt.subplots(%0A%20%20%20%20%20%20%20%202%2C%201%2C%20figsize%3D(7%2C%208)%2C%20layout%3D%22constrained%22%0A%20%20%20%20)%0A%20%20%20%20bar.plot(ax%3Dbar_profile%2C%20result%3Dbar_result)%0A%20%20%20%20bar_result.plot(ax%3Dbar_history)%0A%20%20%20%20mo.vstack(%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22%23%23%20SC07%20under%20the%20same%20ordered%20loads%5Cn%5Cn%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22The%20100%20mm%20diameter%20bar%20starts%20with%20a%204%20mm%20deep%20crack.%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22Under%20the%20three%20axial%20tensile%20blocks%20above%2C%20the%20depth%20reaches%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22**%7Bfinal_depth%3A.6f%7D%20mm**%20at%20**%7Bbar_result.final_cycles%3A%2C.0f%7D%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22cycles**.%20Termination%20is%20%60%7Bbar_result.termination%7D%60.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20plot_views(bar_fig%2C%20height%3D%22840px%22)%2C%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20)%0A%0A%0A%40app.cell%0Adef%20additional_geometries()%3A%0A%20%20%20%20from%20py_fatigue.geometry.cylinder%20import%20CircumferentialCylinderSurfaceCrack%0A%20%20%20%20from%20py_fatigue.geometry.plate%20import%20HoleBoreSurfaceCrack%0A%20%20%20%20from%20py_fatigue.geometry.threaded%20import%20RolledBoltThreadSurfaceCrack%0A%0A%20%20%20%20surface_cases%20%3D%20%7B%0A%20%20%20%20%20%20%20%20%22SC05%20%C2%B7%20Pipe%22%3A%20CircumferentialCylinderSurfaceCrack(%0A%20%20%20%20%20%20%20%20%20%20%20%20inner_radius%3D20.0%2C%20thickness%3D10.0%2C%20depth%3D4.0%2C%20half_length%3D5.0%0A%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%22SC08%20%C2%B7%20Rolled%20thread%22%3A%20RolledBoltThreadSurfaceCrack(%0A%20%20%20%20%20%20%20%20%20%20%20%20major_diameter%3D12.0%2C%20minor_diameter%3D10.0%2C%20depth%3D1.5%0A%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%22SC11%20%C2%B7%20Hole%20bore%22%3A%20HoleBoreSurfaceCrack(%0A%20%20%20%20%20%20%20%20%20%20%20%20width%3D80.0%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20thickness%3D12.0%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20hole_diameter%3D12.0%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20depth%3D2.2%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20half_length%3D2.5%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20crack_count%3D2%2C%0A%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%7D%0A%20%20%20%20return%20(surface_cases%2C)%0A%0A%0A%40app.cell%0Adef%20additional_growth(%0A%20%20%20%20calc_crack_growth%2C%0A%20%20%20%20ceil%2C%0A%20%20%20%20curve%2C%0A%20%20%20%20loads%2C%0A%20%20%20%20mo%2C%0A%20%20%20%20plot_views%2C%0A%20%20%20%20plt%2C%0A%20%20%20%20step%2C%0A%20%20%20%20surface_cases%2C%0A)%3A%0A%20%20%20%20_cases%20%3D%20%7B%7D%0A%20%20%20%20for%20_name%2C%20_geometry%20in%20surface_cases.items()%3A%0A%20%20%20%20%20%20%20%20_result%20%3D%20calc_crack_growth(%0A%20%20%20%20%20%20%20%20%20%20%20%20_geometry%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20curve%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20loads%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20max_cycle_step%3Dstep%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20length_tolerance%3D1e-6%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20cycle_tolerance%3D1e-4%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20max_trials%3D2%20*%20sum(ceil(block.cycles%20%2F%20step)%20for%20block%20in%20loads)%2C%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20_fig%2C%20(_profile%2C%20_history)%20%3D%20plt.subplots(%0A%20%20%20%20%20%20%20%20%20%20%20%202%2C%201%2C%20figsize%3D(7%2C%208)%2C%20layout%3D%22constrained%22%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20_geometry.plot(ax%3D_profile%2C%20result%3D_result)%0A%20%20%20%20%20%20%20%20_result.plot(ax%3D_history)%0A%20%20%20%20%20%20%20%20_cases%5B_name%5D%20%3D%20mo.vstack(%0A%20%20%20%20%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22Accepted%20**%7B_result.final_cycles%3A%2C.0f%7D%20cycles**%20%C2%B7%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22%7B_result.termination.replace('_'%2C%20'%20')%7D.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20plot_views(_fig%2C%20height%3D%22840px%22)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20mo.vstack(%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%22%22%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%23%20Pipe%2C%20thread%20and%20plate-hole%20cases%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-%20**SC05**%20uses%20axial%20stress%20on%20the%20uncracked%20pipe%20section.%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20It%20advances%20the%20radial%20depth%20and%20outer-surface%20arc%20half-length.%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-%20**SC08**%20uses%20nominal%20axial%20stress%20on%20the%20thread-root%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20section.%20The%20arc%20half-length%20equals%20the%20crack%20depth.%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20-%20**SC11**%20uses%20remote%20gross-section%20plate%20stress.%20It%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20advances%20radial%20depth%20and%20half-length%20along%20the%20bore.%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20The%20two%20cracks%20grow%20symmetrically.%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20The%20same%20numbers%20are%20used%20for%20the%20three%20stress%20histories%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20to%20illustrate%20the%20geometry%20effects.%20Each%20solver%20stops%20at%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20toughness%2C%20at%20its%20geometry%20limit%2C%20or%20when%20the%20loads%20end.%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22%22%22)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.ui.tabs(_cases)%2C%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20)%0A%0A%0A%40app.cell%0Adef%20long_case(%0A%20%20%20%20LoadBlock%2C%0A%20%20%20%20calc_crack_growth%2C%0A%20%20%20%20curve%2C%0A%20%20%20%20geometry%2C%0A%20%20%20%20mo%2C%0A%20%20%20%20plt%2C%0A%20%20%20%20surface_cases%2C%0A)%3A%0A%20%20%20%20import%20sys%0A%0A%20%20%20%20if%20sys.platform%20%3D%3D%20%22emscripten%22%3A%0A%20%20%20%20%20%20%20%20_output%20%3D%20mo.md(%22%22%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%23%23%20Long%20synthetic%20signal%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20Run%20this%20calculation%20in%20a%20local%20Python%20environment%20with%20enough%0A%20%20%20%20%20%20%20%20%20%20%20%20memory%20for%20the%20full%20crack%20histories.%0A%20%20%20%20%20%20%20%20%20%20%20%20%5BRun%20locally%5D(..%2F..%2Fuser%2Fnotebooks.html%23run-long-calculations-locally)%0A%20%20%20%20%20%20%20%20%20%20%20%20or%20%5Bview%20the%20saved%20results%5D(..%2Fsurface-crack-growth.html).%0A%20%20%20%20%20%20%20%20%20%20%20%20%22%22%22)%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20from%20py_fatigue_examples.synthetic%20import%20(%0A%20%20%20%20%20%20%20%20%20%20%20%20MINIMUM_STRESS%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20long_case_view%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20synthetic_peaks%2C%0A%20%20%20%20%20%20%20%20)%0A%0A%20%20%20%20%20%20%20%20peaks%20%3D%20synthetic_peaks()%0A%20%20%20%20%20%20%20%20schedule%20%3D%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20LoadBlock(MINIMUM_STRESS%2C%20float(peak)%2C%201.0)%20for%20peak%20in%20peaks%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20%20%20%20%20long_fig%2C%20_axes%20%3D%20plt.subplots(%0A%20%20%20%20%20%20%20%20%20%20%20%202%2C%202%2C%20figsize%3D(10%2C%208)%2C%20layout%3D%22constrained%22%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20_summary%20%3D%20%5B%5D%0A%20%20%20%20%20%20%20%20for%20(_name%2C%20_geometry)%2C%20_ax%20in%20zip(%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%22SC01%20%C2%B7%20Plate%22%3A%20geometry%2C%20**surface_cases%7D.items()%2C%20_axes.flat%0A%20%20%20%20%20%20%20%20)%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20_result%20%3D%20calc_crack_growth(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20_geometry%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20curve%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20schedule%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20max_cycle_step%3D1.0%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20length_tolerance%3D1e-6%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycle_tolerance%3D1e-4%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20max_trials%3D2%20*%20len(schedule)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20%20%20%20%20_geometry.plot(ax%3D_ax%2C%20result%3D_result)%0A%20%20%20%20%20%20%20%20%20%20%20%20_summary.append(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22-%20**%7B_name%7D**%20%C2%B7%20%7B_result.final_cycles%3A%2C.2f%7D%20cycles%2C%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22%7B_result.termination.replace('_'%2C%20'%20')%7D.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20_output%20%3D%20long_case_view(%0A%20%20%20%20%20%20%20%20%20%20%20%20long_fig%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20f%22Apply%20up%20to%20**%7Bpeaks.size%3A%2C%7D%20tensile%20cycles**%20to%20each%20geometry%20in%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%22their%20generated%20order%2C%20and%20compare%20the%20last%20accepted%20profiles.%5Cn%5Cn%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%2B%20%22%5Cn%22.join(_summary)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20height%3D%221640px%22%2C%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20_output%0A%0A%0Aif%20__name__%20%3D%3D%20%22__main__%22%3A%0A%20%20%20%20app.run()%0A</marimo-code><link rel="stylesheet" href="../../stylesheets/custom.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script data-marimo="true">
+      Object.defineProperty(window, "__MARIMO_MOUNT_CONFIG__", {
+        value: Object.freeze({
+            "filename": "notebook.py",
+            "cwd": "",
+            "lspWorkspace": null,
+            "mode": "edit",
+            "version": "0.26.0",
+            "serverToken": "unused",
+            "config": {"ai": {"allow_provider_config": true, "custom_providers": {}, "enabled": true, "max_tokens": null, "mode": "ask", "models": {"autocomplete_model": null, "chat_model": null, "custom_models": [], "displayed_models": [], "edit_model": null}, "rules": ""}, "cache": {"loader": "lazy", "store": null, "verification": "off"}, "completion": {"activate_on_typing": true, "auto_close_pairs": true, "copilot": false, "signature_hint_on_typing": false}, "datasources": {}, "diagnostics": {"sql_linter": true}, "display": {"cell_output": "below", "code_editor_font_size": 14, "code_lens": true, "dataframes": "rich", "default_table_max_columns": 50, "default_table_page_size": 10, "default_width": "medium", "reference_highlighting": true, "theme": "light"}, "experimental": {"debugger": false, "execution_type": "relaxed", "isolate_apps": false, "line_timing": false}, "file_browser": null, "formatting": {"infer_types": "off", "line_length": 79}, "keymap": {"overrides": {}, "preset": "default"}, "language_servers": {"pylsp": {"enable_flake8": false, "enable_mypy": true, "enable_pydocstyle": false, "enable_pyflakes": false, "enable_pylint": false, "enable_ruff": true, "enabled": false}}, "lint": {"ignore": [], "select": []}, "mcp": {"mcpServers": {}, "presets": []}, "package_management": {"manager": "uv"}, "runtime": {"auto_instantiate": false, "auto_reload": "off", "cache_cells": false, "default_auto_download": [], "default_csv_encoding": "utf-8", "default_sql_output": "auto", "on_cell_change": "autorun", "output_max_bytes": 50000000, "pin_modules": true, "pythonpath": [], "reactive_tests": true, "serve_cached_sessions_in_apps": false, "show_tracebacks": false, "std_stream_max_bytes": 1000000, "watcher_on_save": "lazy"}, "save": {"autosave": "off", "autosave_delay": 1000, "format_on_save": false}, "server": {"allow_origins": [], "base_url": "", "browser": "default", "disable_file_downloads": false, "follow_symlink": false, "headless": false, "host": "127.0.0.1", "include_code": false, "port": null, "proxy": null, "redirect_console_to_browser": false, "session_cookie_partitioned": false, "session_cookie_secure": false, "session_secret": null, "skew_protection": true, "skip_update_check": false, "timeout": null, "token_password": null, "token_password_file": null, "watch": false}, "sharing": null, "signing": {"private_key_path": null, "trusted_signers": {}}, "snippets": {"custom_paths": [], "include_default_snippets": true}, "venv": {"path": null, "writable": false}},
+            "configOverrides": {},
+            "appConfig": {"sql_output": "auto", "width": "medium"},
+            "layout": null,
+            "view": {"showAppCode": false},
+            "notebook": null,
+            "session": null,
+            "runtimeConfig": null,
+            "pairConfig": {"command": "uvx marimo@latest", "hostEnabled": true, "templates": {"notebook": "Notebook: {notebook} (use --notebook for execution)\n", "prompt": "Pair with me on this running marimo notebook.\n\nURL: {url}\n{notebook}{session}\nRun `{command} pair --help` first.\nUse `{command}` for all marimo commands.{authentication}", "session": "Session: {session}\n", "token": "\n\nFor explicit server authentication, set `export MARIMO_TOKEN={token}` in the shell that runs marimo.", "token_file": "\n\nFor explicit server authentication, pass `--token-file {token_file}`."}}
+        }),
+        writable: false,
+        configurable: false,
+      });
+    </script>
+  </body>
+</html>
