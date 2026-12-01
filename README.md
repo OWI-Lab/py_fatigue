@@ -122,7 +122,7 @@ If you use Py-Fatigue in your research, please use the following citation:
 
 ```
 D’Antuono, P. D., Weijtjens, W. W., & Devriendt, C. D. (2022). Py-Fatigue [Software].
-In Github (3.1.0rc1). https://www.owi-lab.be/. https://py-fatigue.dev
+In GitHub (3.1.0rc2). https://www.owi-lab.be/. https://py-fatigue.dev
 ```
 
 ### BibTeX-style
@@ -148,7 +148,7 @@ In Github (3.1.0rc1). https://www.owi-lab.be/. https://py-fatigue.dev
 	title = {Py-Fatigue},
 	type = {software},
 	url = {https://py-fatigue.dev},
-	version = {3.1.0rc1},
+	version = {3.1.0rc2},
 }
 ```
 

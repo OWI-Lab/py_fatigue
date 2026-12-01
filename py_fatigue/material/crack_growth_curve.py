@@ -654,6 +654,25 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
             1 - self.walker_exponent
         )
 
+    def _growth_parameters(
+        self,
+    ) -> tuple[
+        list[float], list[float], list[float], tuple[float, float], float
+    ]:
+        """Prepare the zero-ratio curve for the load-block integrator."""
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            knees = _growth_knees(self.slope, self.intercept)
+        exponent = (
+            self.walker_exponent if isinstance(self, WalkerCurve) else 1.0
+        )
+        return (
+            self.slope.tolist(),
+            self.intercept.tolist(),
+            knees.tolist(),
+            (self.__threshold, self.__critical),
+            exponent,
+        )
+
     @property
     def threshold_growth_rate(self) -> float:
         """Calculates the crack growth rate at threshold, if threshold
@@ -1245,10 +1264,17 @@ def get_array_min(values):
     return np.min(values)
 
 
+def _growth_knees(
+    slope: NDArray[np.float64], intercept: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Return the intersection intensity between consecutive power laws."""
+    return (intercept[:-1] / intercept[1:]) ** (1 / np.diff(slope))
+
+
 def _calc_growth_rate(sif, slope, intercept, threshold, critical):
     assert intercept.size > 0 and intercept.size == slope.size
     assert 0 <= threshold < critical <= np.inf
-    knees = (intercept[:-1] / intercept[1:]) ** (1 / np.diff(slope))
+    knees = _growth_knees(slope, intercept)
     assert np.all(np.diff(knees) > 0), "Knee(s) are not ordered."
     return evaluate_curve(
         2,

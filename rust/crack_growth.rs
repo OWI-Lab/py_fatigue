@@ -1,6 +1,8 @@
 use std::f64::consts::PI;
 
+mod material;
 mod surface;
+pub use material::Material;
 use surface::{bore_factors, external_pipe_factors, rolled_thread_factor};
 
 #[derive(Clone, Copy)]
@@ -486,7 +488,7 @@ enum State {
 
 fn evaluate(
     plate: Plate,
-    material: Nasgro,
+    material: Material<'_>,
     sizes: [f64; 2],
     load: Load,
 ) -> Result<State, GrowthError> {
@@ -501,7 +503,7 @@ fn evaluate(
     if k_max.iter().any(|k| !k.is_finite()) {
         return Err(GrowthError::NonFinite);
     }
-    if k_max.iter().any(|&k| k >= material.toughness) {
+    if k_max.iter().any(|&k| k >= material.toughness()) {
         return Ok(State::Stopped(Stop::Toughness));
     }
     let mut rate = [0.0; 2];
@@ -514,12 +516,7 @@ fn evaluate(
             } else {
                 1.0
             };
-            rate[index] = material.rate_for_length(
-                Some(sizes[index]),
-                k_min[index],
-                k_max[index],
-                range_factor,
-            )?;
+            rate[index] = material.rate(sizes[index], k_min[index], k_max[index], range_factor)?;
         }
     }
     Ok(State::Active(Evaluation { k_min, k_max, rate }))
@@ -531,7 +528,7 @@ fn advance(sizes: [f64; 2], rate: [f64; 2], step: f64) -> [f64; 2] {
 
 fn step_trial(
     plate: Plate,
-    material: Nasgro,
+    material: Material<'_>,
     sizes: [f64; 2],
     evaluation: &Evaluation,
     load: Load,
@@ -567,7 +564,7 @@ enum Trial {
 
 struct Integration<'a> {
     plate: Plate,
-    material: Nasgro,
+    material: Material<'a>,
     control: &'a Controls,
     output: &'a mut [Point],
     written: usize,
@@ -653,7 +650,7 @@ impl Integration<'_> {
 pub fn simulate(
     plate: Plate,
     initial: [f64; 2],
-    material: Nasgro,
+    material: Material<'_>,
     loads: &[Load],
     control: &Controls,
     output: &mut [Point],

@@ -3,10 +3,8 @@
 Use the [stress-intensity range](../../../additional/glossary.md#sif-range)
 $\Delta K$ in the units of the material fit and interpret
 $g=da/dN$ as [advance per cycle](../../../additional/glossary.md#crack-growth-rate).
-The current Paris and Walker public classes evaluate material curves.
-To simulate crack growth in this release, use the NASGRO solver with
-the [applicable material and loading data](../analysis/index.md).
-Support for Paris and Walker curves in that solver is planned for rc2.
+Use the same [crack growth solver](../analysis/index.md) to propagate a
+Paris, Walker, piecewise Paris or NASGRO curve through a load history.
 
 ## Classical Paris
 
@@ -32,11 +30,12 @@ A piecewise Paris curve interpolates consecutive rates in log–log space.
 For adjoining knee points $(K_i,g_i)$ and $(K_{i+1},g_{i+1})$, a segment
 has $m_i=\log(g_{i+1}/g_i)/\log(K_{i+1}/K_i)$ and
 $C_i=g_i/K_i^{m_i}$. Its first and last knees set the threshold and
-critical ranges for the piecewise curve.
+critical ranges for standalone rate evaluation.
 
 [Crack growth curve API](../../../../api/material/crack_growth_curve.md)
 · [Paris and Erdogan](https://doi.org/10.1115/1.3656900)
-· [Walker, ASTM STP 462](https://doi.org/10.1520/STP32032S).
+· [Walker, ASTM STP 462](https://doi.org/10.1520/STP32032S)
+· [NASA Walker equation and fracture criterion](https://ntrs.nasa.gov/api/citations/20250011200/downloads/NASGRO%20FFS%20Final%20Report%20July%202025%20formatted.pdf).
 
 ![Paris and Walker growth rates at three reference load ratios](../../../../_static/_img/handbook/paris-walker.svg)
 
@@ -88,3 +87,33 @@ The printed rates lie on either side of the middle knee at 50 MPa √mm.
 [Piecewise interpolation](index.md#piecewise-paris).
 
 [More Paris curve examples](../../../examples/crack-growth-curves.md).
+
+## Use a curve with a load history
+
+For `simulate_crack_growth`, Paris and piecewise Paris use the range
+$\Delta K$. Walker uses $R$ from each load block in the equivalent
+range and applies the zero-ratio fit to that range. Set the Walker
+exponent between zero and one. The `load_ratio` stored on `WalkerCurve`
+applies to standalone rate evaluations and plots. Growth stops below
+the threshold for the driving range. For SC01, the solver scales
+the free-surface growth range and records the applied intensities.
+
+The solver compares the applied $K_\max$ at each tip with `critical`.
+`ParisCurve.from_knee_points()` takes that limit from the upper knee.
+If you have a separate fracture toughness, pass it as `critical` when
+constructing a curve from the fitted slopes and intercepts.
+
+```python
+from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.geometry.plate import CenterThroughCrack
+from py_fatigue.material.crack_growth_curve import WalkerCurve
+
+crack = CenterThroughCrack(half_width=50.0, half_length=2.0)
+curve = WalkerCurve(2.0, 1e-8, threshold=20.0, critical=500.0, walker_exponent=0.5)
+loads = [LoadBlock(0.0, 60.0, 120.0), LoadBlock(35.0, 95.0, 180.0)]
+result = simulate_crack_growth(
+    crack, curve, loads, max_cycle_step=1.0, length_tolerance=1e-7,
+    cycle_tolerance=1e-4, max_trials=2000,
+)
+print(result.termination, result.final_cycles, result.history[-1].sizes)
+```

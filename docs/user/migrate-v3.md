@@ -53,7 +53,7 @@ residuals, plus the damage or final crack size you use downstream.
 - Continue to use Matplotlib through `.plot()`. Where available,
   `.echarts()` provides an interactive view of the same analysis.
 - Use [crack growth](examples/crack-growth-analysis.md) when
-  the inputs are an explicit sequence of load blocks, a NASGRO material
+  the inputs are an explicit sequence of load blocks, a material
   fit, and a supported geometry.
 - Open the [marimo notebook catalogue](notebooks.md) for
   current examples and tutorials.
@@ -78,6 +78,6 @@ The top-level imports of `ParisCurve` and `WalkerCurve` still work.
 To migrate trusted pickle files containing moved classes, load them with
 3.0.1 and reconstruct the objects from their parameters in the new
 version. Use Py-Fatigue 3.0.x with the published MCP 0.2.0 wheel. To test
-3.1.0rc1 with MCP, use the companion source bundled with this release.
+3.1.0rc2 with MCP, use the companion source bundled with this release.
 
-Install the candidate explicitly with `pip install py-fatigue==3.1.0rc1`.
+Install the candidate explicitly with `pip install py-fatigue==3.1.0rc2`.

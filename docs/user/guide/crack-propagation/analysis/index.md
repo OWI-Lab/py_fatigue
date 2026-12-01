@@ -20,8 +20,9 @@ $$
 
 A geometry can use another front dimension in the reference factor.
 Use its documented convention for $Y_i$ rather than applying the square
-root twice when calling `stress_intensity()`. The NASGRO equation and
-the current geometry define $da_i/dN$. Conceptually the advance over
+root twice when calling `stress_intensity()`. A Paris, Walker, piecewise
+Paris or NASGRO curve and the current geometry define $da_i/dN$.
+Conceptually the advance over
 a trial increment is $\Delta a_i\approx (da_i/dN)\Delta N$.
 The integrator compares a full step with two half steps and reduces the
 step when the crack-size tolerance requires it. A block change can

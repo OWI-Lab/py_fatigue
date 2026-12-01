@@ -1,7 +1,9 @@
 # Changelog
 
-## 3.1.0rc1
+## 3.1.0rc2
 
+- Use Paris, Walker and piecewise Paris curves with the same load-history
+  solver, geometries and result objects as NASGRO.
 - Consolidate Paris, Walker, piecewise Paris and NASGRO curve definitions
   in the material API. Add NASGRO inversion at a fixed stress ratio and
   default all crack growth curve plots to logarithmic axes.

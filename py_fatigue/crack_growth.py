@@ -17,7 +17,7 @@ from .damage.crack_growth import (
     get_sif,
 )
 from .geometry._ordered import OrderedCrackGeometry
-from .material import crack_growth_curve
+from .material.crack_growth_curve import NasgroCurve, ParisCurve
 from .plotting import PlotMixin
 from .utils import make_axes
 
@@ -106,7 +106,7 @@ class GrowthResult(PlotMixin):
 
 def simulate_crack_growth(
     geometry: OrderedCrackGeometry,
-    curve: crack_growth_curve.NasgroCurve,
+    curve: NasgroCurve | ParisCurve,
     loads: Sequence[LoadBlock],
     *,
     max_cycle_step: float,
@@ -123,9 +123,24 @@ def simulate_crack_growth(
     of the bracket. For SC01, the NASFLA free-surface correction scales the
     intensity range for growth at the surface tip. History reports applied
     intensities.
+
+    Paris and piecewise Paris use the intensity range. Walker uses the
+    ratio from each block and applies the zero-ratio threshold to the
+    equivalent range. The Walker exponent must be between zero and one.
+    For Paris and Walker, supply fracture toughness through ``critical``.
+    All models stop when the applied maximum intensity reaches toughness
+    at any tip.
     """
     if not isinstance(geometry, OrderedCrackGeometry):
         raise TypeError("expected a supported crack geometry")
+    if isinstance(curve, NasgroCurve):
+        parameters = astuple(curve)
+    elif isinstance(curve, ParisCurve):
+        parameters = (
+            curve._growth_parameters()
+        )  # pylint: disable=protected-access
+    else:
+        raise TypeError("expected a ParisCurve, WalkerCurve or NasgroCurve")
     section, initial, names = (
         geometry._growth_state()
     )  # pylint: disable=protected-access
@@ -133,7 +148,7 @@ def simulate_crack_growth(
     raw, termination = ordered_growth(
         section,
         initial,
-        astuple(curve),
+        parameters,
         [(load.minimum, load.maximum, load.cycles) for load in loads],
         (max_cycle_step, length_tolerance, cycle_tolerance, max_trials),
     )

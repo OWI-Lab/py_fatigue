@@ -22,7 +22,11 @@ from py_fatigue.geometry.plate import (
 )
 from py_fatigue.geometry.sphere import SphereThroughCrack
 from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
-from py_fatigue.material.crack_growth_curve import NasgroCurve
+from py_fatigue.material.crack_growth_curve import (
+    NasgroCurve,
+    ParisCurve,
+    WalkerCurve,
+)
 from py_fatigue.stress_life import CycleCount as SharedCycleCount
 from py_fatigue.stress_life import SNCurve as StressLifeCurve
 
@@ -53,6 +57,184 @@ def test_center_crack_finite_width_reference():
     geometry = CenterThroughCrack(half_width=50.0, half_length=25.0)
     intensity = 40.0 * math.sqrt(math.pi * 25.0 * math.sqrt(2.0))
     assert geometry.stress_intensity(40.0) == pytest.approx(intensity)
+
+
+def test_ordered_paris_matches_constant_amplitude_solution() -> None:
+    # A very wide plate has K = stress * sqrt(pi * a). With m=2 the
+    # resulting crack-length equation has an exponential solution.
+    initial = 2.0
+    stress_range = 60.0
+    cycles = 300.0
+    coefficient = 1e-8
+    result = simulate_crack_growth(
+        CenterThroughCrack(1e9, initial),
+        ParisCurve(2, coefficient),
+        [LoadBlock(10.0, 10.0 + stress_range, cycles)],
+        max_cycle_step=0.25,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=4000,
+    )
+    expected = initial * math.exp(
+        coefficient * math.pi * stress_range**2 * cycles
+    )
+    assert result.termination == "spectrum_exhausted"
+    assert result.final_cycles == cycles
+    assert result.history[-1].sizes[0] == pytest.approx(expected, rel=1e-6)
+
+
+def test_ordered_walker_uses_each_block_ratio() -> None:
+    initial = 2.0
+    coefficient = 1e-8
+    exponent = 0.4
+    curve = WalkerCurve(
+        2, coefficient, load_ratio=0.1, walker_exponent=exponent
+    )
+    loads = [LoadBlock(0.0, 60.0, 120.0), LoadBlock(35.0, 95.0, 180.0)]
+    result = simulate_crack_growth(
+        CenterThroughCrack(1e9, initial),
+        curve,
+        loads,
+        max_cycle_step=0.25,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=4000,
+    )
+    exposure = sum(
+        load.cycles
+        * (
+            (load.maximum - load.minimum)
+            / (1 - load.minimum / load.maximum) ** (1 - exponent)
+        )
+        ** 2
+        for load in loads
+    )
+    expected = initial * math.exp(coefficient * math.pi * exposure)
+    assert result.termination == "spectrum_exhausted"
+    assert result.history[-1].sizes[0] == pytest.approx(expected, rel=1e-6)
+    assert curve.load_ratio == 0.1
+
+
+def test_ordered_piecewise_paris_crosses_a_knee() -> None:
+    initial = 2.0
+    knee_size = 2.5
+    stress = 60.0
+    knee_range = stress * math.sqrt(math.pi * knee_size)
+    knee_rate = 0.002
+    cycle_count = 500.0
+    curve = ParisCurve.from_knee_points(
+        [100.0, knee_range, 300.0],
+        [
+            knee_rate * (100.0 / knee_range) ** 2,
+            knee_rate,
+            knee_rate * (300.0 / knee_range) ** 4,
+        ],
+    )
+    result = simulate_crack_growth(
+        CenterThroughCrack(1e9, initial),
+        curve,
+        [LoadBlock(0.0, stress, cycle_count)],
+        max_cycle_step=0.25,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=16000,
+    )
+    # Below the knee da/dN is proportional to a. Above it the rate is
+    # proportional to a² and 1/a is linear in cycles.
+    knee_cycles = knee_size * math.log(knee_size / initial) / knee_rate
+    expected = 1 / (
+        1 / knee_size - (cycle_count - knee_cycles) * knee_rate / knee_size**2
+    )
+    assert result.termination == "spectrum_exhausted"
+    assert result.history[-1].sizes[0] == pytest.approx(expected, rel=4e-5)
+
+
+def test_ordered_paris_activation_depends_on_load_sequence() -> None:
+    # The low block begins below threshold and can grow only after the
+    # high block has increased the crack size. Each active block has an
+    # exponential solution for the wide-plate m=2 case.
+    initial = 2.0
+    coefficient = 1e-7
+    curve = ParisCurve(2, coefficient, threshold=130.0)
+    low, high = LoadBlock(0.0, 50.0, 100.0), LoadBlock(0.0, 80.0, 100.0)
+    rates = [
+        coefficient * math.pi * load.maximum**2 * load.cycles
+        for load in (high, low)
+    ]
+    for loads, expected in (
+        ([low, high], initial * math.exp(rates[0])),
+        ([high, low], initial * math.exp(sum(rates))),
+    ):
+        result = simulate_crack_growth(
+            CenterThroughCrack(1e9, initial),
+            curve,
+            loads,
+            max_cycle_step=0.25,
+            length_tolerance=1e-8,
+            cycle_tolerance=1e-4,
+            max_trials=16000,
+        )
+        assert result.termination == "spectrum_exhausted"
+        assert result.history[-1].sizes[0] == pytest.approx(expected, rel=4e-5)
+
+
+def test_ordered_power_law_toughness_uses_applied_peak() -> None:
+    geometry = CenterThroughCrack(50.0, 2.0)
+    load = LoadBlock(55.0, 60.0, 100.0)
+    limit = (
+        geometry.stress_intensity(60.0) + geometry.stress_intensity(55.0)
+    ) / 2
+    result = simulate_crack_growth(
+        geometry,
+        ParisCurve(2, 1e-8, critical=limit),
+        [load],
+        max_cycle_step=1.0,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=100,
+    )
+    assert result.termination == "toughness"
+    assert result.history == ()
+
+
+def test_ordered_power_law_rejects_invalid_walker_exponent() -> None:
+    with pytest.raises(ValueError, match="Material"):
+        simulate_crack_growth(
+            CenterThroughCrack(50.0, 2.0),
+            WalkerCurve(2, 1e-8, walker_exponent=1.2),
+            [LoadBlock(0.0, 60.0, 100.0)],
+            max_cycle_step=1.0,
+            length_tolerance=1e-8,
+            cycle_tolerance=1e-4,
+            max_trials=100,
+        )
+
+
+def test_ordered_paris_preserves_sc01_tip_range_correction() -> None:
+    geometry = SemiEllipticalSurfaceCrack(50.0, 15.0, 2.0, 4.0)
+    load = LoadBlock(10.0, 50.0, 1e-4)
+    coefficient = 1e-8
+    result = simulate_crack_growth(
+        geometry,
+        ParisCurve(2, coefficient),
+        [load],
+        max_cycle_step=load.cycles,
+        length_tolerance=1e-9,
+        cycle_tolerance=1e-6,
+        max_trials=10,
+    )
+    expected_min = geometry.stress_intensity(load.minimum)
+    expected_max = geometry.stress_intensity(load.maximum)
+    initial = result.history[0]
+    assert initial.k_min == pytest.approx(expected_min)
+    assert initial.k_max == pytest.approx(expected_max)
+    deep, surface = np.subtract(expected_max, expected_min)
+    ratio_squared = (load.minimum / load.maximum) ** 2
+    corrected = surface * (0.9 + 0.2 * ratio_squared - 0.1 * ratio_squared**2)
+    expected_growth = coefficient * load.cycles * np.square([deep, corrected])
+    assert np.subtract(
+        result.history[-1].sizes, initial.sizes
+    ) == pytest.approx(expected_growth, rel=1e-5)
 
 
 def test_tc01_life_against_published_nasgro_run() -> None:

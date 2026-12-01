@@ -5,7 +5,7 @@ use pyo3::exceptions::{
 };
 use pyo3::prelude::*;
 
-use crate::crack_growth::{self, Controls, GrowthError, Load, Nasgro, Plate};
+use crate::crack_growth::{self, Controls, GrowthError, Load, Material, Nasgro, Plate};
 use crate::curves::{self, Curve, CurveKind};
 use crate::legacy_growth::{FactorTable, Geometry, LegacyGrowth, Stop};
 use crate::rainflow;
@@ -486,16 +486,36 @@ fn nasgro_sif(
 }
 
 type PointData = (f64, [f64; 2], [f64; 2], [f64; 2], usize);
+type PowerLawParameters = (Vec<f64>, Vec<f64>, Vec<f64>, [f64; 2], f64);
+
+#[derive(FromPyObject)]
+enum GrowthMaterial {
+    Nasgro([f64; 9]),
+    PowerLaw(PowerLawParameters),
+}
+
+impl GrowthMaterial {
+    fn material(&self) -> PyResult<Material<'_>> {
+        match self {
+            Self::Nasgro(parameters) => Ok(Material::Nasgro(nasgro(*parameters))),
+            Self::PowerLaw((slopes, intercepts, knees, limits, exponent)) => {
+                Material::power_law(slopes, intercepts, knees, *limits, *exponent)
+                    .map_err(growth_error)
+            }
+        }
+    }
+}
 
 #[pyfunction]
 fn ordered_growth(
     section: PlateSection<'_>,
     initial: [f64; 2],
-    parameters: [f64; 9],
+    parameters: GrowthMaterial,
     schedule: Vec<[f64; 3]>,
     controls: (f64, f64, f64, usize),
 ) -> PyResult<(Vec<PointData>, &'static str)> {
     let plate = plate(section)?;
+    let material = parameters.material()?;
     let loads: Vec<_> = schedule
         .into_iter()
         .map(|[minimum, maximum, cycles]| Load {
@@ -519,15 +539,9 @@ fn ordered_growth(
         .try_reserve_exact(capacity)
         .map_err(|_| PyMemoryError::new_err("could not allocate crack history"))?;
     output.resize(capacity, crack_growth::Point::default());
-    let (written, stop) = crack_growth::simulate(
-        plate,
-        initial,
-        nasgro(parameters),
-        &loads,
-        &controls,
-        &mut output,
-    )
-    .map_err(growth_error)?;
+    let (written, stop) =
+        crack_growth::simulate(plate, initial, material, &loads, &controls, &mut output)
+            .map_err(growth_error)?;
     let stop = match stop {
         crack_growth::Stop::Spectrum => "spectrum_exhausted",
         crack_growth::Stop::Toughness => "toughness",

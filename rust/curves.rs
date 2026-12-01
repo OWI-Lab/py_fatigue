@@ -12,6 +12,7 @@ pub enum CurveKind {
     GrowthToSif,
 }
 
+#[derive(Clone, Copy)]
 pub struct Curve<'a> {
     slopes: &'a [f64],
     intercepts: &'a [f64],
