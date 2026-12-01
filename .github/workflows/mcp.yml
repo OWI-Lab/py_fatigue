@@ -59,10 +59,11 @@ jobs:
       - name: Test wheel against published Py-Fatigue
         if: startsWith(github.ref, 'refs/tags/mcp-v')
         run: |
+          core=$(cat VERSION)
           wheel=$(realpath mcp-dist/*.whl)
           tests=$(realpath extensions/py-fatigue-mcp/tests)
           cd "$RUNNER_TEMP"
-          uv run --no-project --with "$wheel" --with pytest pytest "$tests"
+          uv run --no-project --with "py-fatigue==$core" --with "$wheel" --with pytest pytest "$tests"
       - uses: actions/upload-artifact@v4
         with:
           name: mcp-dist

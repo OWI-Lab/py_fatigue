@@ -12,7 +12,7 @@ Install the companion package from PyPI with uv. If uv asks you to add its
 tool directory to `PATH`, run `uv tool update-shell` and open a new shell.
 
 ```sh
-uv tool install py-fatigue-mcp==0.3.0rc1
+uv tool install --with py-fatigue==3.1.0rc2 py-fatigue-mcp==0.3.0rc1
 ```
 
 ## Connect a stdio client
