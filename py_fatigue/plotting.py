@@ -195,6 +195,29 @@ def to_echarts(plot: Figure | Axes) -> Line | Page:
     return page
 
 
+def _append_bar_series(ax: Axes, series: list[dict], legend: list[str]) -> None:
+    """Add the Matplotlib bar containers to an ECharts panel."""
+    for bars in ax.containers:
+        if not isinstance(bars, BarContainer) or not bars.patches:
+            continue
+        name = _chart_text(bars.get_label())
+        if not name.startswith("_"):
+            legend.append(name)
+        series.append(
+            {
+                "name": name if name in legend else f"Series {len(series) + 1}",
+                "type": "bar",
+                "barMaxWidth": 22,
+                "barGap": "-100%",
+                "data": [
+                    [patch.get_x() + patch.get_width() / 2, patch.get_height()]
+                    for patch in bars
+                ],
+                "itemStyle": {"color": to_hex(bars.patches[0].get_facecolor())},
+            }
+        )
+
+
 def _axes_chart(ax: Axes) -> Line:
     """Convert one Matplotlib panel."""
     chart = Line(init_opts=opts.InitOpts(width="100%", height="400px"))
@@ -256,25 +279,7 @@ def _axes_chart(ax: Axes) -> Line:
     )
     series = chart.options["series"]
     legend = []
-    for bars in ax.containers:
-        if not isinstance(bars, BarContainer) or not bars.patches:
-            continue
-        name = _chart_text(bars.get_label())
-        if not name.startswith("_"):
-            legend.append(name)
-        series.append(
-            {
-                "name": name if name in legend else f"Series {len(series) + 1}",
-                "type": "bar",
-                "barMaxWidth": 22,
-                "barGap": "-100%",
-                "data": [
-                    [bar.get_x() + bar.get_width() / 2, bar.get_height()]
-                    for bar in bars
-                ],
-                "itemStyle": {"color": to_hex(bars.patches[0].get_facecolor())},
-            }
-        )
+    _append_bar_series(ax, series, legend)
 
     for line in ax.lines:
         if not line.get_visible():

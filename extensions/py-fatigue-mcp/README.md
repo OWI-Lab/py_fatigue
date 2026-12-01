@@ -18,7 +18,7 @@ installs the core library. [Py-Fatigue on PyPI](https://pypi.org/project/py-fati
 ## Quickstart
 
 ```sh
-uv tool install py-fatigue-mcp==0.3.0rc1
+uv tool install --with py-fatigue==3.1.0rc2 py-fatigue-mcp==0.3.0rc1
 command -v py-fatigue-mcp
 ```
 

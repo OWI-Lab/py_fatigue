@@ -249,7 +249,7 @@ def swt_mean_stress_correction(
     )
 
 
-def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa: C901,E501
+def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0914,R0915 # noqa: C901,E501
     amp_in: np.ndarray | list[float],
     mean_in: np.ndarray | list[float],
     r_out: float | np.ndarray | list[float],
@@ -465,7 +465,9 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
         ax1.set_ylabel("MSC stress amplitude, $\\Delta \\sigma / 2$")
         ax1.set_title("Goodman Correction - Amplitude vs R")
         ax1.set_xlim(
-            left=max(-5.0, min(np.min(r_in), srt_r_out.min(initial=np.inf)) - 0.04),
+            left=max(
+                -5.0, min(np.min(r_in), srt_r_out.min(initial=np.inf)) - 0.04
+            ),
             right=max(np.max(r_in), srt_r_out.max(initial=1.0)) + 0.02,
         )
         ax1.set_ylim(bottom=0, top=min(max(amp_in) * 1.5, ult_s))
