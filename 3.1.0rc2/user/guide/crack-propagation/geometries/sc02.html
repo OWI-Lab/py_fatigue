@@ -2901,6 +2901,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -2912,6 +2917,75 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reference-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reference coefficients
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reference coefficients">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tension" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tension
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bending" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bending
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weight-function-calculation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Weight-function calculation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-this-geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluate this geometry
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -2942,12 +3016,294 @@ use coefficients <span class="arithmatex">\((p_0,p_1,p_2,p_3)\)</span> for the f
 whole profile by its two stresses in MPa. This input represents
 proportional opening loads. A separate static residual stress or
 independently changing load components require a different load model.</p>
-<p>For each tip, the stress intensity is
-<span class="arithmatex">\(K_j=S\int_0^a P(x/t)m_j(x,a)\,dx\)</span>. The weight functions <span class="arithmatex">\(m_j\)</span> match
-the tension and bending factors of NASGRO 3 Appendix C, Tables C8
-and C9. The calculation uses separate reference factors for the
-deepest and surface points, interpolated over <span class="arithmatex">\(0.2\le a/c\le1\)</span>,
-<span class="arithmatex">\(0.2\le a/t\le0.8\)</span>, and <span class="arithmatex">\(0&lt;2c/W\le0.8\)</span>.</p>
+<p>The calculation returns the deepest tip <span class="arithmatex">\(A\)</span> followed by the free-surface
+tip <span class="arithmatex">\(C\)</span>. Use <span class="arithmatex">\(0.2\le a/c\le1\)</span>, <span class="arithmatex">\(0.2\le a/t\le0.8\)</span>, and <span class="arithmatex">\(0&lt;2c/W\le0.8\)</span>,
+where <span class="arithmatex">\(W\)</span> is the full plate width.</p>
+<h2 id="reference-coefficients">Reference coefficients<a class="headerlink" href="#reference-coefficients" title="Permanent link">&para;</a></h2>
+<p>The tension coefficient <span class="arithmatex">\(F_{0,j}\)</span> reproduces uniform stress <span class="arithmatex">\(S\)</span>. The
+bending coefficient <span class="arithmatex">\(F_{b,j}\)</span> reproduces a profile <span class="arithmatex">\(S(1-2x/t)\)</span> with
+surface stress <span class="arithmatex">\(S\)</span>. In both cases the corresponding intensity is
+<span class="arithmatex">\(K_j=S\sqrt{\pi a/Q}\,F_j\)</span>, with <span class="arithmatex">\(Q=1+1.464(a/c)^{1.65}\)</span>. Convert the
+bending reference to a coefficient for the profile <span class="arithmatex">\(Sx/a\)</span> before
+calculating the weight functions:</p>
+<div class="arithmatex">\[
+F_{1,j}=\frac{F_{0,j}-F_{b,j}}{2a/t}.
+\]</div>
+<p>Interpolate the four reference coefficients independently. First
+interpolate along <span class="arithmatex">\(a/t\)</span>, then <span class="arithmatex">\(a/c\)</span>, then <span class="arithmatex">\(2c/W\)</span>. The wide-plate row
+at <span class="arithmatex">\(2c/W=0\)</span> is an interpolation endpoint. The table gives the nodes
+used by Py-Fatigue from NASGRO 3 Appendix C, Tables C8–C9,
+pp. C-18–C-19. Each entry gives the pair in <span class="arithmatex">\(A,C\)</span> order.</p>
+<h3 id="tension">Tension<a class="headerlink" href="#tension" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(2c/W\)</span></th>
+<th><span class="arithmatex">\(a/c\)</span></th>
+<th><span class="arithmatex">\(a/t=0.2\)</span></th>
+<th><span class="arithmatex">\(a/t=0.5\)</span></th>
+<th><span class="arithmatex">\(a/t=0.8\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0</td>
+<td>0.2</td>
+<td>1.1445 / 0.6110</td>
+<td>1.4504 / 0.7802</td>
+<td>1.7620 / 1.1155</td>
+</tr>
+<tr>
+<td>0.0</td>
+<td>0.4</td>
+<td>1.0945 / 0.7817</td>
+<td>1.2409 / 0.9402</td>
+<td>1.3672 / 1.1583</td>
+</tr>
+<tr>
+<td>0.0</td>
+<td>1.0</td>
+<td>1.0400 / 1.1595</td>
+<td>1.0672 / 1.2328</td>
+<td>1.0883 / 1.3772</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.2</td>
+<td>1.1452 / 0.6133</td>
+<td>1.4595 / 0.7900</td>
+<td>1.7744 / 1.1477</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.4</td>
+<td>1.0950 / 0.7824</td>
+<td>1.2442 / 0.9456</td>
+<td>1.3699 / 1.2008</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>1.0</td>
+<td>1.0260 / 1.1544</td>
+<td>1.0579 / 1.2389</td>
+<td>1.0846 / 1.3892</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.2</td>
+<td>1.1577 / 0.6265</td>
+<td>1.5126 / 0.8438</td>
+<td>1.8662 / 1.3154</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.4</td>
+<td>1.1140 / 0.8029</td>
+<td>1.2915 / 1.0127</td>
+<td>1.4254 / 1.4012</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>1.0</td>
+<td>1.0525 / 1.1969</td>
+<td>1.1046 / 1.3475</td>
+<td>1.1093 / 1.5539</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>0.2</td>
+<td>1.1764 / 0.6415</td>
+<td>1.5742 / 0.9045</td>
+<td>1.9849 / 1.5056</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>0.4</td>
+<td>1.1442 / 0.8351</td>
+<td>1.3617 / 1.1106</td>
+<td>1.5117 / 1.6159</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>1.0</td>
+<td>1.1023 / 1.2855</td>
+<td>1.1816 / 1.5215</td>
+<td>1.1623 / 1.8229</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>0.2</td>
+<td>1.2047 / 0.6739</td>
+<td>1.6720 / 1.0240</td>
+<td>2.2010 / 1.8964</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>0.4</td>
+<td>1.1885 / 0.9036</td>
+<td>1.4825 / 1.3151</td>
+<td>1.6849 / 2.1102</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>1.0</td>
+<td>1.1685 / 1.4957</td>
+<td>1.3089 / 1.9284</td>
+<td>1.2767 / 2.4905</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bending">Bending<a class="headerlink" href="#bending" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(2c/W\)</span></th>
+<th><span class="arithmatex">\(a/c\)</span></th>
+<th><span class="arithmatex">\(a/t=0.2\)</span></th>
+<th><span class="arithmatex">\(a/t=0.5\)</span></th>
+<th><span class="arithmatex">\(a/t=0.8\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0</td>
+<td>0.2</td>
+<td>0.8825 / 0.5772</td>
+<td>0.6793 / 0.6464</td>
+<td>0.3063 / 0.7431</td>
+</tr>
+<tr>
+<td>0.0</td>
+<td>0.4</td>
+<td>0.8292 / 0.7301</td>
+<td>0.5291 / 0.7694</td>
+<td>0.1070 / 0.7358</td>
+</tr>
+<tr>
+<td>0.0</td>
+<td>1.0</td>
+<td>0.7411 / 1.0778</td>
+<td>0.3348 / 1.0184</td>
+<td>-0.1149 / 0.9716</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.2</td>
+<td>0.8727 / 0.5809</td>
+<td>0.6697 / 0.6524</td>
+<td>0.3071 / 0.7646</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>0.4</td>
+<td>0.8243 / 0.7315</td>
+<td>0.5170 / 0.7856</td>
+<td>0.1047 / 0.8008</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>1.0</td>
+<td>0.7398 / 1.0740</td>
+<td>0.3322 / 1.0114</td>
+<td>-0.1172 / 0.9652</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.2</td>
+<td>0.8683 / 0.5981</td>
+<td>0.6794 / 0.6934</td>
+<td>0.3439 / 0.8654</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>0.4</td>
+<td>0.8330 / 0.7519</td>
+<td>0.5270 / 0.8327</td>
+<td>0.1257 / 0.9312</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>1.0</td>
+<td>0.7602 / 1.1079</td>
+<td>0.3572 / 1.0634</td>
+<td>-0.1080 / 1.0358</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>0.2</td>
+<td>0.8904 / 0.6158</td>
+<td>0.7248 / 0.7438</td>
+<td>0.4033 / 0.9704</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>0.4</td>
+<td>0.8625 / 0.7816</td>
+<td>0.5803 / 0.8906</td>
+<td>0.1678 / 1.0215</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>1.0</td>
+<td>0.7982 / 1.1769</td>
+<td>0.4072 / 1.1759</td>
+<td>-0.0856 / 1.1820</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>0.2</td>
+<td>0.9191 / 0.6446</td>
+<td>0.7925 / 0.8320</td>
+<td>0.5102 / 1.1794</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>0.4</td>
+<td>0.8987 / 0.8386</td>
+<td>0.6619 / 1.0150</td>
+<td>0.2524 / 1.2791</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>1.0</td>
+<td>0.8556 / 1.3633</td>
+<td>0.4981 / 1.4785</td>
+<td>-0.0329 / 1.5360</td>
+</tr>
+</tbody>
+</table>
+<h2 id="weight-function-calculation">Weight-function calculation<a class="headerlink" href="#weight-function-calculation" title="Permanent link">&para;</a></h2>
+<p>Let <span class="arithmatex">\(\lambda_A=\pi/\sqrt{2Q}\)</span> and <span class="arithmatex">\(\lambda_C=\pi/(2\sqrt Q)\)</span>.
+The coefficients <span class="arithmatex">\(d_i\)</span> and <span class="arithmatex">\(s_i\)</span> match the constant and linear
+reference loads at the deepest and surface tips. Compute</p>
+<div class="arithmatex">\[
+\begin{aligned}
+d_0 &amp;= \lambda_A F_{0,A}-4, &amp;
+d_1 &amp;= \lambda_A F_{1,A}-32/15,\\
+d_3 &amp;= 12(d_0/2-d_1), &amp;
+d_2 &amp;= d_0-d_3/2,\\
+s_0 &amp;= \lambda_C F_{0,C}-3/2, &amp;
+s_1 &amp;= \lambda_C F_{1,C}-1/3,\\
+s_3 &amp;= 90(s_1-s_0/3), &amp;
+s_2 &amp;= 2(s_0-s_3/6),\\
+s_4 &amp;= -1-s_2-s_3.
+\end{aligned}
+\]</div>
+<p>With <span class="arithmatex">\(v=a/t\)</span> and opening profile <span class="arithmatex">\(P(x/t)\)</span>, the implementation uses
+<span class="arithmatex">\(x/a=1-u^2\)</span> at the deepest tip and <span class="arithmatex">\(x/a=u^2\)</span> at the surface tip to
+remove the square-root singularities from the crack-face integrals.
+The transformed equations are</p>
+<div class="arithmatex">\[
+\begin{aligned}
+K_A &amp;= 2S\sqrt{2a/\pi}
+  \int_0^1 P\bigl(v(1-u^2)\bigr)(1+d_2u+3u^2+d_3u^3)\,du,\\
+K_C &amp;= 4S\sqrt{a/\pi}
+  \int_0^1 P(vu^2)(1+s_2u+s_3u^2+s_4u^3)\,du.
+\end{aligned}
+\]</div>
+<p>An eight-point Gauss–Legendre rule evaluates each integral.
+<a href="https://ntrs.nasa.gov/citations/19960038141">Weight functions and reference loads, NASA TM-111707</a>.</p>
+<h2 id="evaluate-this-geometry">Evaluate this geometry<a class="headerlink" href="#evaluate-this-geometry" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">py_fatigue.geometry.plate</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlateSurfaceCrackWithStressProfile</span>
 
 <span class="n">crack</span> <span class="o">=</span> <span class="n">PlateSurfaceCrackWithStressProfile</span><span class="p">(</span>

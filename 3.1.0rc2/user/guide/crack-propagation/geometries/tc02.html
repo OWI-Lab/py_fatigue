@@ -2944,6 +2944,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Stress intensity and related formulas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#net-section-stress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Net-section stress
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2994,11 +3011,21 @@ K=\sigma\sqrt{\pi a}\,
 \frac{\sqrt{\tan\theta/\theta}}{\cos\theta}
 \left[0.752+2.02 x+0.37(1-\sin\theta)^3\right].
 \]</div>
-<p>The net-section diagnostic includes a centroid-shift term. With
-<span class="arithmatex">\(\ell=1-x\)</span>, it is
-<span class="arithmatex">\(\sigma_{\rm net}=\sigma[1/\ell+3x(1-2\cdot0.13)/\ell^2]\)</span>.
-<a href="https://ntrs.nasa.gov/citations/20240000858">Tada equation and load convention</a>
+<p><a href="https://ntrs.nasa.gov/citations/20240000858">Tada equation and load convention</a>
 · <a href="https://ntrs.nasa.gov/citations/19860020138">Uniform-tension strip benchmark</a>.</p>
+<h3 id="net-section-stress">Net-section stress<a class="headerlink" href="#net-section-stress" title="Permanent link">&para;</a></h3>
+<p>The remaining ligament has width <span class="arithmatex">\(L=W-a\)</span>. The axial force is
+<span class="arithmatex">\(P=\sigma Wt\)</span> for thickness <span class="arithmatex">\(t\)</span>. The ligament centroid shifts by
+<span class="arithmatex">\(a/2\)</span>, so the force also produces a moment <span class="arithmatex">\(Pa/2\)</span>. Evaluate the
+bending stress a distance <span class="arithmatex">\(\epsilon L\)</span> inward from the edge of the
+ligament, using <span class="arithmatex">\(\epsilon=0.13\)</span> and moment of inertia <span class="arithmatex">\(tL^3/12\)</span>.
+At the side where bending adds tension, the stress is</p>
+<div class="arithmatex">\[
+\sigma_{\rm net}=\sigma\frac{W}{L}
+             +\sigma\frac{3aW(1-2\epsilon)}{L^2}.
+\]</div>
+<p><code>crack.net_section_stress(stress)</code> evaluates this uniform-tension
+diagnostic. Source is NASGRO 3 Appendix B, TC02, p. B-2.</p>
 <h2 id="evaluate-this-geometry">Evaluate this geometry<a class="headerlink" href="#evaluate-this-geometry" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">py_fatigue.geometry.plate</span><span class="w"> </span><span class="kn">import</span> <span class="n">EdgeThroughCrack</span>
 

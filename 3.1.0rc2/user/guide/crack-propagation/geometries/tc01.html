@@ -2944,6 +2944,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Stress intensity and related formulas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#net-section-stress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Net-section stress
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2992,9 +3009,23 @@ the plate half-width. Both tips are symmetric.</p>
 <div class="arithmatex">\[
 K=\sigma\sqrt{\pi a\,\sec\left(\frac{\pi a}{2b}\right)}.
 \]</div>
-<p>The Appendix B diagnostic uses <span class="arithmatex">\(\sigma_{\rm net}=\sigma/(1-a/b)\)</span>.
-The solver evaluates <span class="arithmatex">\(K\)</span> using gross-section stress.
-<a href="https://ntrs.nasa.gov/citations/19750019342">Finite-width solution</a>.</p>
+<p><a href="https://ntrs.nasa.gov/citations/19750019342">Finite-width solution</a>.</p>
+<h3 id="net-section-stress">Net-section stress<a class="headerlink" href="#net-section-stress" title="Permanent link">&para;</a></h3>
+<p>For a plate of thickness <span class="arithmatex">\(t\)</span>, the remaining cross-section is
+<span class="arithmatex">\(A_{\rm net}=2(b-a)t\)</span>. The force from the gross-section stress is
+<span class="arithmatex">\(P=2bt\sigma\)</span>. The crack is centred, so the remaining section has no
+centroid shift. Dividing force by area gives</p>
+<div class="arithmatex">\[
+\sigma_{\rm net}=\frac{P}{A_{\rm net}}
+                 =\frac{\sigma}{1-a/b}.
+\]</div>
+<p>Evaluate this quantity with <code>crack.net_section_stress(stress)</code>. For
+example, a 100 mm wide plate with a 10 mm total crack under 90 MPa has a
+net-section stress of 100 MPa. Use the gross-section stress in the
+stress intensity equation above. The
+<a href="../../../../api/damage/crack-growth.html#net-section-stress">yield and flow stress checks</a>
+describe how NASGRO 3 used this diagnostic. Source for the section
+calculation is NASGRO 3 Appendix B, TC01, p. B-2.</p>
 <h2 id="evaluate-this-geometry">Evaluate this geometry<a class="headerlink" href="#evaluate-this-geometry" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">py_fatigue.geometry.plate</span><span class="w"> </span><span class="kn">import</span> <span class="n">CenterThroughCrack</span>
 

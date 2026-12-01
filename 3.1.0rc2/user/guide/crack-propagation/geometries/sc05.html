@@ -2958,6 +2958,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#internal-tension-coefficient-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Internal tension coefficient table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3027,12 +3038,10 @@ each axis <span class="arithmatex">\(d\)</span>. The trilinear factor is
 w_1(i)w_2(k)w_3(l)\)</span> with <span class="arithmatex">\(w_d(0)=1-u_d\)</span> and <span class="arithmatex">\(w_d(1)=u_d\)</span>.
 The API stops outside this table's domain.
 <a href="https://ntrs.nasa.gov/api/citations/19850027111/downloads/19850027111.pdf#page=18">Raju–Newman coefficient table, NASA TM-87594</a>.</p>
-<p>For an internal crack, use <span class="arithmatex">\(K_j=\sigma\sqrt{\pi a} F_{0,j}\)</span>.
-The same grid and trilinear interpolation apply to the uniform-loading
-coefficients of Table 9. NASGRO 3 reproduces those coefficients in
-Appendix C, Table C12. Bending requires its own reference stress and
-coefficients and is outside this implementation.
-<a href="https://ntrs.nasa.gov/citations/19960038141">NASA TM-111707, Table 9</a>.</p>
+<p>For an internal crack, use <span class="arithmatex">\(K_j=\sigma\sqrt{\pi a}\,F_{0,j}\)</span>.
+Apply the same interpolation to the internal tension table below.
+Each table uses its own normalization for <span class="arithmatex">\(K_j\)</span>. Bending is outside
+the current model.</p>
 <h3 id="external-tension-coefficient-table">External tension coefficient table<a class="headerlink" href="#external-tension-coefficient-table" title="Permanent link">&para;</a></h3>
 <p>Each pair is <span class="arithmatex">\((F_A,F_B)\)</span> in deepest-tip and free-surface-tip order.</p>
 <table>
@@ -3129,6 +3138,109 @@ coefficients and is outside this implementation.
 <td>1.020 / 1.152</td>
 <td>1.049 / 1.233</td>
 <td>1.074 / 1.380</td>
+</tr>
+</tbody>
+</table>
+<h3 id="internal-tension-coefficient-table">Internal tension coefficient table<a class="headerlink" href="#internal-tension-coefficient-table" title="Permanent link">&para;</a></h3>
+<p>Each pair is <span class="arithmatex">\((F_{0,A},F_{0,B})\)</span> in deepest-tip and free-surface-tip
+order. These uniform-tension values are the finite-element nodes from
+NASGRO 3 Appendix C, Table C12, p. C-24. The source also gives
+extrapolated factors outside the grid used by Py-Fatigue.
+<a href="https://ntrs.nasa.gov/citations/19960038141">NASA TM-111707, Table 9</a>.</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(a/c\)</span></th>
+<th><span class="arithmatex">\(r/t\)</span></th>
+<th><span class="arithmatex">\(a/t=0.2\)</span></th>
+<th><span class="arithmatex">\(a/t=0.5\)</span></th>
+<th><span class="arithmatex">\(a/t=0.8\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.6</td>
+<td>1</td>
+<td>0.799 / 0.688</td>
+<td>0.841 / 0.702</td>
+<td>1.119 / 0.831</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2</td>
+<td>0.813 / 0.703</td>
+<td>0.847 / 0.741</td>
+<td>0.985 / 0.838</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>4</td>
+<td>0.821 / 0.712</td>
+<td>0.862 / 0.772</td>
+<td>0.951 / 0.880</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>10</td>
+<td>0.827 / 0.718</td>
+<td>0.878 / 0.799</td>
+<td>0.941 / 0.930</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>1</td>
+<td>0.721 / 0.709</td>
+<td>0.754 / 0.722</td>
+<td>0.941 / 0.817</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2</td>
+<td>0.726 / 0.721</td>
+<td>0.751 / 0.752</td>
+<td>0.846 / 0.828</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>4</td>
+<td>0.729 / 0.727</td>
+<td>0.756 / 0.774</td>
+<td>0.814 / 0.858</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>10</td>
+<td>0.732 / 0.732</td>
+<td>0.761 / 0.791</td>
+<td>0.801 / 0.891</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>1</td>
+<td>0.653 / 0.713</td>
+<td>0.684 / 0.726</td>
+<td>0.823 / 0.796</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>2</td>
+<td>0.652 / 0.722</td>
+<td>0.674 / 0.747</td>
+<td>0.745 / 0.806</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>4</td>
+<td>0.652 / 0.727</td>
+<td>0.672 / 0.762</td>
+<td>0.713 / 0.827</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>10</td>
+<td>0.651 / 0.730</td>
+<td>0.671 / 0.774</td>
+<td>0.697 / 0.849</td>
 </tr>
 </tbody>
 </table>

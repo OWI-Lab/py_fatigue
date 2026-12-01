@@ -2901,6 +2901,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -2912,6 +2917,97 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tension-width-correction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tension width correction
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tension width correction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#u01" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <span class="arithmatex">\(u=0.1\)</span>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#u02" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <span class="arithmatex">\(u=0.2\)</span>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#u05" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <span class="arithmatex">\(u=0.5\)</span>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#u07" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <span class="arithmatex">\(u=0.7\)</span>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#u10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <span class="arithmatex">\(u=1.0\)</span>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-this-geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluate this geometry
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -2939,16 +3035,723 @@
 <p>Use the full plate width <span class="arithmatex">\(W\)</span>, hole diameter <span class="arithmatex">\(D\)</span>, distance <span class="arithmatex">\(B\)</span> from the
 hole centre to the cracked edge, and crack length <span class="arithmatex">\(c\)</span> from the bore.
 Use mm for dimensions and gross-section remote tensile stress in MPa.</p>
-<p>The supported case has one radial through crack. The width correction
-is interpolated from NASGRO 3 Appendix C, Table C1, over
-<span class="arithmatex">\(0.1\le 2B/W\le 1\)</span>, <span class="arithmatex">\(0.05\le D/(2B)\le 0.9\)</span>, and
-<span class="arithmatex">\(0&lt;c/(B-D/2)&lt;1\)</span>. Use an unloaded hole.</p>
+<p>Use an unloaded hole with one radial through crack on the side
+nearest the plate edge. Define the offset ratio <span class="arithmatex">\(u=2B/W\)</span>, the hole
+ratio <span class="arithmatex">\(h=D/(2B)\)</span>, and the fraction <span class="arithmatex">\(v=c/(B-D/2)\)</span> of the initial
+ligament traversed by the crack. Use <span class="arithmatex">\(0.1\le u\le1\)</span>,
+<span class="arithmatex">\(0.05\le h\le0.9\)</span>, and <span class="arithmatex">\(0&lt;v&lt;1\)</span>.</p>
 <div class="arithmatex">\[
 K_I=\sigma\sqrt{\pi c}\,G_{w0} f_0(z),\quad
 z=(1+2c/D)^{-1},
 \qquad
 f_0=0.7071+0.7548z+0.3415z^2+0.642z^3+0.9196z^4.
 \]</div>
+<h3 id="tension-width-correction">Tension width correction<a class="headerlink" href="#tension-width-correction" title="Permanent link">&para;</a></h3>
+<p>The polynomial <span class="arithmatex">\(f_0\)</span> gives the infinite-plate factor. The dimensionless
+multiplier <span class="arithmatex">\(G_{w0}\)</span> accounts for the finite width and the hole offset.
+Read the column by <span class="arithmatex">\(h\)</span>, the row by <span class="arithmatex">\(v\)</span>, and the table by <span class="arithmatex">\(u\)</span>. Between
+nodes, linearly interpolate first in <span class="arithmatex">\(h\)</span>, then <span class="arithmatex">\(v\)</span>, and then <span class="arithmatex">\(u\)</span>. The
+<span class="arithmatex">\(v=0\)</span> and <span class="arithmatex">\(v=1\)</span> rows bound the interpolation and the crack length must
+stay strictly inside the ligament.</p>
+<p>The table values are from boundary-element solutions tabulated in
+NASGRO 3 Appendix C, Table C1, p. C-3.</p>
+<p>Columns give the hole ratio <span class="arithmatex">\(h\)</span>.</p>
+<h4 id="u01"><span class="arithmatex">\(u=0.1\)</span><a class="headerlink" href="#u01" title="Permanent link">&para;</a></h4>
+<div class="geometry-coefficients" markdown>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(v\)</span></th>
+<th><span class="arithmatex">\(0.05\)</span></th>
+<th><span class="arithmatex">\(0.1\)</span></th>
+<th><span class="arithmatex">\(0.3\)</span></th>
+<th><span class="arithmatex">\(0.5\)</span></th>
+<th><span class="arithmatex">\(0.7\)</span></th>
+<th><span class="arithmatex">\(0.8\)</span></th>
+<th><span class="arithmatex">\(0.9\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00</td>
+<td>1.094</td>
+<td>1.134</td>
+<td>1.183</td>
+<td>1.257</td>
+<td>1.734</td>
+<td>2.090</td>
+<td>3.062</td>
+</tr>
+<tr>
+<td>0.02</td>
+<td>0.999</td>
+<td>0.990</td>
+<td>1.083</td>
+<td>1.245</td>
+<td>1.708</td>
+<td>2.076</td>
+<td>3.035</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>0.975</td>
+<td>0.990</td>
+<td>1.063</td>
+<td>1.239</td>
+<td>1.673</td>
+<td>2.060</td>
+<td>3.005</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>0.976</td>
+<td>0.987</td>
+<td>1.063</td>
+<td>1.232</td>
+<td>1.635</td>
+<td>2.046</td>
+<td>2.983</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>0.949</td>
+<td>0.996</td>
+<td>1.077</td>
+<td>1.240</td>
+<td>1.643</td>
+<td>2.074</td>
+<td>3.051</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>0.923</td>
+<td>1.012</td>
+<td>1.093</td>
+<td>1.230</td>
+<td>1.664</td>
+<td>2.117</td>
+<td>3.181</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>0.877</td>
+<td>1.056</td>
+<td>1.147</td>
+<td>1.282</td>
+<td>1.703</td>
+<td>2.193</td>
+<td>3.321</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>0.877</td>
+<td>1.161</td>
+<td>1.258</td>
+<td>1.390</td>
+<td>1.751</td>
+<td>2.207</td>
+<td>3.481</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>1.103</td>
+<td>1.528</td>
+<td>1.656</td>
+<td>1.749</td>
+<td>2.014</td>
+<td>2.361</td>
+<td>3.637</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>1.372</td>
+<td>1.873</td>
+<td>2.046</td>
+<td>2.126</td>
+<td>2.241</td>
+<td>2.728</td>
+<td>3.907</td>
+</tr>
+<tr>
+<td>0.98</td>
+<td>1.902</td>
+<td>2.526</td>
+<td>2.800</td>
+<td>2.846</td>
+<td>3.170</td>
+<td>3.752</td>
+<td>5.116</td>
+</tr>
+<tr>
+<td>1.00</td>
+<td>2.256</td>
+<td>2.963</td>
+<td>3.309</td>
+<td>3.337</td>
+<td>3.800</td>
+<td>4.446</td>
+<td>5.929</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h4 id="u02"><span class="arithmatex">\(u=0.2\)</span><a class="headerlink" href="#u02" title="Permanent link">&para;</a></h4>
+<div class="geometry-coefficients">
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(v\)</span></th>
+<th><span class="arithmatex">\(0.05\)</span></th>
+<th><span class="arithmatex">\(0.1\)</span></th>
+<th><span class="arithmatex">\(0.3\)</span></th>
+<th><span class="arithmatex">\(0.5\)</span></th>
+<th><span class="arithmatex">\(0.7\)</span></th>
+<th><span class="arithmatex">\(0.8\)</span></th>
+<th><span class="arithmatex">\(0.9\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00</td>
+<td>0.987</td>
+<td>1.006</td>
+<td>1.051</td>
+<td>1.247</td>
+<td>1.770</td>
+<td>2.269</td>
+<td>3.708</td>
+</tr>
+<tr>
+<td>0.02</td>
+<td>0.991</td>
+<td>0.995</td>
+<td>1.053</td>
+<td>1.233</td>
+<td>1.757</td>
+<td>2.251</td>
+<td>3.598</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>1.000</td>
+<td>1.002</td>
+<td>1.058</td>
+<td>1.214</td>
+<td>1.742</td>
+<td>2.229</td>
+<td>3.466</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>1.002</td>
+<td>0.979</td>
+<td>1.061</td>
+<td>1.193</td>
+<td>1.725</td>
+<td>2.209</td>
+<td>3.335</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>1.009</td>
+<td>1.009</td>
+<td>1.077</td>
+<td>1.231</td>
+<td>1.736</td>
+<td>2.238</td>
+<td>3.421</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>1.017</td>
+<td>1.024</td>
+<td>1.099</td>
+<td>1.260</td>
+<td>1.766</td>
+<td>2.294</td>
+<td>3.563</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>1.052</td>
+<td>1.067</td>
+<td>1.164</td>
+<td>1.340</td>
+<td>1.820</td>
+<td>2.393</td>
+<td>3.760</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>1.144</td>
+<td>1.170</td>
+<td>1.297</td>
+<td>1.485</td>
+<td>1.886</td>
+<td>2.427</td>
+<td>3.962</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>1.502</td>
+<td>1.550</td>
+<td>1.717</td>
+<td>1.913</td>
+<td>2.206</td>
+<td>2.638</td>
+<td>4.161</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>1.771</td>
+<td>1.877</td>
+<td>2.059</td>
+<td>2.266</td>
+<td>2.462</td>
+<td>3.063</td>
+<td>4.499</td>
+</tr>
+<tr>
+<td>0.98</td>
+<td>2.086</td>
+<td>2.219</td>
+<td>2.369</td>
+<td>2.732</td>
+<td>3.514</td>
+<td>4.203</td>
+<td>5.913</td>
+</tr>
+<tr>
+<td>1.00</td>
+<td>2.296</td>
+<td>2.449</td>
+<td>2.578</td>
+<td>3.049</td>
+<td>4.229</td>
+<td>4.974</td>
+<td>6.865</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h4 id="u05"><span class="arithmatex">\(u=0.5\)</span><a class="headerlink" href="#u05" title="Permanent link">&para;</a></h4>
+<div class="geometry-coefficients">
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(v\)</span></th>
+<th><span class="arithmatex">\(0.05\)</span></th>
+<th><span class="arithmatex">\(0.1\)</span></th>
+<th><span class="arithmatex">\(0.3\)</span></th>
+<th><span class="arithmatex">\(0.5\)</span></th>
+<th><span class="arithmatex">\(0.7\)</span></th>
+<th><span class="arithmatex">\(0.8\)</span></th>
+<th><span class="arithmatex">\(0.9\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00</td>
+<td>0.976</td>
+<td>1.006</td>
+<td>1.094</td>
+<td>1.366</td>
+<td>2.109</td>
+<td>2.923</td>
+<td>5.247</td>
+</tr>
+<tr>
+<td>0.02</td>
+<td>0.994</td>
+<td>0.999</td>
+<td>1.083</td>
+<td>1.352</td>
+<td>2.093</td>
+<td>2.905</td>
+<td>5.198</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>1.001</td>
+<td>1.006</td>
+<td>1.089</td>
+<td>1.333</td>
+<td>2.075</td>
+<td>2.885</td>
+<td>5.146</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>1.004</td>
+<td>0.983</td>
+<td>1.093</td>
+<td>1.313</td>
+<td>2.059</td>
+<td>2.873</td>
+<td>5.115</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>1.011</td>
+<td>1.016</td>
+<td>1.115</td>
+<td>1.361</td>
+<td>2.096</td>
+<td>2.939</td>
+<td>5.279</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>1.024</td>
+<td>1.036</td>
+<td>1.146</td>
+<td>1.403</td>
+<td>2.164</td>
+<td>3.054</td>
+<td>5.576</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>1.073</td>
+<td>1.095</td>
+<td>1.244</td>
+<td>1.530</td>
+<td>2.333</td>
+<td>3.331</td>
+<td>6.307</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>1.197</td>
+<td>1.233</td>
+<td>1.444</td>
+<td>1.781</td>
+<td>2.571</td>
+<td>3.605</td>
+<td>6.983</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>1.657</td>
+<td>1.734</td>
+<td>2.053</td>
+<td>2.486</td>
+<td>3.296</td>
+<td>4.288</td>
+<td>7.710</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>2.096</td>
+<td>2.203</td>
+<td>2.631</td>
+<td>3.176</td>
+<td>3.761</td>
+<td>5.134</td>
+<td>8.884</td>
+</tr>
+<tr>
+<td>0.98</td>
+<td>2.771</td>
+<td>2.940</td>
+<td>3.316</td>
+<td>4.019</td>
+<td>5.654</td>
+<td>7.283</td>
+<td>11.942</td>
+</tr>
+<tr>
+<td>1.00</td>
+<td>3.222</td>
+<td>3.434</td>
+<td>3.779</td>
+<td>4.590</td>
+<td>6.940</td>
+<td>8.737</td>
+<td>13.999</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h4 id="u07"><span class="arithmatex">\(u=0.7\)</span><a class="headerlink" href="#u07" title="Permanent link">&para;</a></h4>
+<div class="geometry-coefficients">
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(v\)</span></th>
+<th><span class="arithmatex">\(0.05\)</span></th>
+<th><span class="arithmatex">\(0.1\)</span></th>
+<th><span class="arithmatex">\(0.3\)</span></th>
+<th><span class="arithmatex">\(0.5\)</span></th>
+<th><span class="arithmatex">\(0.7\)</span></th>
+<th><span class="arithmatex">\(0.8\)</span></th>
+<th><span class="arithmatex">\(0.9\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00</td>
+<td>0.985</td>
+<td>1.016</td>
+<td>1.105</td>
+<td>1.393</td>
+<td>2.160</td>
+<td>3.286</td>
+<td>6.294</td>
+</tr>
+<tr>
+<td>0.02</td>
+<td>0.985</td>
+<td>0.987</td>
+<td>1.095</td>
+<td>1.369</td>
+<td>2.148</td>
+<td>3.266</td>
+<td>6.242</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>1.002</td>
+<td>1.007</td>
+<td>1.101</td>
+<td>1.380</td>
+<td>2.135</td>
+<td>3.245</td>
+<td>6.190</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>1.005</td>
+<td>0.985</td>
+<td>1.090</td>
+<td>1.351</td>
+<td>2.127</td>
+<td>3.236</td>
+<td>6.172</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>1.014</td>
+<td>1.019</td>
+<td>1.127</td>
+<td>1.407</td>
+<td>2.174</td>
+<td>3.328</td>
+<td>6.405</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>1.027</td>
+<td>1.040</td>
+<td>1.165</td>
+<td>1.460</td>
+<td>2.260</td>
+<td>3.496</td>
+<td>6.826</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>1.082</td>
+<td>1.108</td>
+<td>1.281</td>
+<td>1.625</td>
+<td>2.487</td>
+<td>3.942</td>
+<td>7.978</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>1.225</td>
+<td>1.270</td>
+<td>1.520</td>
+<td>1.955</td>
+<td>2.836</td>
+<td>4.504</td>
+<td>9.396</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>1.767</td>
+<td>1.857</td>
+<td>2.274</td>
+<td>2.840</td>
+<td>3.850</td>
+<td>5.843</td>
+<td>11.335</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>2.149</td>
+<td>2.260</td>
+<td>2.811</td>
+<td>3.540</td>
+<td>4.875</td>
+<td>7.249</td>
+<td>13.610</td>
+</tr>
+<tr>
+<td>0.98</td>
+<td>2.736</td>
+<td>2.880</td>
+<td>3.702</td>
+<td>4.601</td>
+<td>6.207</td>
+<td>10.703</td>
+<td>18.433</td>
+</tr>
+<tr>
+<td>1.00</td>
+<td>3.128</td>
+<td>3.295</td>
+<td>4.304</td>
+<td>5.321</td>
+<td>7.112</td>
+<td>13.042</td>
+<td>21.679</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h4 id="u10"><span class="arithmatex">\(u=1.0\)</span><a class="headerlink" href="#u10" title="Permanent link">&para;</a></h4>
+<div class="geometry-coefficients">
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(v\)</span></th>
+<th><span class="arithmatex">\(0.05\)</span></th>
+<th><span class="arithmatex">\(0.1\)</span></th>
+<th><span class="arithmatex">\(0.3\)</span></th>
+<th><span class="arithmatex">\(0.5\)</span></th>
+<th><span class="arithmatex">\(0.7\)</span></th>
+<th><span class="arithmatex">\(0.8\)</span></th>
+<th><span class="arithmatex">\(0.9\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00</td>
+<td>0.998</td>
+<td>1.029</td>
+<td>1.127</td>
+<td>1.446</td>
+<td>2.191</td>
+<td>3.422</td>
+<td>6.709</td>
+</tr>
+<tr>
+<td>0.02</td>
+<td>0.995</td>
+<td>1.002</td>
+<td>1.113</td>
+<td>1.423</td>
+<td>2.179</td>
+<td>3.316</td>
+<td>6.450</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>1.003</td>
+<td>1.010</td>
+<td>1.119</td>
+<td>1.432</td>
+<td>2.166</td>
+<td>3.187</td>
+<td>6.140</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>1.006</td>
+<td>0.987</td>
+<td>1.108</td>
+<td>1.401</td>
+<td>2.158</td>
+<td>3.056</td>
+<td>5.835</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>1.014</td>
+<td>1.022</td>
+<td>1.145</td>
+<td>1.461</td>
+<td>2.208</td>
+<td>3.139</td>
+<td>6.054</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>1.028</td>
+<td>1.044</td>
+<td>1.185</td>
+<td>1.520</td>
+<td>2.298</td>
+<td>3.295</td>
+<td>6.459</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>1.087</td>
+<td>1.117</td>
+<td>1.309</td>
+<td>1.694</td>
+<td>2.555</td>
+<td>3.725</td>
+<td>7.614</td>
+</tr>
+<tr>
+<td>0.70</td>
+<td>1.248</td>
+<td>1.299</td>
+<td>1.570</td>
+<td>2.035</td>
+<td>2.982</td>
+<td>4.309</td>
+<td>9.173</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>1.916</td>
+<td>2.023</td>
+<td>2.533</td>
+<td>3.249</td>
+<td>4.286</td>
+<td>5.781</td>
+<td>11.502</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>2.593</td>
+<td>2.765</td>
+<td>3.522</td>
+<td>4.478</td>
+<td>5.617</td>
+<td>7.316</td>
+<td>14.088</td>
+</tr>
+<tr>
+<td>0.98</td>
+<td>3.825</td>
+<td>4.116</td>
+<td>5.343</td>
+<td>6.819</td>
+<td>8.460</td>
+<td>11.063</td>
+<td>19.823</td>
+</tr>
+<tr>
+<td>1.00</td>
+<td>4.648</td>
+<td>5.021</td>
+<td>6.572</td>
+<td>8.410</td>
+<td>10.392</td>
+<td>13.601</td>
+<td>23.681</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="evaluate-this-geometry">Evaluate this geometry<a class="headerlink" href="#evaluate-this-geometry" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">py_fatigue.geometry.plate</span><span class="w"> </span><span class="kn">import</span> <span class="n">OffsetHoleThroughCrack</span>
 
 <span class="n">crack</span> <span class="o">=</span> <span class="n">OffsetHoleThroughCrack</span><span class="p">(</span>
@@ -2957,8 +3760,9 @@ f_0=0.7071+0.7548z+0.3415z^2+0.642z^3+0.9196z^4.
 <span class="nb">print</span><span class="p">(</span><span class="n">crack</span><span class="o">.</span><span class="n">stress_intensity</span><span class="p">(</span><span class="mi">30</span><span class="p">))</span>
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">crack</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 </code></pre></div>
-<p>The numerical tests check a node from Table C1, the infinite-plate
-polynomial, and the ligament limit. <a href="https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf#page=8">Geometry and loads, Figure 2.2.4</a></p>
+<p>The example has <span class="arithmatex">\((u,h,v)=(1,0.3,0.5)\)</span>, giving <span class="arithmatex">\(G_{w0}=1.309\)</span>. The
+numerical tests check this table node, the infinite-plate polynomial,
+and the ligament limit. <a href="https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf#page=8">Geometry and loads, Figure 2.2.4</a></p>
 
 
 

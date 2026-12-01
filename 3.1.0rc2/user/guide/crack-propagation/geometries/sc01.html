@@ -2948,10 +2948,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#net-section-diagnostic" class="md-nav__link">
+  <a href="#net-section-stress" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Net-section diagnostic
+        Net-section stress
       </span>
     </span>
   </a>
@@ -3030,15 +3030,25 @@ K_a&amp;=B\sqrt{v},&amp; K_c&amp;=B(1.1+0.35vx^2).
 <p>In propagation only, the solver multiplies the free-surface range by
 <span class="arithmatex">\(0.9+0.2R^2-0.1R^4\)</span> for stress ratio <span class="arithmatex">\(R\)</span>. Reported intensities and
 the toughness test use the unscaled <span class="arithmatex">\(K\)</span>.</p>
-<h3 id="net-section-diagnostic">Net-section diagnostic<a class="headerlink" href="#net-section-diagnostic" title="Permanent link">&para;</a></h3>
+<h3 id="net-section-stress">Net-section stress<a class="headerlink" href="#net-section-stress" title="Permanent link">&para;</a></h3>
 <p>For <span class="arithmatex">\(y=c/b\)</span>, define the removed area fraction <span class="arithmatex">\(A=\pi xy/4\)</span>,
 crack centroid <span class="arithmatex">\(z_a=4x/(3\pi)\)</span>, remaining centroid
-<span class="arithmatex">\(z=(1/2-Az_a)/(1-A)\)</span> and <span class="arithmatex">\(d=z-z_a\)</span>. In normalized section units,</p>
+<span class="arithmatex">\(z=(1/2-Az_a)/(1-A)\)</span> and <span class="arithmatex">\(d=z-z_a\)</span>. The centroids are measured
+from the cracked face in units of <span class="arithmatex">\(t\)</span>. Normalize the moment of
+inertia by <span class="arithmatex">\(Wt^3\)</span>. The gross section contributes the first two
+terms below, and the removed semi-ellipse contributes the term
+subtracted from it.</p>
 <div class="arithmatex">\[
 I=1/12+(z-1/2)^2-A[(1/4-16/(9\pi^2))x^2+d^2],\quad
 \frac{\sigma_{\rm net}}{\sigma}
 =\frac1{1-A}+\frac{0.87 A d\max(z,1-z)}{I}.
 \]</div>
+<p>The first stress term accounts for the lost area. The second accounts
+for bending from the centroid shift. The diagnostic uses the greater
+of the two distances from the net-section centroid to the plate
+faces, reduced by 13%. Evaluate it with
+<code>crack.net_section_stress(stress)</code>. Source is NASGRO 3 Appendix B, SC01,
+p. B-11.</p>
 <p><a href="https://ntrs.nasa.gov/citations/19800005257">Newman–Raju tension fit</a>
 · <a href="https://ntrs.nasa.gov/citations/19810023035">Deep-crack fit, NASA TM-83200</a>.</p>
 <h2 id="evaluate-this-geometry">Evaluate this geometry<a class="headerlink" href="#evaluate-this-geometry" title="Permanent link">&para;</a></h2>
