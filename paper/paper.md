@@ -130,12 +130,9 @@ OpenAI Codex (GPT-6) assisted with the Numba-to-Rust migration, code
 documentation, unit tests, feature-parity tests against Numba, and the
 documentation website redesign. Codex also drafted and checked the
 manuscript and compiled the PDF. Pietro D'Antuono made the architectural
-decisions, reviewed the work, prepared the integration tests and usage
-examples, revised the manuscript, assembled the bibliography and configured
-the PDF workflow.
-
-<!-- Before submission, confirm the authors' review, editing and validation
-of the AI-assisted software and documentation. -->
+decisions and reviewed, edited and validated the AI-assisted software and
+documentation. He prepared the integration tests and usage examples, revised
+the manuscript, assembled the bibliography and configured the PDF workflow.
 
 # Acknowledgements
 
