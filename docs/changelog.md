@@ -2,6 +2,8 @@
 
 ## 3.1.0rc2
 
+- Pair this candidate with Py-Fatigue MCP 0.3.0rc1. The MCP server
+  supports the same crack geometries and load-history material models.
 - Add TC03 for an unloaded plate hole, SC02 for proportional cubic stress
   profiles, SC04 for pipe cracks under bore pressure, and SC06 for annular
   pipe cracks under axial tension.

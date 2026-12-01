@@ -1,9 +1,10 @@
 # Plot geometries and crack growth { #11-plot-geometries-and-crack-growth }
 
 Use `plot_py_fatigue` to sketch an initial geometry or visualize a
-native crack-growth result. All ten supported geometries offer
+native crack-growth result. All supported geometries offer
 stress-intensity evaluation with `geometry_stress_intensity`. Their
-opening stress and crack-front order depend on the case.
+opening load and crack-front order depend on the case. Use bore
+pressure for SC04 and the stress-profile scale for SC02.
 
 Use mm for dimensions and MPa for stresses. These example geometries
 illustrate the inputs. Check the

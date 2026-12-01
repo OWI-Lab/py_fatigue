@@ -56,7 +56,7 @@ Rust extension. Source builds require Rust.
 
 Use Py-Fatigue from an MCP client to count, combine, and scale cycles,
 calculate Miner damage, model crack growth, and plot results. The
-[MCP guide](https://py-fatigue.dev/mcp/01-overview.html) covers local and
+[MCP guide](https://py-fatigue.dev/3.1.0rc2/mcp/overview.html) covers local and
 hosted setup, including Zed, and provides examples.
 
 ## Example notebooks

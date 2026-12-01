@@ -1,4 +1,4 @@
-"""MCP tool for NASGRO crack growth."""
+"""MCP tool for load-history crack growth."""
 
 from typing import Annotated, Iterator, Literal, Sequence
 
@@ -30,7 +30,11 @@ from py_fatigue.geometry.cylinder import (
 )
 from py_fatigue.geometry.sphere import SphereThroughCrack
 from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
-from py_fatigue.material.crack_growth_curve import NasgroCurve
+from py_fatigue.material.crack_growth_curve import (
+    NasgroCurve,
+    ParisCurve,
+    WalkerCurve,
+)
 
 from .csv_io import CsvExport, CsvFile, read_csv_rows, write_csv_rows
 from .models import InputModel, Nonnegative, Number, Positive, preview_indices
@@ -233,6 +237,81 @@ class NasgroParameters(InputModel):
     peak_to_flow: Annotated[Number, Field(ge=0, lt=1)]
 
 
+PositiveSeries = Annotated[list[Positive], Field(min_length=2, max_length=1000)]
+
+
+class ParisCoefficients(InputModel):
+    """Common inputs for the single-slope power laws."""
+
+    slope: Positive
+    intercept: Positive
+    threshold: Nonnegative = 0.0
+    critical: Positive | None = None
+
+    def toughness(self) -> float:
+        """Return the supplied fracture limit or an unbounded limit."""
+        return self.critical if self.critical is not None else float("inf")
+
+
+class ParisParameters(ParisCoefficients):
+    """Paris law inputs for a single slope and coefficient."""
+
+    law: Literal["paris"]
+
+    def material(self) -> ParisCurve:
+        """Build the corresponding Python material curve."""
+        return ParisCurve(
+            self.slope,
+            self.intercept,
+            threshold=self.threshold,
+            critical=self.toughness(),
+        )
+
+
+class WalkerParameters(ParisCoefficients):
+    """Walker law inputs with the ratio taken from each load block."""
+
+    law: Literal["walker"]
+    walker_exponent: Annotated[Number, Field(ge=0, le=1)]
+
+    def material(self) -> WalkerCurve:
+        """Build the corresponding Python material curve."""
+        return WalkerCurve(
+            self.slope,
+            self.intercept,
+            threshold=self.threshold,
+            critical=self.toughness(),
+            walker_exponent=self.walker_exponent,
+        )
+
+
+class PiecewiseParisParameters(InputModel):
+    """Log-linear Paris branches defined by increasing knee points."""
+
+    law: Literal["piecewise_paris"]
+    knee_sif: PositiveSeries
+    knee_growth_rate: PositiveSeries
+
+    def material(self) -> ParisCurve:
+        """Build a Paris curve after validating the knee pairs."""
+        if len(self.knee_sif) != len(self.knee_growth_rate) or any(
+            high <= low
+            for values in (self.knee_sif, self.knee_growth_rate)
+            for low, high in zip(values, values[1:])
+        ):
+            raise ValueError(
+                "Supply equal numbers of strictly increasing intensities and rates."
+            )
+        return ParisCurve.from_knee_points(self.knee_sif, self.knee_growth_rate)
+
+
+PowerLawParameters = Annotated[
+    ParisParameters | WalkerParameters | PiecewiseParisParameters,
+    Field(discriminator="law"),
+]
+GrowthCurveParameters = NasgroParameters | PowerLawParameters
+
+
 InlineLoads = (
     Annotated[
         list[TensileLoad], Field(min_length=1, max_length=MAX_LOAD_BLOCKS)
@@ -279,7 +358,7 @@ def growth_csv_rows(
 
 def run_ordered_growth(
     geometry: CrackGeometry,
-    curve: NasgroParameters,
+    curve: GrowthCurveParameters,
     loads: LoadInput,
     controls: SolverControls,
 ) -> GrowthResult:
@@ -312,9 +391,14 @@ def run_ordered_growth(
                 "with positive maximum and cycles."
             )
     try:
+        new_material = (
+            NasgroCurve(**curve.model_dump())
+            if isinstance(curve, NasgroParameters)
+            else curve.material()
+        )
         return simulate_crack_growth(
             crack,
-            NasgroCurve(**curve.model_dump()),
+            new_material,
             blocks,
             **controls.model_dump(),
         )
@@ -324,15 +408,16 @@ def run_ordered_growth(
 
 def ordered_crack_growth(
     geometry: CrackGeometry,
-    curve: NasgroParameters,
+    curve: GrowthCurveParameters,
     loads: LoadInput,
     controls: SolverControls,
     export_csv: StrictBool = False,
 ) -> CrackGrowthSummary:
-    """Simulate tensile crack growth with a calibrated NASGRO equation.
+    """Simulate crack growth using a calibrated material curve.
 
     Supply applied blocks, a local CSV, or a synthetic load specification.
-    Use MPa, mm, and MPa sqrt(mm). A final state at a toughness or geometry
+    Use MPa, mm, and MPa sqrt(mm). Use bore pressure for SC04 and
+    the profile scale for SC02. A final state at a toughness or geometry
     limit is the last accepted point on the admissible side.
     """
     result = run_ordered_growth(geometry, curve, loads, controls)

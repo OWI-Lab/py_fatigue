@@ -8,6 +8,7 @@ from .crack_growth import (
     CrackGeometry,
     InlineLoads,
     LoadInput,
+    GrowthCurveParameters,
     NasgroParameters,
     SolverControls,
 )
@@ -88,7 +89,7 @@ class GrowthPlot(InputModel, Generic[OrderedLoads]):
 
     kind: Literal["crack_growth"]
     geometry: CrackGeometry
-    curve: NasgroParameters
+    curve: GrowthCurveParameters
     loads: OrderedLoads
     controls: SolverControls
     view: Literal["history", "profile"] = "history"

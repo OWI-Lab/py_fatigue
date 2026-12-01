@@ -1,6 +1,6 @@
 [project]
 name = "py-fatigue-mcp"
-version = "0.2.0"
+version = "0.3.0rc1"
 description = "MCP analysis and native plots for Py-Fatigue v3"
 readme = "README.md"
 requires-python = ">=3.10,<3.16"
@@ -17,7 +17,7 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/OWI-Lab/py_fatigue"
-Documentation = "https://py-fatigue.dev/mcp/01-overview.html"
+Documentation = "https://py-fatigue.dev/3.1.0rc2/mcp/overview.html"
 
 [project.scripts]
 py-fatigue-mcp = "py_fatigue_mcp.server:main"

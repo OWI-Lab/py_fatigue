@@ -44,17 +44,39 @@ data when you need total damage for a large dataset.
 ## Simulate crack growth
 
 Call `ordered_crack_growth` with a geometry, calibrated curve, load blocks
-in applied order, and solver controls. Use MPa for tensile membrane stresses,
-mm for lengths, and MPa·√mm for stress intensity.
+in applied order, and solver controls. Use MPa for the applied load, mm
+for lengths, and MPa·√mm for stress intensity. For SC04, the applied
+load is bore pressure. For SC02, it scales the fixed stress profile.
 
 | Argument | Contents |
 | --- | --- |
 | `geometry` | A `case` code and that geometry's constructor inputs. See the [case list and validity limits](../api/damage/crack-growth.md#what-each-new-name-does). |
-| `curve` | The calibrated [NASGRO parameters](../api/damage/crack-growth.md#material-inputs). |
+| `curve` | [NASGRO parameters](../api/damage/crack-growth.md#material-inputs), or a Paris, Walker or piecewise Paris input from the table below. |
 | `loads` | Blocks in application order, each with `minimum`, `maximum`, and `cycles`. |
 | `controls` | `max_cycle_step`, `length_tolerance`, `cycle_tolerance`, and `max_trials`. See the [solver controls](../api/damage/crack-growth.md#solver-controls-and-result). |
 
 See the [SC07 worked example](propagate-sc07.md) for a complete request.
+
+| `curve.law` | Fields |
+| --- | --- |
+| `paris` | `slope`, `intercept`, optional `threshold` and `critical`. |
+| `walker` | Paris fields and `walker_exponent` from zero to one. The solver takes the stress ratio from each block. |
+| `piecewise_paris` | `knee_sif` and `knee_growth_rate`. Supply two to 1,000 pairs with both lists strictly increasing. The first and last intensities set the threshold and critical intensity. |
+
+The NASGRO input still uses its existing fields without a `law` key.
+
+For example, use the following `curve` and `loads` with a calibrated
+Walker material. Each block supplies the ratio used for that block.
+
+```json
+{
+  "curve": {"law": "walker", "slope": 2, "intercept": 1e-8, "walker_exponent": 0.4},
+  "loads": [
+    {"minimum": 0, "maximum": 40, "cycles": 8.5},
+    {"minimum": 10, "maximum": 50, "cycles": 10}
+  ]
+}
+```
 
 `termination` reports `spectrum_exhausted`, `toughness`, or
 `geometry_limit`. The final state is the last accepted point. It may be
@@ -78,7 +100,7 @@ reversals for ASTM rainflow counting to return cycle rows.
 | `remaining_turning_points` | Number of points left in the recounted residual sequence. |
 | `row_count`, `preview` | Recovered row count and up to five rows with range, mean stress, and weight. |
 
-See the [four-window example](recover-lffd.md). Use MCP 0.2.0
+See the [four-window example](recover-lffd.md). Use the local MCP
 or a server that lists this tool.
 
 ## Use local CSV files
@@ -169,7 +191,7 @@ Local stdio supports `export_csv: true`. Stress-history files contain
 
 ## Evaluate geometry stress intensity
 
-`geometry_stress_intensity` takes any of the ten ordered cases and
+`geometry_stress_intensity` takes any supported case and
 up to 1,000 nonnegative `stress_mpa` values. Output has one row per
 applied stress, with the geometry's stress intensity factors in native
 crack-tip order and in MPa·√mm.

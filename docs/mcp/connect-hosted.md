@@ -109,7 +109,7 @@ List the server’s tools in your client. You should see
 get HTTP `401`, check your token and how the client loads it.
 
 Tool availability follows the server version. Use the
-[local 0.2.0 setup](run-locally.md) if the hosted instance
+[local setup](run-locally.md) if the hosted instance
 does not advertise the newer tools. Hosted requests use inline samples
 or synthetic specifications. PNG and ECharts results are returned to
 the client without writing files on the host.

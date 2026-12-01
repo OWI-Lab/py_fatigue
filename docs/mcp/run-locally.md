@@ -5,11 +5,14 @@ can read CSV inputs and export full results on your machine.
 
 ## Install from PyPI
 
+Use the command below once the release candidate is available on PyPI.
+For a preview before publication, [run from a checkout](#run-from-a-checkout).
+
 Install the companion package from PyPI with uv. If uv asks you to add its
 tool directory to `PATH`, run `uv tool update-shell` and open a new shell.
 
 ```sh
-uv tool install py-fatigue-mcp==0.2.0
+uv tool install py-fatigue-mcp==0.3.0rc1
 ```
 
 ## Connect a stdio client
@@ -23,9 +26,10 @@ codex mcp add py-fatigue -- "$(command -v py-fatigue-mcp)"
 ```
 
 Check tool discovery in your client. In a new Codex session, use `/mcp`.
-Version 0.2.0 adds `cycle_count`, `sn_curve`, `geometry_stress_intensity`,
-`generate_synthetic_data`, and `plot_py_fatigue`. Check the
-[tool reference](tool-reference.md) for the full list.
+MCP 0.3.0rc1 requires Py-Fatigue 3.1.0rc2 or later. It adds
+TC03, SC02, SC04, and SC06, supports both SC05 wall locations in
+axial tension, and accepts Paris, Walker, piecewise Paris, and NASGRO
+inputs. Use the [tool reference](tool-reference.md) for the full list.
 
 ### Zed
 

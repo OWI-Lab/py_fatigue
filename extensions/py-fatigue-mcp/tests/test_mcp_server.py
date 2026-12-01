@@ -350,6 +350,37 @@ async def test_ordered_crack_growth(client, tmp_path: Path) -> None:
             ]
 
 
+@pytest.mark.parametrize(
+    "curve",
+    [
+        {"law": "paris", "slope": 2, "intercept": 1e-8},
+        {
+            "law": "walker",
+            "slope": 2,
+            "intercept": 1e-8,
+            "walker_exponent": 0.4,
+        },
+        {
+            "law": "piecewise_paris",
+            "knee_sif": [10, 100, 1000],
+            "knee_growth_rate": [1e-7, 1e-5, 1e-2],
+        },
+    ],
+)
+async def test_crack_growth_power_laws(client, curve: dict) -> None:
+    """Run each new material input through the JSON tool contract."""
+    geometry = {"case": "TC01", "half_width": 50, "half_length": 5}
+    request = {
+        "geometry": geometry,
+        "curve": curve,
+        "loads": [asdict(load) for load in LOADS],
+        "controls": CONTROLS,
+    }
+    result = await call(client, "ordered_crack_growth", **request)
+    assert result["termination"] == "spectrum_exhausted"
+    assert result["final_state"]["sizes"][0] > geometry["half_length"]
+
+
 async def test_crack_growth_stops_and_errors(client) -> None:
     """Distinguish admissible stops from invalid inputs and exhausted budgets."""
     name = "ordered_crack_growth"

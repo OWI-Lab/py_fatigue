@@ -78,6 +78,7 @@ The top-level imports of `ParisCurve` and `WalkerCurve` still work.
 To migrate trusted pickle files containing moved classes, load them with
 3.0.1 and reconstruct the objects from their parameters in the new
 version. Use Py-Fatigue 3.0.x with the published MCP 0.2.0 wheel. To test
-3.1.0rc2 with MCP, use the companion source bundled with this release.
+3.1.0rc2 with MCP, use [MCP 0.3.0rc1](../mcp/run-locally.md) or run
+the companion from the checkout.
 
 Install the candidate explicitly with `pip install py-fatigue==3.1.0rc2`.

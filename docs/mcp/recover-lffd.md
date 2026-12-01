@@ -6,7 +6,7 @@ compare the recovered spectrum with the independent window counts. LFFD
 stands for low-frequency fatigue dynamics.
 
 Use a server that lists `lffd_recovery`, such as
-[local MCP 0.2.0](run-locally.md).
+[local MCP setup](run-locally.md).
 The example uses four consecutive windows from one synthetic stress
 record. Each window contains 24 samples in MPa. A slow load variation
 spans the windows while smaller oscillations repeat within them.

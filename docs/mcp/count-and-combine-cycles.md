@@ -5,7 +5,7 @@ turning points in ordered stress data. It builds the native
 `CycleCount` object. Use `plot_py_fatigue` whenever you want the native
 histogram or residual plot.
 
-Start with [MCP 0.2.0](run-locally.md). For a CSV input or export,
+Start with [MCP local setup](run-locally.md). For a CSV input or export,
 configure the local directories first.
 
 ## Count and inspect
