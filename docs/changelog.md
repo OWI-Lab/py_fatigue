@@ -2,6 +2,7 @@
 
 ## 3.1.0rc2
 
+- Support internal SC05 pipe cracks under axial tension.
 - Use Paris, Walker and piecewise Paris curves with the same load-history
   solver, geometries and result objects as NASGRO.
 - Consolidate Paris, Walker, piecewise Paris and NASGRO curve definitions

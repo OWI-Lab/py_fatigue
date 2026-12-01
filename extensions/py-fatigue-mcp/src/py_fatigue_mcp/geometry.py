@@ -1,78 +1,13 @@
-"""Resolve ordered and legacy Py-Fatigue geometry inputs."""
+"""Evaluate stress intensity for supported Py-Fatigue geometries."""
 
-from typing import Annotated, Literal
+from typing import Annotated
 
 from mcp.server.mcpserver.exceptions import ToolError
 import numpy as np
 from pydantic import BaseModel, Field
 
-from py_fatigue.geometry import (
-    Cylinder,
-    HollowCylinder,
-    InfiniteSurface,
-    TabulatedGeometryFactor,
-)
-
 from .crack_growth import CrackGeometry, GEOMETRY_TYPES
-from .models import InputModel, Nonnegative, Number, Positive
-
-FactorTable = Annotated[list[Positive], Field(min_length=2, max_length=10_000)]
-
-
-class InitialDepth(InputModel):
-    """Initial crack depth in mm for a legacy geometry."""
-
-    initial_depth: Positive
-
-
-class InfiniteSurfaceInput(InitialDepth):
-    """Depth-only initial crack at an infinite surface."""
-
-    case: Literal["infinite_surface"]
-
-
-class CylinderInput(InitialDepth):
-    """Solid cylinder side-view dimensions."""
-
-    case: Literal["cylinder"]
-    diameter: Positive
-    height: Positive
-
-
-class HollowCylinderInput(InitialDepth):
-    """Hollow cylinder with an internal or external initial flaw."""
-
-    case: Literal["hollow_cylinder"]
-    outer_diameter: Positive
-    thickness: Positive
-    height: Positive
-    crack_position: Literal["internal", "external"]
-    width_to_depth_ratio: Positive = 2.0
-
-
-class TabulatedInput(InitialDepth):
-    """Depths in mm and corresponding dimensionless factors."""
-
-    case: Literal["tabulated"]
-    depths: FactorTable
-    factors: FactorTable
-
-
-PlotGeometry = Annotated[
-    CrackGeometry
-    | InfiniteSurfaceInput
-    | CylinderInput
-    | HollowCylinderInput
-    | TabulatedInput,
-    Field(discriminator="case"),
-]
-PLOT_GEOMETRY_TYPES = {
-    **GEOMETRY_TYPES,
-    "infinite_surface": InfiniteSurface,
-    "cylinder": Cylinder,
-    "hollow_cylinder": HollowCylinder,
-    "tabulated": TabulatedGeometryFactor,
-}
+from .models import Nonnegative, Number
 
 
 class IntensityResult(BaseModel):

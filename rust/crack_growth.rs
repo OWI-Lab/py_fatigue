@@ -3,7 +3,7 @@ use std::f64::consts::PI;
 mod material;
 mod surface;
 pub use material::Material;
-use surface::{bore_factors, external_pipe_factors, rolled_thread_factor};
+use surface::{bore_factors, pipe_factors, rolled_thread_factor};
 
 #[derive(Clone, Copy)]
 pub enum Plate {
@@ -20,9 +20,10 @@ pub enum Plate {
     SurfaceRoundBar {
         diameter: f64,
     },
-    SurfaceExternalPipe {
+    SurfacePipe {
         inner_radius: f64,
         thickness: f64,
+        internal: bool,
     },
     SurfaceRolledThread {
         minor: f64,
@@ -149,10 +150,11 @@ impl Plate {
             {
                 Some([round_bar_tension_factor(a, diameter), 0.0])
             }
-            Self::SurfaceExternalPipe {
+            Self::SurfacePipe {
                 inner_radius,
                 thickness,
-            } => external_pipe_factors(a, c, inner_radius, thickness),
+                internal,
+            } => pipe_factors(a, c, inner_radius, thickness, internal),
             Self::SurfaceRolledThread { minor, major } => {
                 Some([rolled_thread_factor(a, minor, major)?, 0.0])
             }
@@ -219,7 +221,7 @@ impl Plate {
                 thickness,
             } => surface_net_section_factor(a / thickness, c / half_width),
             Self::SurfaceRoundBar { .. }
-            | Self::SurfaceExternalPipe { .. }
+            | Self::SurfacePipe { .. }
             | Self::SurfaceRolledThread { .. }
             | Self::SurfaceHoleBore { .. }
             | Self::SphereThrough { .. }

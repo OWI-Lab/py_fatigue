@@ -609,6 +609,7 @@ async def test_native_plot_variants(client: mcp.Client, tmp_path: Path) -> None:
             "thickness": 10,
             "depth": 4,
             "half_length": 5,
+            "internal": True,
         },
         growth["geometry"],
         {
@@ -625,27 +626,6 @@ async def test_native_plot_variants(client: mcp.Client, tmp_path: Path) -> None:
             "depth": 2.2,
             "half_length": 2.5,
             "crack_count": 2,
-        },
-        {"case": "infinite_surface", "initial_depth": 3},
-        {
-            "case": "cylinder",
-            "initial_depth": 3,
-            "diameter": 100,
-            "height": 150,
-        },
-        {
-            "case": "hollow_cylinder",
-            "initial_depth": 3,
-            "outer_diameter": 100,
-            "thickness": 15,
-            "height": 150,
-            "crack_position": "external",
-        },
-        {
-            "case": "tabulated",
-            "initial_depth": 3,
-            "depths": [2, 4, 7],
-            "factors": [1, 1.1, 1.4],
         },
     ]
     requests = (

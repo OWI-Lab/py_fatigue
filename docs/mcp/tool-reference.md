@@ -186,7 +186,7 @@ saved by the client.
 | `cycle_count` | `histogram`, `residuals`, or `half_cycles`. Histogram inputs include min–max, mean–range, counts–range, cumulative counts–range, or counts–range 2D axes. Set bins, bin range, density mode, and normalization for the two binned views. Accepts the same histories and windows as `cycle_count`. |
 | `sn_curve` | Curve with scale and optional paired cycle counts and measured stress ranges. |
 | `miner_damage` | Contribution scatter or histogram from the same `source` and `curve` accepted by `miner_damage`. |
-| `geometry` | Initial sketch for any ordered case, plus `infinite_surface`, `cylinder`, `hollow_cylinder`, and `tabulated`. |
+| `geometry` | Initial sketch for any supported crack geometry. |
 | `crack_growth` | Native growth `history` or `profile`. Takes the same geometry, curve, loads, and controls as `ordered_crack_growth`. |
 | `nasgro_curve` | Growth rate versus maximum intensity, with optional length, minimum intensity, and maximum-intensity sweep or query samples. |
 | `paris_curve`, `walker_curve` | Growth curves with optional paired observations. Use coefficients for their intercepts. |

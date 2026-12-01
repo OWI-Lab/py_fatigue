@@ -24,7 +24,7 @@ maps each class to its module.
 | `AxialCylinderThroughCrack(mean_radius, thickness, half_length)` | [TC07](../../user/guide/crack-propagation/geometries/tc07.md) longitudinal through-wall crack. Use hoop membrane stress to open the crack. |
 | `CircumferentialCylinderThroughCrack(mean_radius, thickness, half_length, length, poisson)` | [TC08](../../user/guide/crack-propagation/geometries/tc08.md) through-wall arc in a thin cylinder. The half-length follows the mid-wall arc and `length` is the full axial cylinder length. Use axial membrane stress. |
 | `SemiEllipticalSurfaceCrack(half_width, thickness, depth, half_length)` | [SC01](../../user/guide/crack-propagation/geometries/sc01.md) surface crack. Its `stress_intensity(stress)` method returns a pair ordered as deepest point, free surface. |
-| `CircumferentialCylinderSurfaceCrack(inner_radius, thickness, depth, half_length)` | [SC05](../../user/guide/crack-propagation/geometries/sc05.md) external pipe crack under axial tension. `half_length` follows the outer-surface arc. Intensities are ordered as deepest point, free surface. |
+| `CircumferentialCylinderSurfaceCrack(inner_radius, thickness, depth, half_length, internal=False)` | [SC05](../../user/guide/crack-propagation/geometries/sc05.md) internal or external pipe crack under axial tension. `half_length` follows the cracked wall. Intensities are ordered as deepest point, free surface. |
 | `RoundBarSurfaceCrack(diameter, depth)` | [SC07](../../user/guide/crack-propagation/geometries/sc07.md) circular surface crack in a solid bar. Its `stress_intensity(stress)` method returns one deepest-point intensity for remote tension. |
 | `RolledBoltThreadSurfaceCrack(major_diameter, minor_diameter, depth)` | [SC08](../../user/guide/crack-propagation/geometries/sc08.md) thumbnail in a rolled thread. The single intensity is at the deepest point. |
 | `HoleBoreSurfaceCrack(width, thickness, hole_diameter, depth, half_length, crack_count)` | [SC11](../../user/guide/crack-propagation/geometries/sc11.md) one or two symmetric cracks at a plate hole. Give the full plate dimensions. Intensities are ordered as radial tip, bore tip. |
@@ -73,7 +73,9 @@ Newman's Table 1, with linear interpolation along each table axis.
 Supply gross-section axial stress in MPa. With pipe inner radius `R`,
 thickness `t`, radial depth `a` and outer arc half-length `c`, the
 table spans `1 ≤ R/t ≤ 10`, `0.2 ≤ a/t ≤ 0.8`, and
-`0.6 ≤ a/c ≤ 1`. [NASA TM-87594, Table 1](https://ntrs.nasa.gov/api/citations/19850027111/downloads/19850027111.pdf#page=18)
+`0.6 ≤ a/c ≤ 1`. For internal cracks, the same grid uses the uniform-loading
+factors from NASA TM-111707 Table 9 and the inner arc half-length.
+[NASA TM-111707](https://ntrs.nasa.gov/citations/19960038141) · [NASA TM-87594, Table 1](https://ntrs.nasa.gov/api/citations/19850027111/downloads/19850027111.pdf#page=18)
 
 **SC07** uses the Forman–Shivakumar round-bar tension factor for
 `0 < depth < diameter / 2`. The solver advances the deepest point and
@@ -103,8 +105,8 @@ The public `depth` is the radial distance into the ligament and
 `(hole_diameter + 2·depth)/width < 0.5`.
 [NASA TM-85793, Eqs. 53–64 and Table 1](https://ntrs.nasa.gov/api/citations/19840015857/downloads/19840015857.pdf#page=18)
 
-These additions cover axial or remote tension. Internal SC05 cracks,
-machined SC08 threads, SC11 pin bearing, and bending need their own load
+These additions cover axial or remote tension. Machined SC08 threads,
+SC11 pin bearing, and bending need their own load
 and geometry treatments. Growth stops when the crack leaves the
 supported domain. The last accepted profile is available without
 a through-crack transition.

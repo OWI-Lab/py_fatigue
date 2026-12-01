@@ -113,13 +113,14 @@ class SC01(InputModel):
 
 
 class SC05(InputModel):
-    """External circumferential pipe surface crack under axial tension."""
+    """Circumferential pipe surface crack under axial tension."""
 
     case: Literal["SC05"]
     inner_radius: Positive
     thickness: Positive
     depth: Positive
     half_length: Positive
+    internal: bool = False
 
 
 class SC07(InputModel):

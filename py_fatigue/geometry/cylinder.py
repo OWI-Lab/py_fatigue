@@ -398,29 +398,34 @@ class RoundBarSurfaceCrack(OrderedCrackGeometry):
 
 @frozen_dataclass(frozen=True)
 class CircumferentialCylinderSurfaceCrack(OrderedCrackGeometry):
-    """External SC05 thumbnail crack subject to remote axial tension.
+    """SC05 thumbnail crack subject to remote axial tension.
 
     Parameters
     ----------
     inner_radius, thickness : float
         Pipe inner radius and wall thickness in mm.
     depth, half_length : float
-        Radial depth and outer-surface arc half-length in mm.
+        Radial depth and arc half-length along the cracked wall in mm.
+    internal : bool, optional
+        Locate the crack at the inner wall. Defaults to the outer wall.
 
     Notes
     -----
-    Interpolates NASA TM-87594 Table 1 within 1 <= R/t <= 10,
-    0.2 <= a/t <= 0.8 and 0.6 <= a/c <= 1. The crack is external.
+    Interpolates NASA TM-111707 Table 9 for internal cracks and
+    NASA TM-87594 Table 1 for external cracks within 1 <= R/t <= 10,
+    0.2 <= a/t <= 0.8 and 0.6 <= a/c <= 1.
     """
 
     inner_radius: float
     thickness: float
     depth: float
     half_length: float
+    internal: bool = False
 
     def _growth_state(self) -> GeometryState:
+        case = "SC05-internal" if self.internal else "SC05"
         return (
-            ("SC05", self.inner_radius, self.thickness, None),
+            (case, self.inner_radius, self.thickness, None),
             (self.depth, self.half_length),
             ("Radial depth", "Surface arc half-length"),
         )
@@ -442,28 +447,38 @@ class CircumferentialCylinderSurfaceCrack(OrderedCrackGeometry):
         self.stress_intensity(1.0)
         final = final_profile((self.depth, self.half_length), result)
         fig, ax = make_axes(fig, ax)
-        radius = self.inner_radius + self.thickness
+        outer_radius = self.inner_radius + self.thickness
+        radius = self.inner_radius if self.internal else outer_radius
+        direction = -1 if self.internal else 1
+        wall_name = "inner" if self.internal else "outer"
+        location = "Internal" if self.internal else "External"
         angle = np.linspace(0, 2 * np.pi, 201)
         for wall, label in (
-            (radius, "Outer wall"),
+            (outer_radius, "Outer wall"),
             (self.inner_radius, "Inner wall"),
         ):
             ax.plot(wall * np.cos(angle), wall * np.sin(angle), label=label)
         plot_profiles(
             ax,
-            _curved_surface_front(radius, self.depth, self.half_length),
-            _curved_surface_front(radius, *final) if final else None,
+            _curved_surface_front(
+                radius, direction * self.depth, self.half_length
+            ),
+            (
+                _curved_surface_front(radius, direction * final[0], final[1])
+                if final
+                else None
+            ),
             "Crack front",
         )
         ax.set(
             xlabel="Section x (mm)",
             ylabel="Section y (mm)",
             title=(
-                "SC05 · External circumferential pipe crack\n"
+                f"SC05 · {location} circumferential pipe crack\n"
                 f"Inner radius {self.inner_radius:g} mm, "
                 f"wall thickness {self.thickness:g} mm\n"
                 f"Initial radial depth {self.depth:g} mm, "
-                f"outer arc half-length {self.half_length:g} mm"
+                f"{wall_name} arc half-length {self.half_length:g} mm"
             ),
             aspect="equal",
         )
@@ -525,7 +540,7 @@ def _round_bar_front(
 def _curved_surface_front(
     radius: float, depth: float, half_length: float
 ) -> tuple[ArrayLike, ArrayLike]:
-    # NASA TM-87594 Appendix. The transformation preserves the outer arc.
+    # NASA TM-87594 Appendix. Signed depth sets the direction from the wall.
     angle = np.linspace(0, np.pi, 101)
     sine = np.sin(angle)
     sine[[0, -1]] = 0.0

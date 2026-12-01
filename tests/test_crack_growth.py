@@ -291,6 +291,30 @@ def test_sc05_external_pipe_tension(
 
 
 @pytest.mark.parametrize(
+    "radius, depth, half_length, reference",
+    [
+        (20.0, 5.0, 6.25, (0.751, 0.752)),
+        (40.0, 8.0, 8.0, (0.713, 0.827)),
+        (30.0, 3.5, 5.0, (0.788125, 0.73775)),
+    ],
+)
+def test_sc05_internal_pipe_tension(
+    radius: float,
+    depth: float,
+    half_length: float,
+    reference: tuple[float, float],
+) -> None:
+    """Reproduce NASA TM-111707 Table 9 and an eight-corner midpoint."""
+    crack = CircumferentialCylinderSurfaceCrack(
+        radius, 10.0, depth, half_length, internal=True
+    )
+    scale = 30.0 * math.sqrt(math.pi * depth)
+    assert crack.stress_intensity(30.0) == pytest.approx(
+        [factor * scale for factor in reference]
+    )
+
+
+@pytest.mark.parametrize(
     "depth, reference", [(0.5, 0.84), (2.5, 0.62), (5.0, 1.0)]
 )
 def test_sc08_rolled_thread_tension(depth: float, reference: float) -> None:
@@ -343,6 +367,9 @@ def test_other_surface_cases_reject_invalid_geometry(
     "crack",
     [
         CircumferentialCylinderSurfaceCrack(20.0, 10.0, 4.0, 5.0),
+        CircumferentialCylinderSurfaceCrack(
+            20.0, 10.0, 4.0, 5.0, internal=True
+        ),
         RolledBoltThreadSurfaceCrack(12.0, 10.0, 1.5),
         HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 2),
     ],

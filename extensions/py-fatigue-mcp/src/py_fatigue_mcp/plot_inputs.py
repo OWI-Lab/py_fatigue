@@ -12,7 +12,6 @@ from .crack_growth import (
     SolverControls,
 )
 from .cycle_count import CycleInput, InlineCycleInput, RainflowMethod
-from .geometry import PlotGeometry
 from .models import InputModel, Nonnegative, Number, Positive
 from .stress_life import (
     EvaluationPoints,
@@ -78,10 +77,10 @@ class MinerPlot(InputModel, Generic[DamageSource]):
 
 
 class GeometryPlot(InputModel):
-    """Initial geometry for an ordered or legacy crack geometry."""
+    """Initial sketch of a supported crack geometry."""
 
     kind: Literal["geometry"]
-    geometry: PlotGeometry
+    geometry: CrackGeometry
 
 
 class GrowthPlot(InputModel, Generic[OrderedLoads]):

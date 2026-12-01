@@ -24,6 +24,28 @@ const PIPE_TENSION: [[[[f64; 2]; 3]; 4]; 3] = [
     ],
 ];
 
+// NASA TM-111707, Table 9, uniform loading on the inner wall.
+const INTERNAL_PIPE_TENSION: [[[[f64; 2]; 3]; 4]; 3] = [
+    [
+        [[0.799, 0.688], [0.841, 0.702], [1.119, 0.831]],
+        [[0.813, 0.703], [0.847, 0.741], [0.985, 0.838]],
+        [[0.821, 0.712], [0.862, 0.772], [0.951, 0.880]],
+        [[0.827, 0.718], [0.878, 0.799], [0.941, 0.930]],
+    ],
+    [
+        [[0.721, 0.709], [0.754, 0.722], [0.941, 0.817]],
+        [[0.726, 0.721], [0.751, 0.752], [0.846, 0.828]],
+        [[0.729, 0.727], [0.756, 0.774], [0.814, 0.858]],
+        [[0.732, 0.732], [0.761, 0.791], [0.801, 0.891]],
+    ],
+    [
+        [[0.653, 0.713], [0.684, 0.726], [0.823, 0.796]],
+        [[0.652, 0.722], [0.674, 0.747], [0.745, 0.806]],
+        [[0.652, 0.727], [0.672, 0.762], [0.713, 0.827]],
+        [[0.651, 0.730], [0.671, 0.774], [0.697, 0.849]],
+    ],
+];
+
 fn interpolation_cell(axis: &[f64], value: f64) -> Option<(usize, f64)> {
     axis.windows(2).enumerate().find_map(|(index, cell)| {
         let lo = cell[0];
@@ -42,7 +64,7 @@ fn ellipse_shape(ratio: f64) -> f64 {
     1.0 + 1.464 * ratio.powf(1.65)
 }
 
-pub(super) fn external_pipe_factors(a: f64, c: f64, r: f64, t: f64) -> Option<[f64; 2]> {
+pub(super) fn pipe_factors(a: f64, c: f64, r: f64, t: f64, internal: bool) -> Option<[f64; 2]> {
     if ![a, c, r, t, r + t].into_iter().all(positive) {
         return None;
     }
@@ -50,10 +72,15 @@ pub(super) fn external_pipe_factors(a: f64, c: f64, r: f64, t: f64) -> Option<[f
     let (shape, shape_weight) = interpolation_cell(&[0.6, 0.8, 1.0], ratio)?;
     let (radius, radius_weight) = interpolation_cell(&[1.0, 2.0, 4.0, 10.0], r / t)?;
     let (depth, depth_weight) = interpolation_cell(&[0.2, 0.5, 0.8], a / t)?;
-    let scale = (PI / ellipse_shape(ratio)).sqrt() * a.sqrt();
+    let (table, normalization) = if internal {
+        (&INTERNAL_PIPE_TENSION, PI)
+    } else {
+        (&PIPE_TENSION, PI / ellipse_shape(ratio))
+    };
+    let scale = normalization.sqrt() * a.sqrt();
     let factor = |tip| {
         let by_depth = |shape_index: usize, radius_index: usize| {
-            let values = &PIPE_TENSION[shape_index][radius_index];
+            let values = &table[shape_index][radius_index];
             interpolate(values[depth][tip], values[depth + 1][tip], depth_weight)
         };
         let by_radius = |shape_index| {

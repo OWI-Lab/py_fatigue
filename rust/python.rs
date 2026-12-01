@@ -375,9 +375,10 @@ fn plate(section: PlateSection<'_>) -> PyResult<Plate> {
         ("TC01", half_width, None, None) => Ok(Plate::Center { half_width }),
         ("TC02", width, None, None) => Ok(Plate::Edge { width }),
         ("SC07", diameter, None, None) => Ok(Plate::SurfaceRoundBar { diameter }),
-        ("SC05", inner_radius, Some(thickness), None) => Ok(Plate::SurfaceExternalPipe {
+        (case @ ("SC05" | "SC05-internal"), inner_radius, Some(thickness), None) => Ok(Plate::SurfacePipe {
             inner_radius,
             thickness,
+            internal: case == "SC05-internal",
         }),
         ("SC08", minor, Some(major), None) => Ok(Plate::SurfaceRolledThread { minor, major }),
         ("SC11", width, Some(thickness), Some([hole_diameter, count])) => {

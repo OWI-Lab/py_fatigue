@@ -21,7 +21,7 @@ case.
 | <span id="tc07"></span>[TC07](tc07.md) `AxialCylinderThroughCrack` | Axial half-length $a$, mid-wall radius $r$ and wall $t<2r$. Hoop membrane stress and $Y=\sqrt{1+0.52\lambda+(1.29-0.074\lambda)\lambda^2}$ for $\lambda\le10$. Verified against the printed FLAGRO equation. |
 | <span id="tc08"></span>[TC08](tc08.md) `CircumferentialCylinderThroughCrack` | Mid-wall arc, radius, wall, axial length and Poisson ratio. Forman–Sanders axial membrane-tension correction with $2c/r<270^\circ$, $r/t\ge10$ and length $\ge2r\sqrt{r/t}$, with $-1<\nu<0.5$. Compared with shell finite-element factors. |
 | <span id="sc01"></span>[SC01](sc01.md) `SemiEllipticalSurfaceCrack` | Plate depth $a$, surface half-length $c$, half-width $b$ and thickness $t$. Newman–Raju tension, with $a/c\le1.2$, $a/t\le0.8$, $c/b<0.5$ and two front points. Published pre-breakthrough shape and depth comparisons. |
-| <span id="sc05"></span>[SC05](sc05.md) `CircumferentialCylinderSurfaceCrack` | External pipe crack with radial depth $a$, outer arc half-length $c$, inner radius $r$ and wall $t$. Axial tension and trilinear interpolation of the Raju–Newman factors at deepest and surface tips. $1\le r/t\le10$, $0.2\le a/t\le0.8$, $0.6\le a/c\le1$. Verified at table points and at an interpolated midpoint. |
+| <span id="sc05"></span>[SC05](sc05.md) `CircumferentialCylinderSurfaceCrack` | Internal or external pipe crack with radial depth $a$, wall arc half-length $c$, inner radius $r$ and wall $t$. Axial tension and trilinear interpolation of the Raju–Newman factors at deepest and surface tips. $1\le r/t\le10$, $0.2\le a/t\le0.8$, $0.6\le a/c\le1$. Verified at table points and at an interpolated midpoint. |
 | <span id="sc07"></span>[SC07](sc07.md) `RoundBarSurfaceCrack` | Circular front meeting the surface orthogonally in a bar of diameter $D$. Forman–Shivakumar remote tension, deepest tip, $0<a<D/2$. Published K comparison and three historical FNK life comparisons. |
 | <span id="sc08"></span>[SC08](sc08.md) `RolledBoltThreadSurfaceCrack` | Rolled thread with major and minor diameters. A thumbnail with $a/c=1$, $0<a/d\le0.5$. Interpolate the tension factor and use nominal stress on the minor diameter $d$. Verified against the published table. |
 | <span id="sc11"></span>[SC11](sc11.md) `HoleBoreSurfaceCrack` | Centered plate hole with full width and thickness, hole diameter $d$, radial depth $a$, bore half-length $c$, and one or two symmetric cracks. Newman–Raju bore factors for gross-section remote tension. $0.2\le c/a\le2$, $c<t/2$, $0.5\le d/t\le2$, $(d+2a)/W<0.5$. Published factor comparisons. |
@@ -90,7 +90,7 @@ full case equations and a larger figure.
 
     [![Plate with a semi-elliptical crack and depth, width, and thickness dimensions](../../../../_static/_img/geometry/sc01-plate.svg)](sc01.md)
 
-- [SC05 · External pipe surface crack](sc05.md)
+- [SC05 · Circumferential pipe surface crack](sc05.md)
 
     [![Pipe and annular section with an external circumferential surface crack](../../../../_static/_img/geometry/sc05-cylinder-external.svg)](sc05.md)
 
