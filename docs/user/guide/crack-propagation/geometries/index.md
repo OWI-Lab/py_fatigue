@@ -90,7 +90,11 @@ full case equations and a larger figure.
 
     [![Plate with a semi-elliptical crack and depth, width, and thickness dimensions](../../../../_static/_img/geometry/sc01-plate.svg)](sc01.md)
 
-- [SC05 · Circumferential pipe surface crack](sc05.md)
+- [SC05 · Internal circumferential pipe crack](sc05.md)
+
+    [![Pipe and annular section with an internal circumferential surface crack](../../../../_static/_img/geometry/sc05-cylinder-internal.svg)](sc05.md)
+
+- [SC05 · External circumferential pipe crack](sc05.md)
 
     [![Pipe and annular section with an external circumferential surface crack](../../../../_static/_img/geometry/sc05-cylinder-external.svg)](sc05.md)
 
