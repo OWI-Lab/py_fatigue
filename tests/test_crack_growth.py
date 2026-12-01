@@ -9,6 +9,8 @@ import pytest
 
 from py_fatigue import CycleCount, SNCurve, damage
 from py_fatigue.crack_growth import (
+    GrowthPoint,
+    GrowthResult,
     LoadBlock,
     calc_crack_growth,
     get_crack_growth,
@@ -65,6 +67,35 @@ def test_crack_growth_exports_share_the_load_history_solver() -> None:
     assert get_crack_growth is calc_crack_growth
     assert damage.calc_crack_growth is calc_crack_growth
     assert damage.get_crack_growth is calc_crack_growth
+
+
+@pytest.mark.parametrize(
+    "geometry, curve, message",
+    [
+        (object(), ParisCurve(3.0, 1e-10), "supported crack geometry"),
+        (CenterThroughCrack(50.0, 5.0), SNCurve(3.0, 12.0), "ParisCurve"),
+    ],
+)
+def test_crack_growth_rejects_unsupported_inputs(
+    geometry: object, curve: object, message: str
+) -> None:
+    with pytest.raises(TypeError, match=message):
+        calc_crack_growth(
+            geometry,
+            curve,
+            [LoadBlock(0.0, 50.0, 10.0)],
+            max_cycle_step=1.0,
+            length_tolerance=1e-6,
+            cycle_tolerance=1e-4,
+            max_trials=20,
+        )
+
+
+def test_geometry_plot_rejects_mismatched_growth_history() -> None:
+    crack = CenterThroughCrack(50.0, 5.0)
+    history = (GrowthPoint(0.0, (6.0,), (0.0,), (50.0,), 0),)
+    with pytest.raises(ValueError, match="initial crack dimensions"):
+        crack.plot(result=GrowthResult(history, "spectrum_exhausted"))
 
 
 def test_center_crack_finite_width_reference():
@@ -462,6 +493,21 @@ def test_sc11_single_bore_crack_matches_published_curve() -> None:
     )
 
 
+def test_sc11_single_crack_plot_preserves_the_front_coordinates() -> None:
+    crack = HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 1)
+    fig, ax = crack.plot()
+    try:
+        coordinates = ax.lines[-1].get_xydata()
+        assert np.isfinite(coordinates).all()
+        np.testing.assert_allclose(
+            coordinates[[0, len(coordinates) // 2, -1]],
+            [[6.0, -2.5], [8.2, 0.0], [6.0, 2.5]],
+            atol=1e-12,
+        )
+    finally:
+        plt.close(fig)
+
+
 @pytest.mark.parametrize(
     "crack",
     [
@@ -807,6 +853,17 @@ def test_budget_and_initial_toughness():
     )
     assert immediate.termination == "toughness"
     assert immediate.final_cycles == 0
+    fig, ax = immediate.plot()
+    try:
+        assert not ax.has_data()
+        assert ax.get_title() == "No accepted crack states"
+        (line,) = ax.plot([0, 1], [5, 5.1])
+        ax.set_title("Existing calculation")
+        assert immediate.plot(ax=ax) == (fig, ax)
+        assert list(ax.lines) == [line]
+        assert ax.get_title() == "Existing calculation"
+    finally:
+        plt.close(fig)
 
 
 def test_center_crack_life_against_separated_integral():
