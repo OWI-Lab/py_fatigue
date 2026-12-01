@@ -64,7 +64,7 @@ limits. A NASFLA case code identifies the geometry and loading family.
 | SC07, round-bar surface crack | Forman and Shivakumar's tension factor for a circular crack front. [Original study](https://doi.org/10.1520/STP17388S) · [AFGROW Handbook, Table 11.3.13](https://www.afgrow.net/applications/DTDHandbook/Sections/page11_3.aspx) |
 | SC08, rolled-bolt-thread crack | Mettu et al., §5, Fig. 2 and Table 2. Use the minor diameter for the reference stress and interpolate the circular-front tension column. [NLR-TP-99313](https://reports.nlr.nl/server/api/core/bitstreams/e8e307d8-250e-4aa5-a89b-baa9ba94e62d/content#page=9) |
 | SC11, cracks at a centered hole | Newman and Raju's tension factors at the radial and bore tips. [NASA TM-85793, Eqs. 53–64 and Table 1](https://ntrs.nasa.gov/api/citations/19840015857/downloads/19840015857.pdf#page=18) |
-| Geometry definitions and net-section stress | The SwRI case catalogue defines the crack shapes and stresses. Appendix B of the NASGRO 3.0 manual supplies the net-section formulation for TC01, TC02 and SC01. [SwRI NASFLA catalogue](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf) |
+| Geometry definitions and net-section stress | The [geometry reference](../guide/crack-propagation/geometries/index.md) gives crack shapes, loads, equations, and coefficient tables. The [net-section stress reference](../../api/damage/crack-growth.md#net-section-stress) gives the diagnostic and the yield and flow stress checks. [SwRI NASFLA catalogue](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf) |
 
 ### Comparison cases
 
