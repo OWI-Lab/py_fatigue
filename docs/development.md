@@ -1,5 +1,18 @@
 # Development guidelines
 
+## Contribute or get help
+
+- To contribute, fork the repository, make your change on a branch, and open
+  a pull request against `develop`. Describe the change and include the checks
+  you ran. For a substantial change, start a discussion before implementing it.
+- To report a bug, use the bug report template in [GitHub Issues](https://github.com/OWI-Lab/py_fatigue/issues/new/choose).
+  Include your Py-Fatigue and Python versions, the expected behavior, and a
+  minimal example that reproduces the problem.
+- For help using Py-Fatigue or choosing a workflow, ask in
+  [GitHub Discussions](https://github.com/OWI-Lab/py_fatigue/discussions).
+
+## Development practices
+
 Read the [architecture](architecture.md) before changing an analysis
 boundary. Keep Python and MCP callers on the public fatigue API.
 Numerical changes should have reference or regression evidence for the

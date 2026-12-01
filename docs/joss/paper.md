@@ -101,8 +101,8 @@ independently and check rainflow results against the previous implementation.
 # Research impact statement
 
 The worked examples use self-contained inputs. In a synthetic stress
-history, counting two windows independently gives 31.92% less Miner
-damage than counting the whole record. Recounting the retained turning
+history, counting two windows independently can give significantly less
+Miner damage than counting the whole record. Recounting the retained turning
 points recovers the whole-record result.
 A stress–life example compares linear and nonlinear damage when the same
 blocks are applied in ascending and descending stress order.
@@ -128,15 +128,16 @@ and predicted tower bending moments on the TetraSpar floating wind turbine.
 
 OpenAI Codex (GPT-6) assisted with the Numba-to-Rust migration, code
 documentation, unit tests, feature-parity tests against Numba, and the
-documentation website redesign. Codex also drafted and checked the
-manuscript and compiled the PDF. Pietro D'Antuono made the architectural
-decisions and reviewed, edited and validated the AI-assisted software and
-documentation. He prepared the integration tests and usage examples, revised
-the manuscript, assembled the bibliography and configured the PDF workflow.
+documentation website redesign. Codex also checked the manuscript and
+compiled the PDF. Pietro D'Antuono made the architectural decisions and
+reviewed, edited and validated the AI-assisted software and documentation.
+He prepared the integration tests and usage examples, drafted the manuscript,
+assembled the bibliography and configured the PDF workflow.
 
 # Acknowledgements
 
 Belgium's Federal Public Service Economy funded the original development of
-Py-Fatigue through the Energy Transition Fund and the [MAXWind project](https://www.owi-lab.be/projects/maxwind).
+Py-Fatigue through the Energy Transition Fund and the
+[MAXWind project](https://www.owi-lab.be/projects/maxwind).
 
 # References
