@@ -1047,6 +1047,13 @@ body:has(.home-intro) :is(.md-header__topic:nth-child(2), .md-sidebar-button__wr
   max-width: 630px;
 }
 .handbook-geometry-detail img { width: 100%; }
+.md-typeset .geometry-coefficients table:not([class]) :is(th, td) {
+  min-width: 0;
+  padding: 0.35rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
 [data-md-color-scheme="slate"] :is(
   .handbook-schematics img, .handbook-geometry-detail img,
   img[src*="/_img/handbook/"]

@@ -17,7 +17,7 @@ case.
 | --- | --- |
 | <span id="tc01"></span>[TC01](tc01.md) `CenterThroughCrack` | Centered plate through crack, using half-length $a$ and half-width $b$. Remote tension with $Y=\sqrt{\sec(\pi a/(2b))}$ and $0<a/b\le0.8$. Published life comparison. |
 | <span id="tc02"></span>[TC02](tc02.md) `EdgeThroughCrack` | Edge-to-tip length $a$, full width $W$. Tada's finite-width uniform-tension factor through $a/W=0.8$, checked against NASA elastic strip factors. |
-| <span id="tc03"></span>[TC03](tc03.md) `OffsetHoleThroughCrack` | Single radial through crack from an offset circular hole under remote tension. Uses the NASGRO 3 finite-width table. |
+| <span id="tc03"></span>[TC03](tc03.md) `OffsetHoleThroughCrack` | Single radial through crack from an unloaded, offset circular hole under remote tension. [Tension width correction](tc03.md#tension-width-correction). |
 | <span id="tc06"></span>[TC06](tc06.md) `SphereThroughCrack` | Mid-wall meridional arc half-length $a$, mid-wall radius $r$, wall $t<2r$. Opening membrane stress and $Y=(1+3\lambda^{1.9})^{0.4}$, $\lambda=a/\sqrt{rt}\le3$, $a/r<\pi$. Verified against the printed FLAGRO equation. |
 | <span id="tc07"></span>[TC07](tc07.md) `AxialCylinderThroughCrack` | Axial half-length $a$, mid-wall radius $r$ and wall $t<2r$. Hoop membrane stress and $Y=\sqrt{1+0.52\lambda+(1.29-0.074\lambda)\lambda^2}$ for $\lambda\le10$. Verified against the printed FLAGRO equation. |
 | <span id="tc08"></span>[TC08](tc08.md) `CircumferentialCylinderThroughCrack` | Mid-wall arc, radius, wall, axial length and Poisson ratio. Forman–Sanders axial membrane-tension correction with $2c/r<270^\circ$, $r/t\ge10$ and length $\ge2r\sqrt{r/t}$, with $-1<\nu<0.5$. Compared with shell finite-element factors. |

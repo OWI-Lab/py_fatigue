@@ -20,7 +20,7 @@ maps each class to its module.
 | --- | --- |
 | `CenterThroughCrack(half_width, half_length)` | [TC01](../../user/guide/crack-propagation/geometries/tc01.md) symmetric center crack. Its `stress_intensity(stress)` method returns one opening-mode intensity. Both dimensions are half-dimensions. |
 | `EdgeThroughCrack(width, length)` | [TC02](../../user/guide/crack-propagation/geometries/tc02.md) single edge crack. Give the full plate width and the distance from the edge to the tip. Its `stress_intensity(stress)` method returns one opening-mode intensity. |
-| `OffsetHoleThroughCrack(width, hole_diameter, edge_distance, length)` | [TC03](../../user/guide/crack-propagation/geometries/tc03.md) Single radial through crack from an offset circular hole under remote tension. Uses the NASGRO 3 finite-width table. |
+| `OffsetHoleThroughCrack(width, hole_diameter, edge_distance, length)` | [TC03](../../user/guide/crack-propagation/geometries/tc03.md) single radial through crack from an unloaded, offset circular hole under remote tension. See the [tension width correction](../../user/guide/crack-propagation/geometries/tc03.md#tension-width-correction) for the coefficient grid. |
 | `SphereThroughCrack(mean_radius, thickness, half_length)` | [TC06](../../user/guide/crack-propagation/geometries/tc06.md) through-wall arc on a great circle. The half-length follows the mid-wall arc. |
 | `AxialCylinderThroughCrack(mean_radius, thickness, half_length)` | [TC07](../../user/guide/crack-propagation/geometries/tc07.md) longitudinal through-wall crack. Use hoop membrane stress to open the crack. |
 | `CircumferentialCylinderThroughCrack(mean_radius, thickness, half_length, length, poisson)` | [TC08](../../user/guide/crack-propagation/geometries/tc08.md) through-wall arc in a thin cylinder. The half-length follows the mid-wall arc and `length` is the full axial cylinder length. Use axial membrane stress. |
@@ -73,20 +73,21 @@ remain outside this implementation. [NASFLA geometry, Fig. 2.2.6](https://www.sw
 
 ## Surface cracks in pipes, bars, threads and plate holes
 
-**SC05** uses the external-crack, axial-tension factors from Raju and
-Newman's Table 1, with linear interpolation along each table axis.
-Supply gross-section axial stress in MPa. With pipe inner radius `R`,
-thickness `t`, radial depth `a` and outer arc half-length `c`, the
-table spans `1 ≤ R/t ≤ 10`, `0.2 ≤ a/t ≤ 0.8`, and
-`0.6 ≤ a/c ≤ 1`. For internal cracks, the same grid uses the uniform-loading
-factors from NASA TM-111707 Table 9 and the inner arc half-length.
-[NASA TM-111707](https://ntrs.nasa.gov/citations/19960038141) · [NASA TM-87594, Table 1](https://ntrs.nasa.gov/api/citations/19850027111/downloads/19850027111.pdf#page=18)
+**SC05** takes gross-section axial stress in MPa and measures the arc
+half-length `c` along the cracked wall. Both branches use the same grid
+and interpolate linearly along each axis. The equations use different
+normalizations for the two walls. See the
+[internal tension coefficients](../../user/guide/crack-propagation/geometries/sc05.md#internal-tension-coefficient-table)
+and [external tension coefficients](../../user/guide/crack-propagation/geometries/sc05.md#external-tension-coefficient-table).
+
+**SC06** takes uniform gross-section axial stress in MPa and advances a
+constant-depth crack around the whole inner or outer circumference.
+See the [annular crack equations and tables](../../user/guide/crack-propagation/geometries/sc06.md#tension-coefficient-tables).
 
 **SC07** uses the Forman–Shivakumar round-bar tension factor for
 `0 < depth < diameter / 2`. The solver advances the deepest point and
 the plot constructs the circular front from depth. This case supports
-remote tension. Bending and the Appendix B net-section calculation
-remain outside this implementation. [Handbook, Table 11.3.13](https://www.afgrow.net/applications/DTDHandbook/Sections/page11_3.aspx)
+remote tension. [Handbook, Table 11.3.13](https://www.afgrow.net/applications/DTDHandbook/Sections/page11_3.aspx)
 · [NASFLA Fig. 2.2.52](https://www.swri.org/sites/default/files/industries/k-solutions-nasgro-manual.pdf#page=41)
 
 **SC08** covers a thumbnail at first contact in a rolled aerospace bolt
@@ -110,21 +111,32 @@ The public `depth` is the radial distance into the ligament and
 `(hole_diameter + 2·depth)/width < 0.5`.
 [NASA TM-85793, Eqs. 53–64 and Table 1](https://ntrs.nasa.gov/api/citations/19840015857/downloads/19840015857.pdf#page=18)
 
-These additions cover axial or remote tension. Machined SC08 threads,
-SC11 pin bearing, and bending need their own load
-and geometry treatments. Growth stops when the crack leaves the
-supported domain. The last accepted profile is available without
-a through-crack transition.
+Each geometry accepts the opening load defined on its case page.
+Machined SC08 threads, SC11 pin bearing, and independent bending loads
+need separate geometry or load models. Growth stops at the supported
+domain boundary and returns the last accepted profile.
 
 ### Net-section stress
 
 For TC01, TC02 and SC01, `geometry.net_section_stress(stress)` returns
-the Appendix B net-section stress in MPa under the supplied nonnegative
-membrane stress. TC02 and SC01 include bending caused by the shift in the
-net-section centroid. This method reports a diagnostic. The propagation
-solver evaluates stress intensity from the applied gross-section stress
-and the geometry solution. The Appendix B yield and flow checks require
-separate material inputs.
+the peak net-section stress $S_n$ in MPa from the applied, nonnegative
+gross-section membrane stress. The axial contribution is $P/A_{\rm net}$,
+where $P$ is the tensile force and $A_{\rm net}$ is the uncracked area.
+TC02 and SC01 also have a bending contribution $My/I$. The moment $M$
+comes from the offset between the load axis and the remaining section
+centroid. The case determines the evaluation distance $y$ and the
+second moment of area $I$. See the complete equations for
+[TC01](../../user/guide/crack-propagation/geometries/tc01.md#net-section-stress),
+[TC02](../../user/guide/crack-propagation/geometries/tc02.md#net-section-stress)
+and [SC01](../../user/guide/crack-propagation/geometries/sc01.md#net-section-stress).
+
+NASGRO 3 Appendix B compares $S_n$ with the material yield strength
+$S_y$ and the flow stress $S_{\rm flow}=(S_y+S_u)/2$, where $S_u$ is
+the ultimate tensile strength. It warns when $S_n$ exceeds $S_y$ and
+stops life calculations when $S_n$ exceeds $S_{\rm flow}$. To apply
+these checks in Py-Fatigue, compare the diagnostic with the material
+strengths in your analysis. The propagation solver uses the applied
+gross-section stress in its stress-intensity and toughness checks.
 
 ## Schematic export
 
