@@ -1,11 +1,12 @@
 ---
-title: Py-Fatigue for fatigue damage assessment and crack growth prediction
+title: "Py-Fatigue: A Python–Rust library for computational fatigue analysis and crack growth prediction"
 tags:
   - Python
+  - Rust
   - fatigue
   - rainflow counting
+  - stress–life analysis
   - crack growth
-  - structural health monitoring
 authors:
   - name: Pietro D'Antuono
     orcid: 0000-0002-3198-3789
@@ -27,29 +28,32 @@ bibliography: paper.bib
 
 # Summary
 
-Repeated loading can damage a structure and extend small cracks even when
-individual loads are well below what would cause immediate failure. Py-Fatigue
-is an open-source Python package that turns measured or simulated stress
-histories into estimates of accumulated fatigue damage. Given an initial
-crack, it can also estimate how the crack grows under a sequence of loads.
-The software was developed for offshore wind turbine monitoring, where
-sensors can record years of data.
+Repeated loading can damage components even when each load is too small
+to cause immediate failure. Py-Fatigue is an open-source library for
+studying this process with measured or simulated stresses. It identifies
+and counts cycles in a changing stress history and estimates the damage
+those cycles accumulate. When the initial size of a crack is known, it
+can also estimate how the crack grows under a specified load sequence.
+Researchers can compare material models and loading scenarios for
+components such as tubes, plates and round bars.
 
 # Statement of need
 
-Offshore wind monitoring systems commonly store measurements in ten-minute
-windows. A stress excursion can begin in one window and end several windows
-later. For example, a change in wind direction can shift the average bending
-stress over much longer periods. Counting the windows separately can therefore
-change the range and frequency of the counted cycles. Rare large excursions
-matter because their estimated damage increases nonlinearly with stress
-range [@marsh2016; @sadeghi2023].
+Fatigue studies often start from variable-amplitude loads measured in
+service or generated in simulations. Cycle counting reduces a sampled
+stress history to the stress ranges, mean stresses and counts used in
+stress–life analysis. That analysis uses an S–N curve, which relates
+stress range to cycles to failure. A crack-growth study also needs an
+initial flaw, a geometry and the order of loading. For example, changing
+the order while keeping the same cycle counts can change the outcome of
+a sequence-dependent model. Py-Fatigue exposes these inputs and results
+so researchers can vary them and trace their effect on the predictions.
 
-A curve relating stress range to cycles to failure (an S–N curve) supports
-estimates of accumulated damage. An initial defect and ordered loads
-support estimates of crack growth. Py-Fatigue exposes cycle counts,
-material inputs and crack histories so researchers can inspect how changes
-in the model or the loads affect the results.
+Long histories are often stored or processed in windows. An excursion
+can span several windows, so counting windows independently can change
+the estimated damage. This matters when rare, large excursions contribute
+disproportionately to damage [@marsh2016]. Offshore wind monitoring,
+where ten-minute records are common, is a documented example [@sadeghi2023].
 
 # State of the field
 
@@ -57,12 +61,11 @@ The Python package `rainflow` extracts and counts cycles according to ASTM
 E1049-85 [@janiszewski2023; @astm2017]. Bosch Research's pyLife offers
 incremental rainflow counting and a broader set of component fatigue
 methods, including S–N analysis and methods based on the FKM guideline
-[@bosch2026]. Py-Fatigue was designed for independently processed monitoring
-windows whose summaries can be stored, reloaded and combined over a period
-selected later. Combining those summaries requires a data representation
-that carries boundary information from counting to damage estimation.
-Py-Fatigue implements these pieces together so each monitoring study can
-reuse the representation and its aggregation rules.
+[@bosch2026]. Py-Fatigue combines cycle counting, stress–life damage and
+crack propagation in one scriptable library. Its cycle summaries can be
+stored independently and combined over periods chosen later. Supporting
+that workflow required defining both the stored boundary information and
+how to use it when combining summaries for damage estimation.
 
 For fracture mechanics, the licensed NASGRO suite provides extensive
 geometry and material libraries as well as load-interaction models
@@ -72,63 +75,61 @@ with material parameters supplied by the researcher.
 
 # Software design
 
-Py-Fatigue stores rainflow cycle counts by stress range and mean stress
-together with the ordered turning points left at the ends of each window.
-The counts can be serialized as sparse histograms with large outlying
-cycles retained separately. Joining consecutive windows replaces their
-original half cycles with cycles counted from the combined turning
-points. Storing those points allows repeated aggregations without rereading
-the raw samples. The recorded cycle means let researchers compare mean-stress
-corrections before estimating damage with the Palmgren–Miner rule
-[@miner1945] or a nonlinear accumulation model.
+Py-Fatigue stores rainflow counts by stress range and mean stress, along
+with the turning points left after counting each window. Sparse histograms
+keep large outlying cycles separately. Recounting the joined turning points
+replaces the windows' original half cycles without rereading raw samples.
+The recorded means support mean-stress corrections before Palmgren–Miner
+damage estimation [@miner1945]. Ordered blocks also allow comparisons of
+linear and nonlinear damage models.
 
-Crack propagation uses ordered load blocks because a histogram cannot
-recover the chronology of loading. Each block gives minimum and maximum
-stress and a cycle count. A single adaptive solver advances the crack using
-the chosen geometry's stress intensity and the chosen material law. The
-available laws include Paris, piecewise Paris, Walker and NASGRO
-[@paris1963; @walker1970; @mettu1999]. Keeping the geometry and material
-law separate lets researchers compare models with the same loads and
-integration settings. The solver records the crack's evolution and
-distinguishes between exhausting the supplied loads, reaching a toughness
-limit and leaving the documented domain of a geometry solution.
+Crack propagation requires the load order that a histogram discards. Each
+block gives minimum and maximum stress and a cycle count. An adaptive
+solver advances the crack using stress intensities from the geometry and
+a material law. Available laws include Paris, piecewise Paris, Walker
+and NASGRO [@paris1963; @walker1970; @mettu1999]. Separating geometry
+and material lets researchers compare models under identical loads and
+integration settings. The solver logs the crack history and reports
+whether it stopped at the end of loading, at a toughness limit or at the
+boundary of a geometry solution's domain.
 
 Version 3.1.0 ships Rust kernels for rainflow counting and crack growth in
-Python wheels. The kernels can be tested independently of their Python
-bindings. Regression tests compare the native rainflow results with the
-previous implementation. Python handles array and table interfaces,
-serialization and plotting.
+Python wheels. Python provides the public interface, array and table
+operations, serialization and plotting. Tests exercise the Rust kernels
+independently and check rainflow results against the previous implementation.
 
 # Research impact statement
 
-Earlier versions were described in the Open-source Scientific Computing in
-Structural Dynamics proceedings [@dantuono2023; @mujtaba2025]. @sadeghi2023
-used Py-Fatigue to quantify low-frequency fatigue in offshore turbine
-foundations. For the site studied and an S–N slope of five, low-frequency
-cycles contributed up to 65% of the estimated fatigue damage. Independently,
-@mccauley2026 used Py-Fatigue to compare fatigue damage computed from
-measured and predicted tower bending moments on the TetraSpar floating wind
-turbine demonstrator.
+The worked examples use self-contained inputs. In a synthetic stress
+history, counting two windows independently gives 31.92% less Miner
+damage than counting the whole record. Recounting the retained turning
+points recovers the whole-record result.
+A stress–life example compares linear and nonlinear damage when the same
+blocks are applied in ascending and descending stress order.
+[Cycle-counting example](https://py-fatigue.dev/3.1.0/user/guide/cycle-counting/examples.html#residual-concatenation) ·
+[Stress–life example](https://py-fatigue.dev/3.1.0/user/guide/stress-life/nonlinear-damage/index.html#worked-example)
 
-The [cycle-counting examples](https://py-fatigue.dev/3.1.0/user/guide/cycle-counting/examples.html#residual-concatenation)
-reproduce the effect of a window boundary without requiring access to
-monitoring data. In one synthetic history, counting two windows independently
-gives 31.92% less Miner damage than counting the entire record. Recounting the
-retained turning points recovers the whole-record damage for that example.
 A center-crack regression matches a published constant-amplitude life
 prediction for 7075-T6 aluminium within 0.3% [@zivojinovic2011]. A
 surface-crack regression using the reported fixed-ratio Walker law
 matches four pre-breakthrough depth estimates for NASA/FLAGRO specimen
-5576 within 0.01 in [@stallworth1989]. See the
-[crack-growth reference](https://py-fatigue.dev/3.1.0/api/damage/crack-growth.html#scope-of-validation)
-for the benchmark conditions and the scope of each comparison.
+5576 within 0.01 in [@stallworth1989].
+[Crack-growth benchmark conditions](https://py-fatigue.dev/3.1.0/api/damage/crack-growth.html#scope-of-validation)
+
+Earlier versions were described at Open-source Scientific Computing in
+Structural Dynamics [@dantuono2023; @mujtaba2025]. @sadeghi2023 used
+Py-Fatigue to quantify low-frequency fatigue in offshore turbine
+foundations. For the site studied and an S–N slope of five, low-frequency
+cycles contributed up to 65% of estimated damage. Independently,
+@mccauley2026 used the package to compare fatigue damage from measured
+and predicted tower bending moments on the TetraSpar floating wind turbine.
 
 # AI usage disclosure
 
-OpenAI Codex (GPT-6) drafted the manuscript, compiled the bibliography
-and configured the PDF workflow. Codex checked the technical claims
-against the cited sources, release documentation and regression tests,
-and compiled the PDF with the Open Journals renderer.
+OpenAI Codex (GPT-6) drafted and revised the manuscript, assembled the
+bibliography and configured the PDF workflow. Codex checked claims against
+cited sources, release documentation and regression tests, then built the
+draft with the Open Journals renderer.
 
 <!-- Before submission, record any earlier AI use in software or documentation
 and add the authors' verification of the AI-assisted work after review. -->
