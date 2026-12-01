@@ -17,11 +17,15 @@ case.
 | --- | --- |
 | <span id="tc01"></span>[TC01](tc01.md) `CenterThroughCrack` | Centered plate through crack, using half-length $a$ and half-width $b$. Remote tension with $Y=\sqrt{\sec(\pi a/(2b))}$ and $0<a/b\le0.8$. Published life comparison. |
 | <span id="tc02"></span>[TC02](tc02.md) `EdgeThroughCrack` | Edge-to-tip length $a$, full width $W$. Tada's finite-width uniform-tension factor through $a/W=0.8$, checked against NASA elastic strip factors. |
+| <span id="tc03"></span>[TC03](tc03.md) `OffsetHoleThroughCrack` | Single radial through crack from an offset circular hole under remote tension. Uses the NASGRO 3 finite-width table. |
 | <span id="tc06"></span>[TC06](tc06.md) `SphereThroughCrack` | Mid-wall meridional arc half-length $a$, mid-wall radius $r$, wall $t<2r$. Opening membrane stress and $Y=(1+3\lambda^{1.9})^{0.4}$, $\lambda=a/\sqrt{rt}\le3$, $a/r<\pi$. Verified against the printed FLAGRO equation. |
 | <span id="tc07"></span>[TC07](tc07.md) `AxialCylinderThroughCrack` | Axial half-length $a$, mid-wall radius $r$ and wall $t<2r$. Hoop membrane stress and $Y=\sqrt{1+0.52\lambda+(1.29-0.074\lambda)\lambda^2}$ for $\lambda\le10$. Verified against the printed FLAGRO equation. |
 | <span id="tc08"></span>[TC08](tc08.md) `CircumferentialCylinderThroughCrack` | Mid-wall arc, radius, wall, axial length and Poisson ratio. Forman–Sanders axial membrane-tension correction with $2c/r<270^\circ$, $r/t\ge10$ and length $\ge2r\sqrt{r/t}$, with $-1<\nu<0.5$. Compared with shell finite-element factors. |
 | <span id="sc01"></span>[SC01](sc01.md) `SemiEllipticalSurfaceCrack` | Plate depth $a$, surface half-length $c$, half-width $b$ and thickness $t$. Newman–Raju tension, with $a/c\le1.2$, $a/t\le0.8$, $c/b<0.5$ and two front points. Published pre-breakthrough shape and depth comparisons. |
+| <span id="sc02"></span>[SC02](sc02.md) `PlateSurfaceCrackWithStressProfile` | Semi-elliptical plate crack with a proportional cubic stress profile through the thickness. Two-tip weight function. |
+| <span id="sc04"></span>[SC04](sc04.md) `AxialCylinderSurfaceCrack` | Axial surface crack on either pipe wall under internal pressure. Two-tip weight function with the Lamé hoop stress. |
 | <span id="sc05"></span>[SC05](sc05.md) `CircumferentialCylinderSurfaceCrack` | Internal or external pipe crack with radial depth $a$, wall arc half-length $c$, inner radius $r$ and wall $t$. Axial tension and trilinear interpolation of the Raju–Newman factors at deepest and surface tips. $1\le r/t\le10$, $0.2\le a/t\le0.8$, $0.6\le a/c\le1$. Verified at table points and at an interpolated midpoint. |
+| <span id="sc06"></span>[SC06](sc06.md) `AnnularCylinderSurfaceCrack` | Full circumferential inner- or outer-wall crack of constant depth. One intensity under uniform axial tension. |
 | <span id="sc07"></span>[SC07](sc07.md) `RoundBarSurfaceCrack` | Circular front meeting the surface orthogonally in a bar of diameter $D$. Forman–Shivakumar remote tension, deepest tip, $0<a<D/2$. Published K comparison and three historical FNK life comparisons. |
 | <span id="sc08"></span>[SC08](sc08.md) `RolledBoltThreadSurfaceCrack` | Rolled thread with major and minor diameters. A thumbnail with $a/c=1$, $0<a/d\le0.5$. Interpolate the tension factor and use nominal stress on the minor diameter $d$. Verified against the published table. |
 | <span id="sc11"></span>[SC11](sc11.md) `HoleBoreSurfaceCrack` | Centered plate hole with full width and thickness, hole diameter $d$, radial depth $a$, bore half-length $c$, and one or two symmetric cracks. Newman–Raju bore factors for gross-section remote tension. $0.2\le c/a\le2$, $c<t/2$, $0.5\le d/t\le2$, $(d+2a)/W<0.5$. Published factor comparisons. |
@@ -74,6 +78,10 @@ full case equations and a larger figure.
 
     [![Edge-cracked plate with width and crack length](../../../../_static/_img/geometry/tc02-plate-edge.svg)](tc02.md)
 
+- [TC03 · Through crack from a plate hole](tc03.md)
+
+    [![Through crack from a plate hole](../../../../_static/_img/geometry/tc03-offset-hole.svg)](tc03.md)
+
 - [TC06 · Sphere](tc06.md)
 
     [![Hollow sphere and shell section with a meridional crack arc](../../../../_static/_img/geometry/tc06-sphere.svg)](tc06.md)
@@ -90,9 +98,21 @@ full case equations and a larger figure.
 
     [![Plate with a semi-elliptical crack and depth, width, and thickness dimensions](../../../../_static/_img/geometry/sc01-plate.svg)](sc01.md)
 
+- [SC02 · Plate surface crack under a stress gradient](sc02.md)
+
+    [![Plate surface crack under a stress gradient](../../../../_static/_img/geometry/sc02-plate-profile.svg)](sc02.md)
+
+- [SC04 · Axial surface crack in a pressurised pipe](sc04.md)
+
+    [![Axial surface crack in a pressurised pipe](../../../../_static/_img/geometry/sc04-axial-pipe.svg)](sc04.md)
+
 - [SC05 · Internal circumferential pipe crack](sc05.md)
 
     [![Pipe and annular section with an internal circumferential surface crack](../../../../_static/_img/geometry/sc05-cylinder-internal.svg)](sc05.md)
+
+- [SC06 · Full circumferential pipe crack](sc06.md)
+
+    [![Full circumferential pipe crack](../../../../_static/_img/geometry/sc06-annular-pipe.svg)](sc06.md)
 
 - [SC05 · External circumferential pipe crack](sc05.md)
 
@@ -138,9 +158,9 @@ fig.savefig(svg, format="svg", bbox_inches="tight")
 Match each schematic tab with its load definition and validity range
 before using it in a calculation.
 
-- Through cracks · [TC01](tc01.md), [TC02](tc02.md),
+- Through cracks · [TC01](tc01.md), [TC02](tc02.md), [TC03](tc03.md),
   [TC06](tc06.md), [TC07](tc07.md), [TC08](tc08.md).
-- Surface cracks · [SC01](sc01.md), [SC05](sc05.md),
+- Surface cracks · [SC01](sc01.md), [SC02](sc02.md), [SC04](sc04.md), [SC05](sc05.md), [SC06](sc06.md),
   [SC07](sc07.md), [SC08](sc08.md), [SC11](sc11.md).
 
 <iframe class="docs-notebook" src="../../../../notebooks/plate-stress-intensity.html" title="Stress intensity and SVG schematics by geometry" loading="lazy"></iframe>

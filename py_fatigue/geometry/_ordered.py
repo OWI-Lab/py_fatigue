@@ -19,7 +19,12 @@ if TYPE_CHECKING:
     from ..crack_growth import GrowthResult
 
 GeometryState = tuple[
-    tuple[str, float, float | None, tuple[float, float] | None],
+    tuple[
+        str,
+        float,
+        float | None,
+        tuple[float, float] | tuple[float, float, float, float] | None,
+    ],
     tuple[float, float],
     tuple[str, ...],
 ]

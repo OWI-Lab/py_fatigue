@@ -46,7 +46,14 @@ const INTERNAL_PIPE_TENSION: [[[[f64; 2]; 3]; 4]; 3] = [
     ],
 ];
 
-fn interpolation_cell(axis: &[f64], value: f64) -> Option<(usize, f64)> {
+pub(super) fn interpolation_cell(axis: &[f64], value: f64) -> Option<(usize, f64)> {
+    let first = *axis.first()?;
+    let last = *axis.last()?;
+    if !value.is_finite() || !(first.next_down()..=last.next_up()).contains(&value) {
+        return None;
+    }
+    // Ratios formed from physical dimensions can round one ULP past a node.
+    let value = value.clamp(first, last);
     axis.windows(2).enumerate().find_map(|(index, cell)| {
         let lo = cell[0];
         let hi = cell[1];
@@ -56,7 +63,7 @@ fn interpolation_cell(axis: &[f64], value: f64) -> Option<(usize, f64)> {
     })
 }
 
-fn interpolate(lower: f64, upper: f64, fraction: f64) -> f64 {
+pub(super) fn interpolate(lower: f64, upper: f64, fraction: f64) -> f64 {
     lower + fraction * (upper - lower)
 }
 

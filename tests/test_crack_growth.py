@@ -3,12 +3,15 @@
 from dataclasses import replace
 import math
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
 from py_fatigue import CycleCount, SNCurve
 from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
 from py_fatigue.geometry.cylinder import (
+    AnnularCylinderSurfaceCrack,
+    AxialCylinderSurfaceCrack,
     AxialCylinderThroughCrack,
     CircumferentialCylinderSurfaceCrack,
     CircumferentialCylinderThroughCrack,
@@ -18,6 +21,8 @@ from py_fatigue.geometry.plate import (
     CenterThroughCrack,
     EdgeThroughCrack,
     HoleBoreSurfaceCrack,
+    OffsetHoleThroughCrack,
+    PlateSurfaceCrackWithStressProfile,
     SemiEllipticalSurfaceCrack,
 )
 from py_fatigue.geometry.sphere import SphereThroughCrack
@@ -268,6 +273,111 @@ def test_tc01_life_against_published_nasgro_run() -> None:
     assert result.history[-1].sizes[0] / inch == pytest.approx(3.850, rel=0.003)
 
 
+def test_tc03_offset_hole_tension() -> None:
+    """Check Appendix C Table C1 and the infinite-plate polynomial."""
+    crack = OffsetHoleThroughCrack(100.0, 30.0, 50.0, 17.5)
+    z = 6 / 13
+    base = 0.7071 + 0.7548 * z + 0.3415 * z**2 + 0.642 * z**3 + 0.9196 * z**4
+    expected = 1.309 * base * math.sqrt(math.pi * 17.5)
+    assert crack.stress_intensity(1.0) == pytest.approx(expected)
+    with pytest.raises(ValueError):
+        replace(crack, length=35.0).stress_intensity(1.0)
+
+
+@pytest.mark.parametrize(
+    "profile, reference",
+    [
+        ((1.0, 0.0, 0.0, 0.0), (1.2442, 0.9456)),
+        ((1.0, -2.0, 0.0, 0.0), (0.5170, 0.7856)),
+    ],
+)
+def test_sc02_reproduces_reference_loads(
+    profile: tuple[float, float, float, float], reference: tuple[float, float]
+) -> None:
+    """Check Appendix C Tables C8 and C9 at the same geometry."""
+    crack = PlateSurfaceCrackWithStressProfile(125.0, 10.0, 5.0, 12.5, profile)
+    q = 1 + 1.464 * 0.4**1.65
+    scale = 45.0 * math.sqrt(math.pi * 5.0 / q)
+    assert crack.stress_intensity(45.0) == pytest.approx(
+        [scale * coefficient for coefficient in reference], rel=1e-12
+    )
+
+
+def test_sc04_internal_pressure_against_rajus_finite_element_plot() -> None:
+    """Check the two tip values in NASA TM-80073 Figure 3."""
+    crack = AxialCylinderSurfaceCrack(40.0, 10.0, 8.0, 8.0)
+    pressure = 2.0
+    reference_scale = pressure * 4.0 * math.sqrt(math.pi * 8.0 / 2.464)
+    factors = np.asarray(crack.stress_intensity(pressure)) / reference_scale
+    # The plotted points are read to roughly two decimal places. The
+    # source used a cubic pressure fit and here the full Lamé field is used.
+    assert factors == pytest.approx([1.33, 1.75], abs=0.05)
+
+
+@pytest.mark.parametrize(
+    "power, reference", [(2, (0.586, 0.088)), (3, (0.499, 0.046))]
+)
+def test_sc02_nonlinear_profile_against_wide_plate_fem(
+    power: int, reference: tuple[float, float]
+) -> None:
+    """Compare with the flat-plate rows in NASA TM-111707 Table 3."""
+    profile = (0.0, 0.0, float(power == 2), float(power == 3))
+    crack = PlateSurfaceCrackWithStressProfile(1e6, 10.0, 5.0, 5.0, profile)
+    scale = math.sqrt(math.pi * 5.0 / 2.464) * 0.5**power
+    factors = np.asarray(crack.stress_intensity(1.0)) / scale
+    # The independent finite-element rows were not used to fit the kernel.
+    assert factors == pytest.approx(reference, rel=0.05)
+
+
+@pytest.mark.parametrize("internal, reference", [(True, 1.076), (False, 0.536)])
+def test_sc06_annular_tension(internal: bool, reference: float) -> None:
+    """Check Appendix C Table C14/C15 and the different normalizations."""
+    crack = AnnularCylinderSurfaceCrack(20.0, 5.0, 2.5, internal=internal)
+    normalization = 1.0 if internal else 1 + 25 / 20
+    expected = 30.0 * math.sqrt(math.pi * 2.5 / 0.5) * reference * normalization
+    assert crack.stress_intensity(30.0) == pytest.approx(expected)
+    with pytest.raises(ValueError):
+        replace(crack, depth=4.8).stress_intensity(30.0)
+
+
+@pytest.mark.parametrize(
+    "crack",
+    [
+        OffsetHoleThroughCrack(100, 30, 50, 10),
+        PlateSurfaceCrackWithStressProfile(125, 10, 4, 6, (1, 0, 1, 0)),
+        AxialCylinderSurfaceCrack(40, 10, 4, 6),
+        AxialCylinderSurfaceCrack(40, 10, 4, 6, internal=False),
+        AnnularCylinderSurfaceCrack(20, 5, 2.5, internal=True),
+        AnnularCylinderSurfaceCrack(20, 5, 2.5),
+    ],
+)
+def test_new_catalogue_cases_grow_and_plot(crack) -> None:
+    """Run each geometry through the same load-history and plot API."""
+    load = LoadBlock(0.5, 2.0, 10.0)
+    result = simulate_crack_growth(
+        crack,
+        ParisCurve(2.0, 1e-9),
+        [load],
+        max_cycle_step=1.0,
+        length_tolerance=1e-7,
+        cycle_tolerance=1e-4,
+        max_trials=200,
+    )
+    assert result.termination == "spectrum_exhausted"
+    assert result.history[0].k_max == pytest.approx(
+        np.atleast_1d(crack.stress_intensity(load.maximum))
+    )
+    assert all(
+        final > initial
+        for initial, final in zip(
+            result.history[0].sizes, result.history[-1].sizes
+        )
+    )
+    fig, ax = crack.plot(result=result)
+    assert ax.lines
+    plt.close(fig)
+
+
 @pytest.mark.parametrize(
     "radius, depth, half_length, reference",
     [
@@ -293,6 +403,7 @@ def test_sc05_external_pipe_tension(
 @pytest.mark.parametrize(
     "radius, depth, half_length, reference",
     [
+        (20.0, 2.0, 2.0 / 0.6, (0.813, 0.703)),
         (20.0, 5.0, 6.25, (0.751, 0.752)),
         (40.0, 8.0, 8.0, (0.713, 0.827)),
         (30.0, 3.5, 5.0, (0.788125, 0.73775)),

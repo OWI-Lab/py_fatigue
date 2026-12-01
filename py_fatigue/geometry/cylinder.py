@@ -397,6 +397,143 @@ class RoundBarSurfaceCrack(OrderedCrackGeometry):
 
 
 @frozen_dataclass(frozen=True)
+class AxialCylinderSurfaceCrack(OrderedCrackGeometry):
+    """SC04 axial crack in a pipe under internal pressure.
+
+    Dimensions are in mm. Set `internal=False` for a dry crack on the
+    outer wall of the pressurised pipe. For an inner-wall crack, bore
+    pressure also acts on the crack faces.
+    """
+
+    inner_radius: float
+    thickness: float
+    depth: float
+    half_length: float
+    internal: bool = True
+
+    def _growth_state(self) -> GeometryState:
+        case = "SC04" if self.internal else "SC04-external"
+        return (
+            (case, self.inner_radius, self.thickness, None),
+            (self.depth, self.half_length),
+            ("Radial depth", "Axial half-length"),
+        )
+
+    def stress_intensity(self, pressure: float) -> tuple[float, float]:
+        """Return deepest and free-surface K from bore pressure in MPa."""
+        section, sizes, _ = self._growth_state()
+        depth, surface = plate_factors(section, sizes)
+        return pressure * depth, pressure * surface
+
+    def plot(
+        self,
+        fig: Figure | None = None,
+        ax: Axes | None = None,
+        *,
+        result: GrowthResult | None = None,
+    ) -> tuple[Figure, Axes]:
+        """Draw the axial plane through the pipe wall and crack front."""
+        self.stress_intensity(1.0)
+        final = final_profile((self.depth, self.half_length), result)
+        fig, ax = make_axes(fig, ax)
+        inner = self.inner_radius
+        outer = inner + self.thickness
+        wall = inner if self.internal else outer
+        direction = 1 if self.internal else -1
+        extent = 1.2 * max(self.half_length, final[1] if final else 0.0)
+        ax.plot([-extent, extent], [inner, inner], label="Inner wall")
+        ax.plot([-extent, extent], [outer, outer], label="Outer wall")
+        angle = np.linspace(0, np.pi, 101)
+        cosine, sine = np.cos(angle), np.sin(angle)
+        plot_profiles(
+            ax,
+            (self.half_length * cosine, wall + direction * self.depth * sine),
+            (
+                (final[1] * cosine, wall + direction * final[0] * sine)
+                if final
+                else None
+            ),
+            "Crack front",
+        )
+        ax.set(
+            xlabel="Axial position (mm)",
+            ylabel="Radius (mm)",
+            title="SC04 · Axial surface crack in a pressurised pipe",
+            aspect="equal",
+        )
+        ax.legend()
+        return fig, ax
+
+
+@frozen_dataclass(frozen=True)
+class AnnularCylinderSurfaceCrack(OrderedCrackGeometry):
+    """SC06 full circumferential crack under uniform axial tension.
+
+    Give the inner radius, wall thickness and radial crack depth in mm.
+    By default the crack starts at the outer wall. Set `internal=True`
+    for an inner-wall crack.
+    """
+
+    inner_radius: float
+    thickness: float
+    depth: float
+    internal: bool = False
+
+    def _growth_state(self) -> GeometryState:
+        case = "SC06-internal" if self.internal else "SC06"
+        return (
+            (case, self.inner_radius, self.thickness, None),
+            (self.depth, 0.0),
+            ("Radial depth",),
+        )
+
+    def stress_intensity(self, stress: float) -> float:
+        """Return the intensity around the front in MPa sqrt(mm)."""
+        section, sizes, _ = self._growth_state()
+        factor, _ = plate_factors(section, sizes)
+        return stress * factor
+
+    def plot(
+        self,
+        fig: Figure | None = None,
+        ax: Axes | None = None,
+        *,
+        result: GrowthResult | None = None,
+    ) -> tuple[Figure, Axes]:
+        """Draw the annular section and the ring-shaped crack fronts."""
+        self.stress_intensity(1.0)
+        final = final_profile((self.depth,), result)
+        fig, ax = make_axes(fig, ax)
+        outer_radius = self.inner_radius + self.thickness
+        wall = self.inner_radius if self.internal else outer_radius
+        direction = 1 if self.internal else -1
+        angle = np.linspace(0, 2 * np.pi, 201)
+        cosine, sine = np.cos(angle), np.sin(angle)
+        for radius, label in (
+            (outer_radius, "Outer wall"),
+            (self.inner_radius, "Inner wall"),
+        ):
+            ax.plot(radius * cosine, radius * sine, label=label)
+        front = wall + direction * self.depth
+        last = wall + direction * final[0] if final else None
+        plot_profiles(
+            ax,
+            (front * cosine, front * sine),
+            (last * cosine, last * sine) if last is not None else None,
+            "Crack front",
+        )
+        location = "Internal" if self.internal else "External"
+        ax.set(
+            xlabel="Section x (mm)",
+            ylabel="Section y (mm)",
+            title=f"SC06 · {location} annular pipe crack",
+            aspect="equal",
+        )
+        ax.legend()
+        return fig, ax
+
+
+@frozen_dataclass(frozen=True)
 class CircumferentialCylinderSurfaceCrack(OrderedCrackGeometry):
     """SC05 thumbnail crack subject to remote axial tension.
 

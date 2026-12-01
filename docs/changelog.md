@@ -2,6 +2,10 @@
 
 ## 3.1.0rc2
 
+- Add TC03 for an unloaded plate hole, SC02 for proportional cubic stress
+  profiles, SC04 for pipe cracks under bore pressure, and SC06 for annular
+  pipe cracks under axial tension.
+
 - Support internal SC05 pipe cracks under axial tension.
 - Use Paris, Walker and piecewise Paris curves with the same load-history
   solver, geometries and result objects as NASGRO.

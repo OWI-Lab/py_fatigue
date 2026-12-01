@@ -49,8 +49,9 @@
     <text x="27" y="195">S₁</text>
     <path d="M38,103 L49,103" marker-end="url(#head)"/>
     <text x="29" y="103">a</text>
-    <circle cx="172" cy="108" r="36" fill="url(#section)"/>
-    <circle cx="172" cy="108" r="22" fill="white"/>
+    <path d="M136,108 a36,36 0 1 0 72,0 a36,36 0 1 0 -72,0 Z
+             M150,108 a22,22 0 1 0 44,0 a22,22 0 1 0 -44,0 Z"
+          fill="url(#section)" fill-rule="evenodd"/>
     <path d="M137.1,99 Q153,108 137.1,117 A36,36 0 0 1 137.1,99 Z" fill="url(#crack)"/>
     <path d="M168,108 H176 M172,104 V112" stroke-dasharray="4 3" stroke-width=".65"/>
     <path d="M126,99 L126,117" marker-start="url(#head)" marker-end="url(#head)"/>

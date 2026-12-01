@@ -1,9 +1,13 @@
 use std::f64::consts::PI;
 
+mod catalogue;
 mod material;
 mod surface;
+mod weight;
+use catalogue::{annular_crack_factor, offset_hole_factor};
 pub use material::Material;
 use surface::{bore_factors, pipe_factors, rolled_thread_factor};
+use weight::{longitudinal_pipe_factors, surface_plate_factors};
 
 #[derive(Clone, Copy)]
 pub enum Plate {
@@ -13,14 +17,34 @@ pub enum Plate {
     Edge {
         width: f64,
     },
+    OffsetHole {
+        width: f64,
+        diameter: f64,
+        edge_distance: f64,
+    },
     Surface {
         half_width: f64,
         thickness: f64,
+    },
+    SurfacePlateProfile {
+        half_width: f64,
+        thickness: f64,
+        profile: [f64; 4],
+    },
+    SurfaceAxialPipe {
+        inner_radius: f64,
+        thickness: f64,
+        internal: bool,
     },
     SurfaceRoundBar {
         diameter: f64,
     },
     SurfacePipe {
+        inner_radius: f64,
+        thickness: f64,
+        internal: bool,
+    },
+    AnnularPipe {
         inner_radius: f64,
         thickness: f64,
         internal: bool,
@@ -132,6 +156,11 @@ impl Plate {
             Self::Edge { width } if positive(a) && positive(width) && a / width <= 0.8 => {
                 Some([edge_factor(a, width), 0.0])
             }
+            Self::OffsetHole {
+                width,
+                diameter,
+                edge_distance,
+            } => Some([offset_hole_factor(a, width, diameter, edge_distance)?, 0.0]),
             Self::Surface {
                 half_width,
                 thickness,
@@ -145,6 +174,16 @@ impl Plate {
             {
                 Some(surface_factors(a, c, thickness, half_width))
             }
+            Self::SurfacePlateProfile {
+                half_width,
+                thickness,
+                profile,
+            } => surface_plate_factors(a, c, half_width, thickness, profile),
+            Self::SurfaceAxialPipe {
+                inner_radius,
+                thickness,
+                internal,
+            } => longitudinal_pipe_factors(a, c, inner_radius, thickness, internal),
             Self::SurfaceRoundBar { diameter }
                 if positive(a) && positive(diameter) && a < diameter / 2.0 =>
             {
@@ -155,6 +194,14 @@ impl Plate {
                 thickness,
                 internal,
             } => pipe_factors(a, c, inner_radius, thickness, internal),
+            Self::AnnularPipe {
+                inner_radius,
+                thickness,
+                internal,
+            } => Some([
+                annular_crack_factor(a, inner_radius, thickness, internal)?,
+                0.0,
+            ]),
             Self::SurfaceRolledThread { minor, major } => {
                 Some([rolled_thread_factor(a, minor, major)?, 0.0])
             }
@@ -221,6 +268,10 @@ impl Plate {
                 thickness,
             } => surface_net_section_factor(a / thickness, c / half_width),
             Self::SurfaceRoundBar { .. }
+            | Self::OffsetHole { .. }
+            | Self::AnnularPipe { .. }
+            | Self::SurfacePlateProfile { .. }
+            | Self::SurfaceAxialPipe { .. }
             | Self::SurfacePipe { .. }
             | Self::SurfaceRolledThread { .. }
             | Self::SurfaceHoleBore { .. }

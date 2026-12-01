@@ -368,32 +368,71 @@ fn nasgro(parameters: [f64; 9]) -> Nasgro {
     }
 }
 
-type PlateSection<'a> = (&'a str, f64, Option<f64>, Option<[f64; 2]>);
+#[derive(FromPyObject)]
+enum GeometryParameters {
+    Pair([f64; 2]),
+    Profile([f64; 4]),
+}
+
+type PlateSection<'a> = (&'a str, f64, Option<f64>, Option<GeometryParameters>);
 
 fn plate(section: PlateSection<'_>) -> PyResult<Plate> {
     match section {
         ("TC01", half_width, None, None) => Ok(Plate::Center { half_width }),
         ("TC02", width, None, None) => Ok(Plate::Edge { width }),
-        ("SC07", diameter, None, None) => Ok(Plate::SurfaceRoundBar { diameter }),
-        (case @ ("SC05" | "SC05-internal"), inner_radius, Some(thickness), None) => Ok(Plate::SurfacePipe {
-            inner_radius,
-            thickness,
-            internal: case == "SC05-internal",
-        }),
-        ("SC08", minor, Some(major), None) => Ok(Plate::SurfaceRolledThread { minor, major }),
-        ("SC11", width, Some(thickness), Some([hole_diameter, count])) => {
-            Ok(Plate::SurfaceHoleBore {
+        ("TC03", width, Some(diameter), Some(GeometryParameters::Pair([edge_distance, 0.0]))) => {
+            Ok(Plate::OffsetHole {
                 width,
-                thickness,
-                hole_diameter,
-                count,
+                diameter,
+                edge_distance,
             })
         }
+        ("SC07", diameter, None, None) => Ok(Plate::SurfaceRoundBar { diameter }),
+        (case @ ("SC05" | "SC05-internal"), inner_radius, Some(thickness), None) => {
+            Ok(Plate::SurfacePipe {
+                inner_radius,
+                thickness,
+                internal: case == "SC05-internal",
+            })
+        }
+        (case @ ("SC06" | "SC06-internal"), inner_radius, Some(thickness), None) => {
+            Ok(Plate::AnnularPipe {
+                inner_radius,
+                thickness,
+                internal: case == "SC06-internal",
+            })
+        }
+        ("SC02", half_width, Some(thickness), Some(GeometryParameters::Profile(profile))) => {
+            Ok(Plate::SurfacePlateProfile {
+                half_width,
+                thickness,
+                profile,
+            })
+        }
+        (case @ ("SC04" | "SC04-external"), inner_radius, Some(thickness), None) => {
+            Ok(Plate::SurfaceAxialPipe {
+                inner_radius,
+                thickness,
+                internal: case == "SC04",
+            })
+        }
+        ("SC08", minor, Some(major), None) => Ok(Plate::SurfaceRolledThread { minor, major }),
+        (
+            "SC11",
+            width,
+            Some(thickness),
+            Some(GeometryParameters::Pair([hole_diameter, count])),
+        ) => Ok(Plate::SurfaceHoleBore {
+            width,
+            thickness,
+            hole_diameter,
+            count,
+        }),
         ("TC06", radius, Some(thickness), None) => Ok(Plate::SphereThrough { radius, thickness }),
         ("TC07", radius, Some(thickness), None) => {
             Ok(Plate::AxialCylinderThrough { radius, thickness })
         }
-        ("TC08", radius, Some(thickness), Some([length, poisson])) => {
+        ("TC08", radius, Some(thickness), Some(GeometryParameters::Pair([length, poisson]))) => {
             Ok(Plate::CircumferentialCylinderThrough {
                 radius,
                 thickness,

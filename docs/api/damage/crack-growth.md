@@ -20,11 +20,15 @@ maps each class to its module.
 | --- | --- |
 | `CenterThroughCrack(half_width, half_length)` | [TC01](../../user/guide/crack-propagation/geometries/tc01.md) symmetric center crack. Its `stress_intensity(stress)` method returns one opening-mode intensity. Both dimensions are half-dimensions. |
 | `EdgeThroughCrack(width, length)` | [TC02](../../user/guide/crack-propagation/geometries/tc02.md) single edge crack. Give the full plate width and the distance from the edge to the tip. Its `stress_intensity(stress)` method returns one opening-mode intensity. |
+| `OffsetHoleThroughCrack(width, hole_diameter, edge_distance, length)` | [TC03](../../user/guide/crack-propagation/geometries/tc03.md) Single radial through crack from an offset circular hole under remote tension. Uses the NASGRO 3 finite-width table. |
 | `SphereThroughCrack(mean_radius, thickness, half_length)` | [TC06](../../user/guide/crack-propagation/geometries/tc06.md) through-wall arc on a great circle. The half-length follows the mid-wall arc. |
 | `AxialCylinderThroughCrack(mean_radius, thickness, half_length)` | [TC07](../../user/guide/crack-propagation/geometries/tc07.md) longitudinal through-wall crack. Use hoop membrane stress to open the crack. |
 | `CircumferentialCylinderThroughCrack(mean_radius, thickness, half_length, length, poisson)` | [TC08](../../user/guide/crack-propagation/geometries/tc08.md) through-wall arc in a thin cylinder. The half-length follows the mid-wall arc and `length` is the full axial cylinder length. Use axial membrane stress. |
 | `SemiEllipticalSurfaceCrack(half_width, thickness, depth, half_length)` | [SC01](../../user/guide/crack-propagation/geometries/sc01.md) surface crack. Its `stress_intensity(stress)` method returns a pair ordered as deepest point, free surface. |
+| `PlateSurfaceCrackWithStressProfile(half_width, thickness, depth, half_length, profile)` | [SC02](../../user/guide/crack-propagation/geometries/sc02.md) Semi-elliptical plate crack with a proportional cubic stress profile through the thickness. Two-tip weight function. |
+| `AxialCylinderSurfaceCrack(inner_radius, thickness, depth, half_length, internal=True)` | [SC04](../../user/guide/crack-propagation/geometries/sc04.md) Axial surface crack on either pipe wall under internal pressure. Two-tip weight function with the Lamé hoop stress. |
 | `CircumferentialCylinderSurfaceCrack(inner_radius, thickness, depth, half_length, internal=False)` | [SC05](../../user/guide/crack-propagation/geometries/sc05.md) internal or external pipe crack under axial tension. `half_length` follows the cracked wall. Intensities are ordered as deepest point, free surface. |
+| `AnnularCylinderSurfaceCrack(inner_radius, thickness, depth, internal=False)` | [SC06](../../user/guide/crack-propagation/geometries/sc06.md) Full circumferential inner- or outer-wall crack of constant depth. One intensity under uniform axial tension. |
 | `RoundBarSurfaceCrack(diameter, depth)` | [SC07](../../user/guide/crack-propagation/geometries/sc07.md) circular surface crack in a solid bar. Its `stress_intensity(stress)` method returns one deepest-point intensity for remote tension. |
 | `RolledBoltThreadSurfaceCrack(major_diameter, minor_diameter, depth)` | [SC08](../../user/guide/crack-propagation/geometries/sc08.md) thumbnail in a rolled thread. The single intensity is at the deepest point. |
 | `HoleBoreSurfaceCrack(width, thickness, hole_diameter, depth, half_length, crack_count)` | [SC11](../../user/guide/crack-propagation/geometries/sc11.md) one or two symmetric cracks at a plate hole. Give the full plate dimensions. Intensities are ordered as radial tip, bore tip. |
@@ -39,7 +43,8 @@ operations on their own.
 
 ## Plate solutions and loads
 
-The solver uses tensile membrane loads. TC01 uses the finite-width
+The geometry defines the opening load. Use bore pressure for SC04
+and the scale of the stress profile for SC02. TC01 uses the finite-width
 secant solution, TC02 uses Tada's single-edge tension equation for lengths
 through 0.8 of the plate width, and SC01 uses the Newman–Raju finite-width
 surface-crack tension solution. TC02 was checked against a published

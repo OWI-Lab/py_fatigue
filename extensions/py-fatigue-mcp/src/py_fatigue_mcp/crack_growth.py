@@ -12,38 +12,25 @@ from py_fatigue.crack_growth import (
     simulate_crack_growth,
 )
 
-try:
-    from py_fatigue.geometry.plate import (
-        CenterThroughCrack,
-        EdgeThroughCrack,
-        HoleBoreSurfaceCrack,
-        SemiEllipticalSurfaceCrack,
-    )
-    from py_fatigue.geometry.cylinder import (
-        AxialCylinderThroughCrack,
-        CircumferentialCylinderSurfaceCrack,
-        CircumferentialCylinderThroughCrack,
-        RoundBarSurfaceCrack,
-    )
-    from py_fatigue.geometry.sphere import SphereThroughCrack
-    from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
-    from py_fatigue.material.crack_growth_curve import NasgroCurve
-except ModuleNotFoundError as error:
-    if error.name != "py_fatigue.geometry.plate":
-        raise
-    from py_fatigue.crack_growth import (
-        AxialCylinderThroughCrack,
-        CenterThroughCrack,
-        CircumferentialCylinderSurfaceCrack,
-        CircumferentialCylinderThroughCrack,
-        EdgeThroughCrack,
-        HoleBoreSurfaceCrack,
-        NasgroCurve,
-        RolledBoltThreadSurfaceCrack,
-        RoundBarSurfaceCrack,
-        SemiEllipticalSurfaceCrack,
-        SphereThroughCrack,
-    )
+from py_fatigue.geometry.plate import (
+    CenterThroughCrack,
+    EdgeThroughCrack,
+    HoleBoreSurfaceCrack,
+    OffsetHoleThroughCrack,
+    PlateSurfaceCrackWithStressProfile,
+    SemiEllipticalSurfaceCrack,
+)
+from py_fatigue.geometry.cylinder import (
+    AnnularCylinderSurfaceCrack,
+    AxialCylinderSurfaceCrack,
+    AxialCylinderThroughCrack,
+    CircumferentialCylinderSurfaceCrack,
+    CircumferentialCylinderThroughCrack,
+    RoundBarSurfaceCrack,
+)
+from py_fatigue.geometry.sphere import SphereThroughCrack
+from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+from py_fatigue.material.crack_growth_curve import NasgroCurve
 
 from .csv_io import CsvExport, CsvFile, read_csv_rows, write_csv_rows
 from .models import InputModel, Nonnegative, Number, Positive, preview_indices
@@ -71,6 +58,16 @@ class TC02(InputModel):
 
     case: Literal["TC02"]
     width: Positive
+    length: Positive
+
+
+class TC03(InputModel):
+    """Single radial crack from a plate hole under remote tension."""
+
+    case: Literal["TC03"]
+    width: Positive
+    hole_diameter: Positive
+    edge_distance: Positive
     length: Positive
 
 
@@ -112,6 +109,30 @@ class SC01(InputModel):
     half_length: Positive
 
 
+class SC02(InputModel):
+    """Plate surface crack under a proportional cubic opening profile."""
+
+    case: Literal["SC02"]
+    half_width: Positive
+    thickness: Positive
+    depth: Positive
+    half_length: Positive
+    profile: Annotated[
+        tuple[Number, Number, Number, Number], Field(strict=False)
+    ] = (1.0, 0.0, 0.0, 0.0)
+
+
+class SC04(InputModel):
+    """Axial surface crack in a cylinder under bore pressure."""
+
+    case: Literal["SC04"]
+    inner_radius: Positive
+    thickness: Positive
+    depth: Positive
+    half_length: Positive
+    internal: bool = True
+
+
 class SC05(InputModel):
     """Circumferential pipe surface crack under axial tension."""
 
@@ -120,6 +141,16 @@ class SC05(InputModel):
     thickness: Positive
     depth: Positive
     half_length: Positive
+    internal: bool = False
+
+
+class SC06(InputModel):
+    """Annular surface crack in a pipe under uniform axial tension."""
+
+    case: Literal["SC06"]
+    inner_radius: Positive
+    thickness: Positive
+    depth: Positive
     internal: bool = False
 
 
@@ -153,18 +184,35 @@ class SC11(InputModel):
 
 
 CrackGeometry = Annotated[
-    TC01 | TC02 | TC06 | TC07 | TC08 | SC01 | SC05 | SC07 | SC08 | SC11,
+    TC01
+    | TC02
+    | TC03
+    | TC06
+    | TC07
+    | TC08
+    | SC01
+    | SC02
+    | SC04
+    | SC05
+    | SC06
+    | SC07
+    | SC08
+    | SC11,
     Field(discriminator="case"),
 ]
 
 GEOMETRY_TYPES = {
     "TC01": CenterThroughCrack,
     "TC02": EdgeThroughCrack,
+    "TC03": OffsetHoleThroughCrack,
     "TC06": SphereThroughCrack,
     "TC07": AxialCylinderThroughCrack,
     "TC08": CircumferentialCylinderThroughCrack,
     "SC01": SemiEllipticalSurfaceCrack,
+    "SC02": PlateSurfaceCrackWithStressProfile,
+    "SC04": AxialCylinderSurfaceCrack,
     "SC05": CircumferentialCylinderSurfaceCrack,
+    "SC06": AnnularCylinderSurfaceCrack,
     "SC07": RoundBarSurfaceCrack,
     "SC08": RolledBoltThreadSurfaceCrack,
     "SC11": HoleBoreSurfaceCrack,

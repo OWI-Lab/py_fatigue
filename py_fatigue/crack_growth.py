@@ -1,4 +1,4 @@
-"""Crack growth under ordered tensile membrane load blocks."""
+"""Crack growth under a sequence of opening loads."""
 
 from __future__ import annotations
 
@@ -36,7 +36,10 @@ __all__ = [
 
 @dataclass(frozen=True)
 class LoadBlock:
-    """One ordered block with tensile extrema in MPa and fractional cycles."""
+    """One block of opening-load extrema in MPa and fractional cycles.
+
+    The geometry defines the load. For SC04, use internal pressure.
+    """
 
     minimum: float
     maximum: float

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import ClassVar, TYPE_CHECKING
 
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -28,6 +28,66 @@ class _PlateCrack(OrderedCrackGeometry):
         """Return Appendix B membrane net-section stress in MPa."""
         section, sizes, _ = self._growth_state()
         return plate_net_section_stress(section, sizes, stress)
+
+
+@dataclass(frozen=True)
+class OffsetHoleThroughCrack(OrderedCrackGeometry):
+    """TC03 single radial crack from a plate hole under remote tension.
+
+    All dimensions are in mm. Measure `edge_distance` from the hole
+    centre to the cracked edge and `length` from the bore to the tip.
+    """
+
+    width: float
+    hole_diameter: float
+    edge_distance: float
+    length: float
+
+    def _growth_state(self) -> GeometryState:
+        return (
+            ("TC03", self.width, self.hole_diameter, (self.edge_distance, 0.0)),
+            (self.length, 0.0),
+            ("Length",),
+        )
+
+    def stress_intensity(self, stress: float) -> float:
+        """Return opening-mode intensity in MPa sqrt(mm)."""
+        section, sizes, _ = self._growth_state()
+        factor, _ = plate_factors(section, sizes)
+        return stress * factor
+
+    def plot(
+        self,
+        fig: Figure | None = None,
+        ax: Axes | None = None,
+        *,
+        result: GrowthResult | None = None,
+    ) -> tuple[Figure, Axes]:
+        """Draw the plate hole and the initial and final crack."""
+        self.stress_intensity(1.0)
+        final = final_profile((self.length,), result)
+        fig, ax = make_axes(fig, ax)
+        centre = self.width - self.edge_distance
+        radius = self.hole_diameter / 2
+        angle = np.linspace(0, 2 * np.pi, 101)
+        ax.plot(
+            centre + radius * np.cos(angle),
+            radius * np.sin(angle),
+            label="Hole",
+        )
+        for edge in (0, self.width):
+            ax.plot([edge, edge], [-2 * radius, 2 * radius], color="0.5")
+        start = centre + radius
+        end = ([start, start + final[0]], [0, 0]) if final else None
+        plot_profiles(ax, ([start, start + self.length], [0, 0]), end, "Crack")
+        ax.set(
+            xlabel="Position across plate (mm)",
+            ylabel="Position along plate (mm)",
+            title="TC03 · Single through crack from a plate hole",
+            aspect="equal",
+        )
+        ax.legend()
+        return fig, ax
 
 
 @dataclass(frozen=True)
@@ -141,6 +201,7 @@ class SemiEllipticalSurfaceCrack(_PlateCrack):
     thickness: float
     depth: float
     half_length: float
+    _title: ClassVar[str] = "SC01 · Semi-elliptical surface crack"
 
     def _growth_state(self) -> GeometryState:
         return (
@@ -183,7 +244,7 @@ class SemiEllipticalSurfaceCrack(_PlateCrack):
             xlabel="Position across plate (mm)",
             ylabel="Depth (mm)",
             title=(
-                "SC01 · Semi-elliptical surface crack\n"
+                f"{self._title}\n"
                 f"Width {2 * b:g} mm, thickness {t:g} mm\n"
                 f"Initial depth {self.depth:g} mm, "
                 f"half-length {self.half_length:g} mm"
@@ -194,6 +255,26 @@ class SemiEllipticalSurfaceCrack(_PlateCrack):
             ax.invert_yaxis()
         ax.legend()
         return fig, ax
+
+
+@dataclass(frozen=True)
+class PlateSurfaceCrackWithStressProfile(SemiEllipticalSurfaceCrack):
+    """SC02 plate crack under a proportional cubic opening-stress profile.
+
+    All dimensions are in mm. The four coefficients multiply powers of
+    `x/thickness`, where `x` starts at the cracked face. A load block
+    scales the whole profile by its stress extrema in MPa.
+    """
+
+    profile: tuple[float, float, float, float] = (1.0, 0.0, 0.0, 0.0)
+    _title: ClassVar[str] = "SC02 · Plate surface crack with a stress profile"
+
+    def _growth_state(self) -> GeometryState:
+        return (
+            ("SC02", self.half_width, self.thickness, self.profile),
+            (self.depth, self.half_length),
+            ("Depth", "Half-length"),
+        )
 
 
 @dataclass(frozen=True)
