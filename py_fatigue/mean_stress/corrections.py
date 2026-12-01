@@ -15,7 +15,7 @@ import numpy as np
 
 # from scipy.optimize import fsolve
 
-from .._rust import solve_goodman
+from .._rust import solve_goodman_batch
 from ..utils import make_axes
 from ..styling import py_fatigue_formatwarning
 
@@ -393,16 +393,10 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
     # Set initial guess equal to zero wherever r_in > 1
     initial_guess[r_in > 1] = 0
 
-    # Solve for each amp_out using fsolve
     amp_out = np.zeros((len(r_out), len(initial_guess)))
-    mean_out = np.zeros((len(r_out), len(initial_guess)))
-    # amp_out = []
-    # mean_out = []
+    mean_out = np.zeros_like(amp_out)
+    batch_input = None
     for r_out_val in r_out:
-        # NOTE: Special cases for r_out = -1 and r_out = 0
-        # NOTE: These cases are solved analytically to improve performance
-        # NOTE: The case correction_exponent = 1 is also solved
-        #       analytically, as the equation becomes linear in amp_out.
         if r_out_val == -1:
             # amp_out.append(
             #     amp_in / (1 - (mean_in / ult_s) ** correction_exponent)
@@ -424,33 +418,21 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
                 / (1 - r_out_val)
             )
             continue
-        amp_out_fsolve = []
-        for i in range(len(initial_guess)):
-            # Solve the implicit equation using fsolve
-            # fmt: off
-            if mean_in[i] + amp_in[i] > 0:
-                sol = solve_goodman(initial_guess[i], amp_in[i], r_in[i],
-                                    r_out_val, ult_s, correction_exponent)
-                # sol = fsolve(__goodman_equation, x0=initial_guess[i],
-                #              args=(amp_in[i], r_in[i], r_out_val, ult_s,
-                #                    correction_exponent), xtol=1E-6)
-            else:
-                sol = amp_in[i]
-            # Check if fsolve converged or not
-            if sol is None:
-                if logger is not None:
-                    logger.warning(f"fsolve did not converge for amp_in="
-                                   f"{amp_in[i]}, r_in={r_in[i]}, r_out="
-                                   f"{r_out_val}")
-                amp_out_fsolve.append(np.nan)
-            else:
-                amp_out_fsolve.append(np.clip(sol, 0.0, ult_s))
-            # fmt: on
-        # amp_out.append(amp_out_fsolve)
-        # mean_out.append(
-        #     np.array(amp_out_fsolve) * (1 + r_out_val) / (1 - r_out_val)
-        # )
-        amp_out[r_out == r_out_val, :] = np.asarray(amp_out_fsolve)
+        if batch_input is None:
+            batch_input = (
+                np.asarray(initial_guess, dtype=np.float64),
+                np.asarray(amp_in, dtype=np.float64),
+                np.asarray(r_in, dtype=np.float64),
+                mean_in + amp_in > 0,
+            )
+        corrected = solve_goodman_batch(
+            *batch_input, (r_out_val, ult_s, correction_exponent)
+        )
+        np.clip(corrected, 0.0, ult_s, out=corrected)
+        bypass = ~batch_input[-1]
+        # Clip bypassed amplitudes in their original NumPy dtype.
+        corrected[bypass] = np.clip(amp_in[bypass], 0.0, ult_s)
+        amp_out[r_out == r_out_val, :] = corrected
         mean_out[r_out == r_out_val, :] = (
             amp_out[r_out == r_out_val, :] * (1 + r_out_val) / (1 - r_out_val)
         )
@@ -474,40 +456,45 @@ def goodman_haigh_mean_stress_correction(  # pylint: disable=R0912,R0915 # noqa:
         for i in range(len(amp_in)):
             ax1.plot(srt_r_out, srt_amp_out[:, i],
                     marker='.', markersize=2, linewidth=0.5,
-                    label=f"$amp_{{in}}={np.round(amp_in[i], 1)}, "
-                        f"r_{{in}}={np.round(r_in[i], 2)}$")
+                    label=f"$A_{{in}}={np.round(amp_in[i], 1)}, "
+                        f"R_{{in}}={np.round(r_in[i], 2)}$")
         ax1.plot(r_in, amp_in,
-                'o', color='yellow', markersize=4, markeredgecolor='black',
-                markeredgewidth=0.5, label='Original Data')
+                'o', color='yellow', markersize=5, markeredgecolor='black',
+                markeredgewidth=1, zorder=4, label='Original Data')
         ax1.set_xlabel("load ratio, $\\sigma_{min}/ \\sigma_{max}$")
-        ax1.set_ylabel("MSC stress amplitude, $\\Delta \\sigma_{MSC} / 2$")
+        ax1.set_ylabel("MSC stress amplitude, $\\Delta \\sigma / 2$")
         ax1.set_title("Goodman Correction - Amplitude vs R")
-        ax1.set_xlim(right=1.25, left=max(-5, min(r_in) - 0.25))
-        ax1.set_ylim(top=min(max(amp_in) * 1.5, ult_s))
+        ax1.set_xlim(
+            left=max(-5.0, min(np.min(r_in), srt_r_out.min(initial=np.inf)) - 0.04),
+            right=max(np.max(r_in), srt_r_out.max(initial=1.0)) + 0.02,
+        )
+        ax1.set_ylim(bottom=0, top=min(max(amp_in) * 1.5, ult_s))
         ax1.grid(True)
 
         # Second subplot: mean_out vs amp_out
         for i in range(len(amp_in)):
             ax2.plot(srt_mean_out[:, i], srt_amp_out[:, i],
                     marker='.', markersize=2, linewidth=0.5,
-                    label=f"$amp_{{in}}={np.round(amp_in[i], 1)}, "
-                        f"r_{{in}}={np.round(r_in[i], 2)}$")
+                    label=f"$A_{{in}}={np.round(amp_in[i], 1)}, "
+                        f"R_{{in}}={np.round(r_in[i], 2)}$")
         # stress_amplitude * (1 + load_ratio) / (1 - load_ratio)
         ax2.plot(amp_in * (1 + r_in) / (1 - r_in), amp_in,
-                'o', color='yellow', markersize=4, markeredgecolor='black',
-                markeredgewidth=0.5, label='Original Data')
+                'o', color='yellow', markersize=5, markeredgecolor='black',
+                markeredgewidth=1, zorder=4, label='Original Data')
 
         # Set limits to maximum stress amplitude and ultimate strength
         ax2.set_xlim(right=ult_s * 1.1)
-        ax2.set_ylim(top=min(max(amp_in) * 1.5, ult_s))
+        ax2.set_ylim(bottom=0, top=min(max(amp_in) * 1.5, ult_s))
         # draw lines at constant load ratio for better visualization
 
-        for r in [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75]:
-            sample_mean_out = np.linspace(0, ult_s * i, 2)
-            ax2.plot(sample_mean_out, (1 - r) / (1 + r) * sample_mean_out, ':',
+        top = ax2.get_ylim()[1]
+        for r in [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 0.9, 0.99]:
+            slope = (1 - r) / (1 + r)
+            end_y = min(top, slope * ult_s)
+            ax2.plot([0.0, end_y / slope], [0.0, end_y], ':',
                     color='#AAAAAA', linewidth=0.75)
-        ax2.set_xlabel("MSC mean stress, $\\sigma_{m,MSC}$")
-        ax2.set_ylabel("MSC stress amplitude, $\\Delta \\sigma_{MSC} / 2$")
+        ax2.set_xlabel("MSC mean stress, $\\sigma_m$")
+        ax2.set_ylabel("MSC stress amplitude, $\\Delta \\sigma / 2$")
         ax2.set_title("Goodman Correction - Amplitude vs Mean")
         handles, labels = ax2.get_legend_handles_labels()
         ax2.grid(False)

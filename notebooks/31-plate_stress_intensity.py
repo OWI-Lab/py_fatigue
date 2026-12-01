@@ -29,7 +29,7 @@ def calculate(mo):
 
     import matplotlib.pyplot as plt
     import numpy as np
-    from py_fatigue.crack_growth import (
+    from py_fatigue.geometry.plate import (
         CenterThroughCrack,
         SemiEllipticalSurfaceCrack,
     )
@@ -94,7 +94,7 @@ def geometry_views(center, surface):
 
 @app.cell
 def long_case(center, surface):
-    import matplotlib.pyplot as _plt
+    import matplotlib.pyplot as _long_plt
     import numpy as _np
     from _examples.synthetic import long_case_view, synthetic_peaks
 
@@ -109,7 +109,7 @@ def long_case(center, surface):
         _np.concatenate(list(intensities.values())), bins=60
     )
     centres = (edges[:-1] + edges[1:]) / 2
-    long_fig, long_ax = _plt.subplots()
+    long_fig, long_ax = _long_plt.subplots()
     for label, intensity in intensities.items():
         counts, _ = _np.histogram(intensity, bins=edges)
         long_ax.plot(centres, counts, label=label)
@@ -124,6 +124,62 @@ def long_case(center, surface):
         "how the same tensile loading maps to different peak intensities.",
     )
     return
+
+
+@app.cell(hide_code=True)
+def geometry_gallery(mo):
+    from base64 import b64encode
+    from io import BytesIO
+    from matplotlib import pyplot as gallery_plt
+    from py_fatigue.geometry.cylinder import (
+        AxialCylinderThroughCrack,
+        CircumferentialCylinderSurfaceCrack,
+        CircumferentialCylinderThroughCrack,
+        RoundBarSurfaceCrack,
+    )
+    from py_fatigue.geometry.plate import (
+        CenterThroughCrack as _CenterThroughCrack,
+        EdgeThroughCrack,
+        HoleBoreSurfaceCrack,
+        SemiEllipticalSurfaceCrack as _SemiEllipticalSurfaceCrack,
+    )
+    from py_fatigue.geometry.sphere import SphereThroughCrack
+    from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+
+    geometry_cases = {
+        "TC01": _CenterThroughCrack(50.0, 4.0),
+        "TC02": EdgeThroughCrack(100.0, 4.0),
+        "TC06": SphereThroughCrack(100.0, 1.0, 4.0),
+        "TC07": AxialCylinderThroughCrack(100.0, 1.0, 4.0),
+        "TC08": CircumferentialCylinderThroughCrack(
+            100.0, 1.0, 4.0, 2500.0, 0.3
+        ),
+        "SC01": _SemiEllipticalSurfaceCrack(50.0, 15.0, 4.0, 8.0),
+        "SC05": CircumferentialCylinderSurfaceCrack(20.0, 10.0, 4.0, 5.0),
+        "SC07": RoundBarSurfaceCrack(20.0, 2.0),
+        "SC08": RolledBoltThreadSurfaceCrack(12.0, 10.0, 1.5),
+        "SC11": HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 2),
+    }
+    gallery = {}
+    for case, shape in geometry_cases.items():
+        figure, _ = shape.plot()
+        with BytesIO() as svg:
+            figure.savefig(svg, format="svg", bbox_inches="tight")
+            encoded = b64encode(svg.getvalue()).decode("ascii")
+        image = mo.image(
+            f"data:image/svg+xml;base64,{encoded}", alt=f"{case} schematic"
+        ).style({"filter": "var(--notebook-plot-filter, none)"})
+        gallery_plt.close(figure)
+        details = f"`{shape!r}`"
+        details += f"\n\nK at 45 MPa · {shape.stress_intensity(45.0)} MPa √mm"
+        gallery[case] = mo.vstack([mo.md(details), image])
+
+    mo.vstack(
+        [
+            mo.md("## Geometry SVGs from the public plot methods"),
+            mo.ui.tabs(gallery),
+        ]
+    )
 
 
 if __name__ == "__main__":

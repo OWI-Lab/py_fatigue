@@ -5,12 +5,12 @@ library. It calls the same numerical routines and plotting methods
 you can use directly in Python. Installing `py-fatigue-mcp` also
 installs the core library. [Py-Fatigue on PyPI](https://pypi.org/project/py-fatigue/)
 · [Py-Fatigue documentation](https://py-fatigue.dev/)
-· [MCP documentation](https://py-fatigue.dev/mcp/01-overview.html)
+· [MCP documentation](https://py-fatigue.dev/3.1.0rc2/mcp/overview.html)
 
 - Build, add, or apply a stress concentration factor to native `CycleCount`
   objects. Work with ASTM or four-point counting and residual recovery.
-- Evaluate S–N curves and Miner damage. Run ordered NASGRO across ten
-  supported crack geometries.
+- Evaluate S–N curves and Miner damage. Simulate load-history crack growth
+  with Paris, Walker, piecewise Paris, or NASGRO curves.
 - Generate reproducible stress histories and ordered tensile blocks with
   `py_fatigue.testing`, then pass the specification to another tool.
 - Request native plots as PNG or ECharts HTML.
@@ -18,14 +18,14 @@ installs the core library. [Py-Fatigue on PyPI](https://pypi.org/project/py-fati
 ## Quickstart
 
 ```sh
-uv tool install py-fatigue-mcp
+uv tool install py-fatigue-mcp==0.3.0rc1
 command -v py-fatigue-mcp
 ```
 
 Use the executable path from the second command as the launch command
 in a local stdio MCP client. The local server requires no token.
-[Local client setup](https://py-fatigue.dev/mcp/02-run-locally.html)
-· [Hosted setup](https://py-fatigue.dev/mcp/03-connect-hosted.html)
+[Local client setup](https://py-fatigue.dev/3.1.0rc2/mcp/run-locally.html)
+· [Hosted setup](https://py-fatigue.dev/3.1.0rc2/mcp/connect-hosted.html)
 
 ## Example prompts
 
@@ -69,8 +69,8 @@ generated history for cycle counting and show the native residual plot.
 ```
 
 The generator returns a preview and a reusable specification for all
-512 samples. [MCP walkthroughs](https://py-fatigue.dev/mcp/01-overview.html)
-· [Tool reference](https://py-fatigue.dev/mcp/08-tool-reference.html)
+512 samples. [MCP walkthroughs](https://py-fatigue.dev/3.1.0rc2/mcp/overview.html)
+· [Tool reference](https://py-fatigue.dev/3.1.0rc2/mcp/tool-reference.html)
 
 ## HTTP pilot
 
@@ -92,5 +92,6 @@ The Py-Fatigue MCP workflow uploads through the repository's
 `PYPI_API_TOKEN` secret in the `pypi-mcp` environment. The token needs
 permission to publish `py-fatigue-mcp`.
 
-Tag the merged revision with `mcp-v` followed by the package version,
+Publish Py-Fatigue 3.1.0rc2 first so the MCP release can install and
+test its dependency from PyPI. Tag the merged revision with `mcp-v` followed by the package version,
 then dispatch the Py-Fatigue MCP workflow at that tag.

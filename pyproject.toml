@@ -3,7 +3,7 @@ line-length = 80 # Code length, not docstrings
 
 [project]
 name = "py_fatigue"
-version = "3.0.1"
+version = "3.1.0-rc.2"
 description = "Py-fatigue bundles the main functionality for performing cyclic stress (fatigue) analysis and cycle-counting."
 authors = [
     {name = "Pietro D'Antuono", email = "pietro.dantuono@vub.be"},
@@ -57,7 +57,7 @@ dev = [
 docs = [
     "zensical>=0.0.66; python_version >= '3.11'",
     "mkdocstrings[python]; python_version >= '3.11'",
-    "marimo; python_version >= '3.11'",
+    "marimo>=0.26.0; python_version >= '3.11'",
 ]
 
 [project.urls]
@@ -66,6 +66,9 @@ documentation = "https://owi-lab.github.io/py_fatigue"
 "Change Log" = "https://owi-lab.github.io/py_fatigue/changelog.html"
 "Bug Tracker" = "https://github.com/owi-lab/py_fatigue/issues"
 "Organisation Homepage" = "https://www.owi-lab.be/"
+
+[tool.marimo.runtime]
+output_max_bytes = 50_000_000
 
 [tool.pytest.ini_options]
 markers = [

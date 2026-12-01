@@ -14,8 +14,8 @@ import mcp
 import pytest
 
 from py_fatigue import CycleCount, SNCurve
-from py_fatigue import crack_growth as cg
 from py_fatigue.damage.stress_life import calc_pm
+from py_fatigue_mcp import crack_growth as cg
 
 pytestmark = pytest.mark.anyio
 
@@ -283,15 +283,21 @@ def test_csv_limits_and_failed_export(
 
 
 async def test_ordered_crack_growth(client, tmp_path: Path) -> None:
-    """Compare the ten tool cases with direct ordered solver calls."""
+    """Compare the tool cases with direct solver calls."""
     geometries = {
         "TC01": cg.CenterThroughCrack(50, 5),
         "TC02": cg.EdgeThroughCrack(50, 5),
+        "TC03": cg.OffsetHoleThroughCrack(100, 30, 50, 5),
         "TC06": cg.SphereThroughCrack(100, 1, 10),
         "TC07": cg.AxialCylinderThroughCrack(100, 1, 10),
         "TC08": cg.CircumferentialCylinderThroughCrack(100, 1, 10, 2500, 0.3),
         "SC01": cg.SemiEllipticalSurfaceCrack(50, 15, 6, 10),
+        "SC02": cg.PlateSurfaceCrackWithStressProfile(
+            125, 10, 4, 6, (1, 0, 1, 0)
+        ),
+        "SC04": cg.AxialCylinderSurfaceCrack(40, 10, 4, 6),
         "SC05": cg.CircumferentialCylinderSurfaceCrack(20, 10, 4, 5),
+        "SC06": cg.AnnularCylinderSurfaceCrack(20, 5, 2.5, internal=True),
         "SC07": cg.RoundBarSurfaceCrack(20, 2),
         "SC08": cg.RolledBoltThreadSurfaceCrack(12, 10, 1.5),
         "SC11": cg.HoleBoreSurfaceCrack(80, 12, 12, 2.2, 2.5, 2),
@@ -300,7 +306,12 @@ async def test_ordered_crack_growth(client, tmp_path: Path) -> None:
         "minimum,maximum,cycles\n0,40,8.5\n10,50,10\n", encoding="utf-8"
     )
     for case, geometry in geometries.items():
-        direct = cg.simulate_crack_growth(geometry, CURVE, LOADS, **CONTROLS)
+        loads = (
+            [cg.LoadBlock(1, 5, 8.5), cg.LoadBlock(2, 8, 10)]
+            if case == "SC04"
+            else LOADS
+        )
+        direct = cg.simulate_crack_growth(geometry, CURVE, loads, **CONTROLS)
         uses_file = case == "SC01"
         result = await call(
             client,
@@ -310,7 +321,7 @@ async def test_ordered_crack_growth(client, tmp_path: Path) -> None:
             loads=(
                 {"csv_path": "loads.csv"}
                 if uses_file
-                else [asdict(load) for load in LOADS]
+                else [asdict(load) for load in loads]
             ),
             controls=CONTROLS,
             export_csv=uses_file,
@@ -337,6 +348,37 @@ async def test_ordered_crack_growth(client, tmp_path: Path) -> None:
             assert [float(row["k_max_mpa_sqrt_mm_2"]) for row in rows] == [
                 point.k_max[1] for point in direct.history
             ]
+
+
+@pytest.mark.parametrize(
+    "curve",
+    [
+        {"law": "paris", "slope": 2, "intercept": 1e-8},
+        {
+            "law": "walker",
+            "slope": 2,
+            "intercept": 1e-8,
+            "walker_exponent": 0.4,
+        },
+        {
+            "law": "piecewise_paris",
+            "knee_sif": [10, 100, 1000],
+            "knee_growth_rate": [1e-7, 1e-5, 1e-2],
+        },
+    ],
+)
+async def test_crack_growth_power_laws(client, curve: dict) -> None:
+    """Run each new material input through the JSON tool contract."""
+    geometry = {"case": "TC01", "half_width": 50, "half_length": 5}
+    request = {
+        "geometry": geometry,
+        "curve": curve,
+        "loads": [asdict(load) for load in LOADS],
+        "controls": CONTROLS,
+    }
+    result = await call(client, "ordered_crack_growth", **request)
+    assert result["termination"] == "spectrum_exhausted"
+    assert result["final_state"]["sizes"][0] > geometry["half_length"]
 
 
 async def test_crack_growth_stops_and_errors(client) -> None:
@@ -609,6 +651,7 @@ async def test_native_plot_variants(client: mcp.Client, tmp_path: Path) -> None:
             "thickness": 10,
             "depth": 4,
             "half_length": 5,
+            "internal": True,
         },
         growth["geometry"],
         {
@@ -625,27 +668,6 @@ async def test_native_plot_variants(client: mcp.Client, tmp_path: Path) -> None:
             "depth": 2.2,
             "half_length": 2.5,
             "crack_count": 2,
-        },
-        {"case": "infinite_surface", "initial_depth": 3},
-        {
-            "case": "cylinder",
-            "initial_depth": 3,
-            "diameter": 100,
-            "height": 150,
-        },
-        {
-            "case": "hollow_cylinder",
-            "initial_depth": 3,
-            "outer_diameter": 100,
-            "thickness": 15,
-            "height": 150,
-            "crack_position": "external",
-        },
-        {
-            "case": "tabulated",
-            "initial_depth": 3,
-            "depths": [2, 4, 7],
-            "factors": [1, 1.1, 1.4],
         },
     ]
     requests = (

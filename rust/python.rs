@@ -5,7 +5,7 @@ use pyo3::exceptions::{
 };
 use pyo3::prelude::*;
 
-use crate::crack_growth::{self, Controls, GrowthError, Load, Nasgro, Plate};
+use crate::crack_growth::{self, Controls, GrowthError, Load, Material, Nasgro, Plate};
 use crate::curves::{self, Curve, CurveKind};
 use crate::legacy_growth::{FactorTable, Geometry, LegacyGrowth, Stop};
 use crate::rainflow;
@@ -258,6 +258,47 @@ fn solve_goodman(
     })
 }
 
+#[pyfunction]
+fn solve_goodman_batch<'py>(
+    py: Python<'py>,
+    initial: PyReadonlyArray1<'_, f64>,
+    amplitude: PyReadonlyArray1<'_, f64>,
+    ratio_in: PyReadonlyArray1<'_, f64>,
+    active: PyReadonlyArray1<'_, bool>,
+    parameters: (f64, f64, f64),
+) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    let (ratio_out, ultimate, exponent) = parameters;
+    let initial = initial.as_array();
+    let amplitude = amplitude.as_array();
+    let ratio_in = ratio_in.as_array();
+    let active = active.as_array();
+    let size = amplitude.len();
+    if [initial.len(), ratio_in.len(), active.len()] != [size; 3] {
+        return Err(PyValueError::new_err("invalid Goodman input dimensions"));
+    }
+    let mut output = Vec::new();
+    output
+        .try_reserve_exact(size)
+        .map_err(|_| PyMemoryError::new_err("could not allocate Goodman results"))?;
+    output.resize(size, 0.0);
+    for (index, corrected) in output.iter_mut().enumerate() {
+        let amp = amplitude[index];
+        *corrected = if active[index] {
+            solve_goodman(
+                initial[index],
+                amp,
+                ratio_in[index],
+                ratio_out,
+                ultimate,
+                exponent,
+            )?
+        } else {
+            amp
+        };
+    }
+    Ok(output.into_pyarray(py))
+}
+
 type TheilOutput<'py> = (
     Bound<'py, PyArray1<f64>>,
     Bound<'py, PyArray1<f64>>,
@@ -327,31 +368,71 @@ fn nasgro(parameters: [f64; 9]) -> Nasgro {
     }
 }
 
-type PlateSection<'a> = (&'a str, f64, Option<f64>, Option<[f64; 2]>);
+#[derive(FromPyObject)]
+enum GeometryParameters {
+    Pair([f64; 2]),
+    Profile([f64; 4]),
+}
+
+type PlateSection<'a> = (&'a str, f64, Option<f64>, Option<GeometryParameters>);
 
 fn plate(section: PlateSection<'_>) -> PyResult<Plate> {
     match section {
         ("TC01", half_width, None, None) => Ok(Plate::Center { half_width }),
         ("TC02", width, None, None) => Ok(Plate::Edge { width }),
-        ("SC07", diameter, None, None) => Ok(Plate::SurfaceRoundBar { diameter }),
-        ("SC05", inner_radius, Some(thickness), None) => Ok(Plate::SurfaceExternalPipe {
-            inner_radius,
-            thickness,
-        }),
-        ("SC08", minor, Some(major), None) => Ok(Plate::SurfaceRolledThread { minor, major }),
-        ("SC11", width, Some(thickness), Some([hole_diameter, count])) => {
-            Ok(Plate::SurfaceHoleBore {
+        ("TC03", width, Some(diameter), Some(GeometryParameters::Pair([edge_distance, 0.0]))) => {
+            Ok(Plate::OffsetHole {
                 width,
-                thickness,
-                hole_diameter,
-                count,
+                diameter,
+                edge_distance,
             })
         }
+        ("SC07", diameter, None, None) => Ok(Plate::SurfaceRoundBar { diameter }),
+        (case @ ("SC05" | "SC05-internal"), inner_radius, Some(thickness), None) => {
+            Ok(Plate::SurfacePipe {
+                inner_radius,
+                thickness,
+                internal: case == "SC05-internal",
+            })
+        }
+        (case @ ("SC06" | "SC06-internal"), inner_radius, Some(thickness), None) => {
+            Ok(Plate::AnnularPipe {
+                inner_radius,
+                thickness,
+                internal: case == "SC06-internal",
+            })
+        }
+        ("SC02", half_width, Some(thickness), Some(GeometryParameters::Profile(profile))) => {
+            Ok(Plate::SurfacePlateProfile {
+                half_width,
+                thickness,
+                profile,
+            })
+        }
+        (case @ ("SC04" | "SC04-external"), inner_radius, Some(thickness), None) => {
+            Ok(Plate::SurfaceAxialPipe {
+                inner_radius,
+                thickness,
+                internal: case == "SC04",
+            })
+        }
+        ("SC08", minor, Some(major), None) => Ok(Plate::SurfaceRolledThread { minor, major }),
+        (
+            "SC11",
+            width,
+            Some(thickness),
+            Some(GeometryParameters::Pair([hole_diameter, count])),
+        ) => Ok(Plate::SurfaceHoleBore {
+            width,
+            thickness,
+            hole_diameter,
+            count,
+        }),
         ("TC06", radius, Some(thickness), None) => Ok(Plate::SphereThrough { radius, thickness }),
         ("TC07", radius, Some(thickness), None) => {
             Ok(Plate::AxialCylinderThrough { radius, thickness })
         }
-        ("TC08", radius, Some(thickness), Some([length, poisson])) => {
+        ("TC08", radius, Some(thickness), Some(GeometryParameters::Pair([length, poisson]))) => {
             Ok(Plate::CircumferentialCylinderThrough {
                 radius,
                 thickness,
@@ -386,6 +467,12 @@ fn growth_error(error: GrowthError) -> PyErr {
         }
         GrowthError::HistoryCapacity => pyo3::exceptions::PyMemoryError::new_err(
             "Crack-growth history exceeds its allocated capacity",
+        ),
+        GrowthError::UnattainableRate => {
+            PyValueError::new_err("growth rate cannot be attained below toughness")
+        }
+        GrowthError::InverseBudget => pyo3::exceptions::PyRuntimeError::new_err(
+            "NASGRO inversion exhausted its iteration budget",
         ),
         GrowthError::NonFinite => pyo3::exceptions::PyArithmeticError::new_err(
             "crack growth produced a non-finite numerical result",
@@ -426,17 +513,49 @@ fn nasgro_long_crack_rate(parameters: [f64; 9], k_min: f64, k_max: f64) -> PyRes
         .map_err(growth_error)
 }
 
+#[pyfunction]
+fn nasgro_sif(
+    parameters: [f64; 9],
+    length: Option<f64>,
+    growth_rate: f64,
+    stress_ratio: f64,
+) -> PyResult<f64> {
+    nasgro(parameters)
+        .sif_for_rate(length, growth_rate, stress_ratio)
+        .map_err(growth_error)
+}
+
 type PointData = (f64, [f64; 2], [f64; 2], [f64; 2], usize);
+type PowerLawParameters = (Vec<f64>, Vec<f64>, Vec<f64>, [f64; 2], f64);
+
+#[derive(FromPyObject)]
+enum GrowthMaterial {
+    Nasgro([f64; 9]),
+    PowerLaw(PowerLawParameters),
+}
+
+impl GrowthMaterial {
+    fn material(&self) -> PyResult<Material<'_>> {
+        match self {
+            Self::Nasgro(parameters) => Ok(Material::Nasgro(nasgro(*parameters))),
+            Self::PowerLaw((slopes, intercepts, knees, limits, exponent)) => {
+                Material::power_law(slopes, intercepts, knees, *limits, *exponent)
+                    .map_err(growth_error)
+            }
+        }
+    }
+}
 
 #[pyfunction]
 fn ordered_growth(
     section: PlateSection<'_>,
     initial: [f64; 2],
-    parameters: [f64; 9],
+    parameters: GrowthMaterial,
     schedule: Vec<[f64; 3]>,
     controls: (f64, f64, f64, usize),
 ) -> PyResult<(Vec<PointData>, &'static str)> {
     let plate = plate(section)?;
+    let material = parameters.material()?;
     let loads: Vec<_> = schedule
         .into_iter()
         .map(|[minimum, maximum, cycles]| Load {
@@ -460,15 +579,9 @@ fn ordered_growth(
         .try_reserve_exact(capacity)
         .map_err(|_| PyMemoryError::new_err("could not allocate crack history"))?;
     output.resize(capacity, crack_growth::Point::default());
-    let (written, stop) = crack_growth::simulate(
-        plate,
-        initial,
-        nasgro(parameters),
-        &loads,
-        &controls,
-        &mut output,
-    )
-    .map_err(growth_error)?;
+    let (written, stop) =
+        crack_growth::simulate(plate, initial, material, &loads, &controls, &mut output)
+            .map_err(growth_error)?;
     let stop = match stop {
         crack_growth::Stop::Spectrum => "spectrum_exhausted",
         crack_growth::Stop::Toughness => "toughness",
@@ -498,10 +611,12 @@ fn _rust(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(hollow_cylinder_factor, module)?)?;
     module.add_function(wrap_pyfunction!(legacy_growth, module)?)?;
     module.add_function(wrap_pyfunction!(solve_goodman, module)?)?;
+    module.add_function(wrap_pyfunction!(solve_goodman_batch, module)?)?;
     module.add_function(wrap_pyfunction!(theil_history, module)?)?;
     module.add_function(wrap_pyfunction!(plate_factors, module)?)?;
     module.add_function(wrap_pyfunction!(plate_net_section_stress, module)?)?;
     module.add_function(wrap_pyfunction!(nasgro_rate, module)?)?;
+    module.add_function(wrap_pyfunction!(nasgro_sif, module)?)?;
     module.add_function(wrap_pyfunction!(nasgro_long_crack_rate, module)?)?;
     module.add_function(wrap_pyfunction!(ordered_growth, module)?)
 }

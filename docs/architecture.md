@@ -13,7 +13,7 @@ show. Their Python plot methods draw the same data for a static
 Matplotlib figure and an interactive ECharts view.
 
 Moving a kernel to Rust does not change its responsibilities. The current
-`CycleCount` still owns several kinds of operations, and the ordered
+`CycleCount` still owns several kinds of operations, and the
 crack-growth solver uses NASGRO with supported plate, shell, bar, thread,
 and plate-hole geometries.
 
@@ -23,7 +23,7 @@ The independently installable `py-fatigue-mcp` package translates tool
 arguments and local CSV data into calls to the public Python API. The
 core library owns the numerical algorithms. The MCP package owns tool
 schemas, file handling for stdio, and the bearer-authenticated HTTP
-adapter for inline requests. See the [MCP guide](mcp/01-overview.md) for
+adapter for inline requests. See the [MCP guide](mcp/overview.md) for
 setup and examples.
 
 ## Proposed architecture
@@ -33,7 +33,7 @@ changes to the numerical and Python boundaries.
 
 <span id="migration-order"></span>
 
-See the [notebook index](user/examples/08-example-notebooks.md) for short examples
+See the [notebook index](user/notebooks.md) for short examples
 of the current API and the
-[ordered crack-growth guide](user/examples/07-ordered-crack-growth.md)
+[crack growth guide](user/examples/crack-growth-analysis.md)
 for supported geometries and load cases in Py-Fatigue 3.

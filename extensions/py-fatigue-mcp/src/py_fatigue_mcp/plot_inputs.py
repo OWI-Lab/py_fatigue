@@ -8,11 +8,11 @@ from .crack_growth import (
     CrackGeometry,
     InlineLoads,
     LoadInput,
+    GrowthCurveParameters,
     NasgroParameters,
     SolverControls,
 )
 from .cycle_count import CycleInput, InlineCycleInput, RainflowMethod
-from .geometry import PlotGeometry
 from .models import InputModel, Nonnegative, Number, Positive
 from .stress_life import (
     EvaluationPoints,
@@ -78,18 +78,18 @@ class MinerPlot(InputModel, Generic[DamageSource]):
 
 
 class GeometryPlot(InputModel):
-    """Initial geometry for an ordered or legacy crack geometry."""
+    """Initial sketch of a supported crack geometry."""
 
     kind: Literal["geometry"]
-    geometry: PlotGeometry
+    geometry: CrackGeometry
 
 
 class GrowthPlot(InputModel, Generic[OrderedLoads]):
-    """Ordered crack growth history or initial and final crack profile."""
+    """Crack growth history or initial and final crack profile."""
 
     kind: Literal["crack_growth"]
     geometry: CrackGeometry
-    curve: NasgroParameters
+    curve: GrowthCurveParameters
     loads: OrderedLoads
     controls: SolverControls
     view: Literal["history", "profile"] = "history"
@@ -103,7 +103,7 @@ class NasgroPlot(InputModel):
     length: Positive | None = None
     k_min: Nonnegative = 0.0
     k_max: Positive | EvaluationPoints | None = None
-    scale: Scale = "semilogy"
+    scale: Scale = "loglog"
 
 
 class ParisPlot(InputModel):

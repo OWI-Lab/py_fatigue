@@ -1,7 +1,13 @@
 use std::f64::consts::PI;
 
+mod catalogue;
+mod material;
 mod surface;
-use surface::{bore_factors, external_pipe_factors, rolled_thread_factor};
+mod weight;
+use catalogue::{annular_crack_factor, offset_hole_factor};
+pub use material::Material;
+use surface::{bore_factors, pipe_factors, rolled_thread_factor};
+use weight::{longitudinal_pipe_factors, surface_plate_factors};
 
 #[derive(Clone, Copy)]
 pub enum Plate {
@@ -11,16 +17,37 @@ pub enum Plate {
     Edge {
         width: f64,
     },
+    OffsetHole {
+        width: f64,
+        diameter: f64,
+        edge_distance: f64,
+    },
     Surface {
         half_width: f64,
         thickness: f64,
     },
+    SurfacePlateProfile {
+        half_width: f64,
+        thickness: f64,
+        profile: [f64; 4],
+    },
+    SurfaceAxialPipe {
+        inner_radius: f64,
+        thickness: f64,
+        internal: bool,
+    },
     SurfaceRoundBar {
         diameter: f64,
     },
-    SurfaceExternalPipe {
+    SurfacePipe {
         inner_radius: f64,
         thickness: f64,
+        internal: bool,
+    },
+    AnnularPipe {
+        inner_radius: f64,
+        thickness: f64,
+        internal: bool,
     },
     SurfaceRolledThread {
         minor: f64,
@@ -108,6 +135,8 @@ pub enum GrowthError {
         cycles: f64,
     },
     NonFinite,
+    UnattainableRate,
+    InverseBudget,
 }
 
 fn positive(value: f64) -> bool {
@@ -127,6 +156,11 @@ impl Plate {
             Self::Edge { width } if positive(a) && positive(width) && a / width <= 0.8 => {
                 Some([edge_factor(a, width), 0.0])
             }
+            Self::OffsetHole {
+                width,
+                diameter,
+                edge_distance,
+            } => Some([offset_hole_factor(a, width, diameter, edge_distance)?, 0.0]),
             Self::Surface {
                 half_width,
                 thickness,
@@ -140,15 +174,34 @@ impl Plate {
             {
                 Some(surface_factors(a, c, thickness, half_width))
             }
+            Self::SurfacePlateProfile {
+                half_width,
+                thickness,
+                profile,
+            } => surface_plate_factors(a, c, half_width, thickness, profile),
+            Self::SurfaceAxialPipe {
+                inner_radius,
+                thickness,
+                internal,
+            } => longitudinal_pipe_factors(a, c, inner_radius, thickness, internal),
             Self::SurfaceRoundBar { diameter }
                 if positive(a) && positive(diameter) && a < diameter / 2.0 =>
             {
                 Some([round_bar_tension_factor(a, diameter), 0.0])
             }
-            Self::SurfaceExternalPipe {
+            Self::SurfacePipe {
                 inner_radius,
                 thickness,
-            } => external_pipe_factors(a, c, inner_radius, thickness),
+                internal,
+            } => pipe_factors(a, c, inner_radius, thickness, internal),
+            Self::AnnularPipe {
+                inner_radius,
+                thickness,
+                internal,
+            } => Some([
+                annular_crack_factor(a, inner_radius, thickness, internal)?,
+                0.0,
+            ]),
             Self::SurfaceRolledThread { minor, major } => {
                 Some([rolled_thread_factor(a, minor, major)?, 0.0])
             }
@@ -215,7 +268,11 @@ impl Plate {
                 thickness,
             } => surface_net_section_factor(a / thickness, c / half_width),
             Self::SurfaceRoundBar { .. }
-            | Self::SurfaceExternalPipe { .. }
+            | Self::OffsetHole { .. }
+            | Self::AnnularPipe { .. }
+            | Self::SurfacePlateProfile { .. }
+            | Self::SurfaceAxialPipe { .. }
+            | Self::SurfacePipe { .. }
             | Self::SurfaceRolledThread { .. }
             | Self::SurfaceHoleBore { .. }
             | Self::SphereThrough { .. }
@@ -375,6 +432,54 @@ impl Nasgro {
         self.rate_for_length(Some(length), k_min, k_max, 1.0)
     }
 
+    /// Invert a growth rate for the intensity range at a fixed load ratio.
+    pub fn sif_for_rate(
+        self,
+        length: Option<f64>,
+        target: f64,
+        ratio: f64,
+    ) -> Result<f64, GrowthError> {
+        if !self.valid() {
+            return Err(GrowthError::Material);
+        }
+        if length.is_some_and(|size| !positive(size))
+            || !target.is_finite()
+            || target < 0.0
+            || !(0.0..1.0).contains(&ratio)
+        {
+            return Err(GrowthError::Load);
+        }
+        if target == 0.0 {
+            return Ok(0.0);
+        }
+
+        let mut lower = 0.0_f64;
+        let mut upper = self.toughness;
+        // Halving can span the full f64 exponent range, including subnormals.
+        for _ in 0..2100 {
+            let middle = lower.midpoint(upper);
+            if middle == lower || middle == upper {
+                if upper == self.toughness {
+                    return Err(GrowthError::UnattainableRate);
+                }
+                let minimum = ratio * upper;
+                self.rate_for_length(length, minimum, upper, 1.0)?;
+                return Ok(upper - minimum);
+            }
+            let minimum = ratio * middle;
+            if minimum == middle {
+                lower = middle;
+                continue;
+            }
+            match self.rate_for_length(length, minimum, middle, 1.0) {
+                Ok(rate) if rate < target => lower = middle,
+                Ok(_) | Err(GrowthError::NonFinite) => upper = middle,
+                Err(error) => return Err(error),
+            }
+        }
+        Err(GrowthError::InverseBudget)
+    }
+
     pub(crate) fn rate_for_length(
         self,
         length: Option<f64>,
@@ -436,7 +541,7 @@ enum State {
 
 fn evaluate(
     plate: Plate,
-    material: Nasgro,
+    material: Material<'_>,
     sizes: [f64; 2],
     load: Load,
 ) -> Result<State, GrowthError> {
@@ -451,7 +556,7 @@ fn evaluate(
     if k_max.iter().any(|k| !k.is_finite()) {
         return Err(GrowthError::NonFinite);
     }
-    if k_max.iter().any(|&k| k >= material.toughness) {
+    if k_max.iter().any(|&k| k >= material.toughness()) {
         return Ok(State::Stopped(Stop::Toughness));
     }
     let mut rate = [0.0; 2];
@@ -464,12 +569,7 @@ fn evaluate(
             } else {
                 1.0
             };
-            rate[index] = material.rate_for_length(
-                Some(sizes[index]),
-                k_min[index],
-                k_max[index],
-                range_factor,
-            )?;
+            rate[index] = material.rate(sizes[index], k_min[index], k_max[index], range_factor)?;
         }
     }
     Ok(State::Active(Evaluation { k_min, k_max, rate }))
@@ -481,7 +581,7 @@ fn advance(sizes: [f64; 2], rate: [f64; 2], step: f64) -> [f64; 2] {
 
 fn step_trial(
     plate: Plate,
-    material: Nasgro,
+    material: Material<'_>,
     sizes: [f64; 2],
     evaluation: &Evaluation,
     load: Load,
@@ -517,7 +617,7 @@ enum Trial {
 
 struct Integration<'a> {
     plate: Plate,
-    material: Nasgro,
+    material: Material<'a>,
     control: &'a Controls,
     output: &'a mut [Point],
     written: usize,
@@ -603,7 +703,7 @@ impl Integration<'_> {
 pub fn simulate(
     plate: Plate,
     initial: [f64; 2],
-    material: Nasgro,
+    material: Material<'_>,
     loads: &[Load],
     control: &Controls,
     output: &mut [Point],

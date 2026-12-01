@@ -3,24 +3,34 @@
 from dataclasses import replace
 import math
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
 from py_fatigue import CycleCount, SNCurve
-from py_fatigue.crack_growth import (
+from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.geometry.cylinder import (
+    AnnularCylinderSurfaceCrack,
+    AxialCylinderSurfaceCrack,
     AxialCylinderThroughCrack,
     CircumferentialCylinderSurfaceCrack,
     CircumferentialCylinderThroughCrack,
-    SphereThroughCrack,
+    RoundBarSurfaceCrack,
+)
+from py_fatigue.geometry.plate import (
     CenterThroughCrack,
     EdgeThroughCrack,
     HoleBoreSurfaceCrack,
-    LoadBlock,
-    NasgroCurve,
-    RolledBoltThreadSurfaceCrack,
-    RoundBarSurfaceCrack,
+    OffsetHoleThroughCrack,
+    PlateSurfaceCrackWithStressProfile,
     SemiEllipticalSurfaceCrack,
-    simulate_crack_growth,
+)
+from py_fatigue.geometry.sphere import SphereThroughCrack
+from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+from py_fatigue.material.crack_growth_curve import (
+    NasgroCurve,
+    ParisCurve,
+    WalkerCurve,
 )
 from py_fatigue.stress_life import CycleCount as SharedCycleCount
 from py_fatigue.stress_life import SNCurve as StressLifeCurve
@@ -54,6 +64,184 @@ def test_center_crack_finite_width_reference():
     assert geometry.stress_intensity(40.0) == pytest.approx(intensity)
 
 
+def test_ordered_paris_matches_constant_amplitude_solution() -> None:
+    # A very wide plate has K = stress * sqrt(pi * a). With m=2 the
+    # resulting crack-length equation has an exponential solution.
+    initial = 2.0
+    stress_range = 60.0
+    cycles = 300.0
+    coefficient = 1e-8
+    result = simulate_crack_growth(
+        CenterThroughCrack(1e9, initial),
+        ParisCurve(2, coefficient),
+        [LoadBlock(10.0, 10.0 + stress_range, cycles)],
+        max_cycle_step=0.25,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=4000,
+    )
+    expected = initial * math.exp(
+        coefficient * math.pi * stress_range**2 * cycles
+    )
+    assert result.termination == "spectrum_exhausted"
+    assert result.final_cycles == cycles
+    assert result.history[-1].sizes[0] == pytest.approx(expected, rel=1e-6)
+
+
+def test_ordered_walker_uses_each_block_ratio() -> None:
+    initial = 2.0
+    coefficient = 1e-8
+    exponent = 0.4
+    curve = WalkerCurve(
+        2, coefficient, load_ratio=0.1, walker_exponent=exponent
+    )
+    loads = [LoadBlock(0.0, 60.0, 120.0), LoadBlock(35.0, 95.0, 180.0)]
+    result = simulate_crack_growth(
+        CenterThroughCrack(1e9, initial),
+        curve,
+        loads,
+        max_cycle_step=0.25,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=4000,
+    )
+    exposure = sum(
+        load.cycles
+        * (
+            (load.maximum - load.minimum)
+            / (1 - load.minimum / load.maximum) ** (1 - exponent)
+        )
+        ** 2
+        for load in loads
+    )
+    expected = initial * math.exp(coefficient * math.pi * exposure)
+    assert result.termination == "spectrum_exhausted"
+    assert result.history[-1].sizes[0] == pytest.approx(expected, rel=1e-6)
+    assert curve.load_ratio == 0.1
+
+
+def test_ordered_piecewise_paris_crosses_a_knee() -> None:
+    initial = 2.0
+    knee_size = 2.5
+    stress = 60.0
+    knee_range = stress * math.sqrt(math.pi * knee_size)
+    knee_rate = 0.002
+    cycle_count = 500.0
+    curve = ParisCurve.from_knee_points(
+        [100.0, knee_range, 300.0],
+        [
+            knee_rate * (100.0 / knee_range) ** 2,
+            knee_rate,
+            knee_rate * (300.0 / knee_range) ** 4,
+        ],
+    )
+    result = simulate_crack_growth(
+        CenterThroughCrack(1e9, initial),
+        curve,
+        [LoadBlock(0.0, stress, cycle_count)],
+        max_cycle_step=0.25,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=16000,
+    )
+    # Below the knee da/dN is proportional to a. Above it the rate is
+    # proportional to a² and 1/a is linear in cycles.
+    knee_cycles = knee_size * math.log(knee_size / initial) / knee_rate
+    expected = 1 / (
+        1 / knee_size - (cycle_count - knee_cycles) * knee_rate / knee_size**2
+    )
+    assert result.termination == "spectrum_exhausted"
+    assert result.history[-1].sizes[0] == pytest.approx(expected, rel=4e-5)
+
+
+def test_ordered_paris_activation_depends_on_load_sequence() -> None:
+    # The low block begins below threshold and can grow only after the
+    # high block has increased the crack size. Each active block has an
+    # exponential solution for the wide-plate m=2 case.
+    initial = 2.0
+    coefficient = 1e-7
+    curve = ParisCurve(2, coefficient, threshold=130.0)
+    low, high = LoadBlock(0.0, 50.0, 100.0), LoadBlock(0.0, 80.0, 100.0)
+    rates = [
+        coefficient * math.pi * load.maximum**2 * load.cycles
+        for load in (high, low)
+    ]
+    for loads, expected in (
+        ([low, high], initial * math.exp(rates[0])),
+        ([high, low], initial * math.exp(sum(rates))),
+    ):
+        result = simulate_crack_growth(
+            CenterThroughCrack(1e9, initial),
+            curve,
+            loads,
+            max_cycle_step=0.25,
+            length_tolerance=1e-8,
+            cycle_tolerance=1e-4,
+            max_trials=16000,
+        )
+        assert result.termination == "spectrum_exhausted"
+        assert result.history[-1].sizes[0] == pytest.approx(expected, rel=4e-5)
+
+
+def test_ordered_power_law_toughness_uses_applied_peak() -> None:
+    geometry = CenterThroughCrack(50.0, 2.0)
+    load = LoadBlock(55.0, 60.0, 100.0)
+    limit = (
+        geometry.stress_intensity(60.0) + geometry.stress_intensity(55.0)
+    ) / 2
+    result = simulate_crack_growth(
+        geometry,
+        ParisCurve(2, 1e-8, critical=limit),
+        [load],
+        max_cycle_step=1.0,
+        length_tolerance=1e-8,
+        cycle_tolerance=1e-4,
+        max_trials=100,
+    )
+    assert result.termination == "toughness"
+    assert result.history == ()
+
+
+def test_ordered_power_law_rejects_invalid_walker_exponent() -> None:
+    with pytest.raises(ValueError, match="Material"):
+        simulate_crack_growth(
+            CenterThroughCrack(50.0, 2.0),
+            WalkerCurve(2, 1e-8, walker_exponent=1.2),
+            [LoadBlock(0.0, 60.0, 100.0)],
+            max_cycle_step=1.0,
+            length_tolerance=1e-8,
+            cycle_tolerance=1e-4,
+            max_trials=100,
+        )
+
+
+def test_ordered_paris_preserves_sc01_tip_range_correction() -> None:
+    geometry = SemiEllipticalSurfaceCrack(50.0, 15.0, 2.0, 4.0)
+    load = LoadBlock(10.0, 50.0, 1e-4)
+    coefficient = 1e-8
+    result = simulate_crack_growth(
+        geometry,
+        ParisCurve(2, coefficient),
+        [load],
+        max_cycle_step=load.cycles,
+        length_tolerance=1e-9,
+        cycle_tolerance=1e-6,
+        max_trials=10,
+    )
+    expected_min = geometry.stress_intensity(load.minimum)
+    expected_max = geometry.stress_intensity(load.maximum)
+    initial = result.history[0]
+    assert initial.k_min == pytest.approx(expected_min)
+    assert initial.k_max == pytest.approx(expected_max)
+    deep, surface = np.subtract(expected_max, expected_min)
+    ratio_squared = (load.minimum / load.maximum) ** 2
+    corrected = surface * (0.9 + 0.2 * ratio_squared - 0.1 * ratio_squared**2)
+    expected_growth = coefficient * load.cycles * np.square([deep, corrected])
+    assert np.subtract(
+        result.history[-1].sizes, initial.sizes
+    ) == pytest.approx(expected_growth, rel=1e-5)
+
+
 def test_tc01_life_against_published_nasgro_run() -> None:
     """Reproduce the R=0 curve from Živojinović et al. (2011), Figs. 5 and 8."""
     inch = 25.4
@@ -85,6 +273,111 @@ def test_tc01_life_against_published_nasgro_run() -> None:
     assert result.history[-1].sizes[0] / inch == pytest.approx(3.850, rel=0.003)
 
 
+def test_tc03_offset_hole_tension() -> None:
+    """Check Appendix C Table C1 and the infinite-plate polynomial."""
+    crack = OffsetHoleThroughCrack(100.0, 30.0, 50.0, 17.5)
+    z = 6 / 13
+    base = 0.7071 + 0.7548 * z + 0.3415 * z**2 + 0.642 * z**3 + 0.9196 * z**4
+    expected = 1.309 * base * math.sqrt(math.pi * 17.5)
+    assert crack.stress_intensity(1.0) == pytest.approx(expected)
+    with pytest.raises(ValueError):
+        replace(crack, length=35.0).stress_intensity(1.0)
+
+
+@pytest.mark.parametrize(
+    "profile, reference",
+    [
+        ((1.0, 0.0, 0.0, 0.0), (1.2442, 0.9456)),
+        ((1.0, -2.0, 0.0, 0.0), (0.5170, 0.7856)),
+    ],
+)
+def test_sc02_reproduces_reference_loads(
+    profile: tuple[float, float, float, float], reference: tuple[float, float]
+) -> None:
+    """Check Appendix C Tables C8 and C9 at the same geometry."""
+    crack = PlateSurfaceCrackWithStressProfile(125.0, 10.0, 5.0, 12.5, profile)
+    q = 1 + 1.464 * 0.4**1.65
+    scale = 45.0 * math.sqrt(math.pi * 5.0 / q)
+    assert crack.stress_intensity(45.0) == pytest.approx(
+        [scale * coefficient for coefficient in reference], rel=1e-12
+    )
+
+
+def test_sc04_internal_pressure_against_rajus_finite_element_plot() -> None:
+    """Check the two tip values in NASA TM-80073 Figure 3."""
+    crack = AxialCylinderSurfaceCrack(40.0, 10.0, 8.0, 8.0)
+    pressure = 2.0
+    reference_scale = pressure * 4.0 * math.sqrt(math.pi * 8.0 / 2.464)
+    factors = np.asarray(crack.stress_intensity(pressure)) / reference_scale
+    # The plotted points are read to roughly two decimal places. The
+    # source used a cubic pressure fit and here the full Lamé field is used.
+    assert factors == pytest.approx([1.33, 1.75], abs=0.05)
+
+
+@pytest.mark.parametrize(
+    "power, reference", [(2, (0.586, 0.088)), (3, (0.499, 0.046))]
+)
+def test_sc02_nonlinear_profile_against_wide_plate_fem(
+    power: int, reference: tuple[float, float]
+) -> None:
+    """Compare with the flat-plate rows in NASA TM-111707 Table 3."""
+    profile = (0.0, 0.0, float(power == 2), float(power == 3))
+    crack = PlateSurfaceCrackWithStressProfile(1e6, 10.0, 5.0, 5.0, profile)
+    scale = math.sqrt(math.pi * 5.0 / 2.464) * 0.5**power
+    factors = np.asarray(crack.stress_intensity(1.0)) / scale
+    # The independent finite-element rows were not used to fit the kernel.
+    assert factors == pytest.approx(reference, rel=0.05)
+
+
+@pytest.mark.parametrize("internal, reference", [(True, 1.076), (False, 0.536)])
+def test_sc06_annular_tension(internal: bool, reference: float) -> None:
+    """Check Appendix C Table C14/C15 and the different normalizations."""
+    crack = AnnularCylinderSurfaceCrack(20.0, 5.0, 2.5, internal=internal)
+    normalization = 1.0 if internal else 1 + 25 / 20
+    expected = 30.0 * math.sqrt(math.pi * 2.5 / 0.5) * reference * normalization
+    assert crack.stress_intensity(30.0) == pytest.approx(expected)
+    with pytest.raises(ValueError):
+        replace(crack, depth=4.8).stress_intensity(30.0)
+
+
+@pytest.mark.parametrize(
+    "crack",
+    [
+        OffsetHoleThroughCrack(100, 30, 50, 10),
+        PlateSurfaceCrackWithStressProfile(125, 10, 4, 6, (1, 0, 1, 0)),
+        AxialCylinderSurfaceCrack(40, 10, 4, 6),
+        AxialCylinderSurfaceCrack(40, 10, 4, 6, internal=False),
+        AnnularCylinderSurfaceCrack(20, 5, 2.5, internal=True),
+        AnnularCylinderSurfaceCrack(20, 5, 2.5),
+    ],
+)
+def test_new_catalogue_cases_grow_and_plot(crack) -> None:
+    """Run each geometry through the same load-history and plot API."""
+    load = LoadBlock(0.5, 2.0, 10.0)
+    result = simulate_crack_growth(
+        crack,
+        ParisCurve(2.0, 1e-9),
+        [load],
+        max_cycle_step=1.0,
+        length_tolerance=1e-7,
+        cycle_tolerance=1e-4,
+        max_trials=200,
+    )
+    assert result.termination == "spectrum_exhausted"
+    assert result.history[0].k_max == pytest.approx(
+        np.atleast_1d(crack.stress_intensity(load.maximum))
+    )
+    assert all(
+        final > initial
+        for initial, final in zip(
+            result.history[0].sizes, result.history[-1].sizes
+        )
+    )
+    fig, ax = crack.plot(result=result)
+    assert ax.lines
+    plt.close(fig)
+
+
 @pytest.mark.parametrize(
     "radius, depth, half_length, reference",
     [
@@ -102,6 +395,31 @@ def test_sc05_external_pipe_tension(
     )
     q = 1 + 1.464 * (depth / half_length) ** 1.65
     scale = 30.0 * math.sqrt(math.pi * depth / q)
+    assert crack.stress_intensity(30.0) == pytest.approx(
+        [factor * scale for factor in reference]
+    )
+
+
+@pytest.mark.parametrize(
+    "radius, depth, half_length, reference",
+    [
+        (20.0, 2.0, 2.0 / 0.6, (0.813, 0.703)),
+        (20.0, 5.0, 6.25, (0.751, 0.752)),
+        (40.0, 8.0, 8.0, (0.713, 0.827)),
+        (30.0, 3.5, 5.0, (0.788125, 0.73775)),
+    ],
+)
+def test_sc05_internal_pipe_tension(
+    radius: float,
+    depth: float,
+    half_length: float,
+    reference: tuple[float, float],
+) -> None:
+    """Reproduce NASA TM-111707 Table 9 and an eight-corner midpoint."""
+    crack = CircumferentialCylinderSurfaceCrack(
+        radius, 10.0, depth, half_length, internal=True
+    )
+    scale = 30.0 * math.sqrt(math.pi * depth)
     assert crack.stress_intensity(30.0) == pytest.approx(
         [factor * scale for factor in reference]
     )
@@ -160,6 +478,9 @@ def test_other_surface_cases_reject_invalid_geometry(
     "crack",
     [
         CircumferentialCylinderSurfaceCrack(20.0, 10.0, 4.0, 5.0),
+        CircumferentialCylinderSurfaceCrack(
+            20.0, 10.0, 4.0, 5.0, internal=True
+        ),
         RolledBoltThreadSurfaceCrack(12.0, 10.0, 1.5),
         HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 2),
     ],
@@ -576,6 +897,71 @@ def test_sc07_tensile_intensity_against_flagro_reference() -> None:
     intensity = crack.stress_intensity(47.2 * 6.894757293)
     assert intensity / (6.894757293 * math.sqrt(25.4)) == pytest.approx(
         73.9, abs=0.05
+    )
+
+
+@pytest.mark.parametrize(
+    "stress, initial, final, measured_life, flagro_ratio",
+    [
+        (23.57, 0.0421, 0.1317, 200014, 1.39),
+        (18.82, 0.0637, 0.2780, 380855, 1.11),
+        (15.64, 0.0657, 0.2030, 787332, 0.89),
+    ],
+    ids=["RD-1T", "RD-2T", "RD-3T"],
+)
+def test_sc07_geometry_against_flagro_life_prediction(
+    stress: float,
+    initial: float,
+    final: float,
+    measured_life: int,
+    flagro_ratio: float,
+) -> None:
+    """Use the separate FNK law in NASA TM-102165 to check SC07 life.
+
+    Table 12 gives measured lives and FLAGRO-to-measured ratios. Equations
+    (2)–(9) and Table 10 define the Ti-6Al-4V rate law in inch/ksi units.
+    The published prediction ratio is rounded to two decimal places.
+    """
+    inch = 25.4
+    ksi = 6.894757293
+    diameter = 0.9
+    ratio = 0.1
+    constraint = 2.0
+    peak_to_flow = 0.3
+    opening_zero = (
+        0.825 - 0.34 * constraint + 0.05 * constraint**2
+    ) * math.cos(math.pi * peak_to_flow / 2) ** (1 / constraint)
+    opening_linear = (0.415 - 0.071 * constraint) * peak_to_flow
+    opening_cubic = 2 * opening_zero + opening_linear - 1
+    opening_quadratic = 1 - opening_zero - opening_linear - opening_cubic
+    opening = (
+        opening_zero
+        + opening_linear * ratio
+        + opening_quadratic * ratio**2
+        + opening_cubic * ratio**3
+    )
+    threshold = 3.5 * 4 / math.pi * math.atan(1 - ratio)
+
+    depths = np.linspace(initial, final, 1001)
+    intensity = np.array(
+        [
+            RoundBarSurfaceCrack(
+                diameter * inch, depth * inch
+            ).stress_intensity(stress * ksi)
+            / (ksi * math.sqrt(inch))
+            for depth in depths
+        ]
+    )
+    delta = (1 - ratio) * intensity
+    rate = (
+        2.42e-9
+        * ((1 - max(ratio, opening)) * intensity) ** 3.007
+        * (1 - threshold / delta) ** 0.25
+        / (1 - intensity / 75.0) ** 0.75
+    )
+    increment = np.diff(depths) * (1 / rate[:-1] + 1 / rate[1:]) / 2
+    assert increment.sum() / measured_life == pytest.approx(
+        flagro_ratio, abs=0.005
     )
 
 

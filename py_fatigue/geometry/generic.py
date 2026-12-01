@@ -189,13 +189,25 @@ class TabulatedGeometryFactor(AbstractCrackGeometry):
     def plot(
         self, fig: Figure | None = None, ax: Axes | None = None
     ) -> tuple[Figure, Axes]:
-        """Plot the supplied geometry factors and mark the initial depth."""
+        """Plot the factors and show the initial depth in a schematic inset."""
         fig, ax = make_axes(fig, ax)
         ax.plot(self.depths, self.factors, label="Tabulated factor")
         ax.axvline(self.initial_depth, linestyle="--", label="Initial depth")
         ax.set(xlabel="Crack dimension", ylabel="Geometry factor")
         ax.legend()
+        section = ax.inset_axes([0.12, 0.13, 0.26, 0.31])
+        plot_surface_depth(section, self.initial_depth)
         return fig, ax
+
+
+def plot_surface_depth(ax: Axes, depth: float) -> None:
+    """Draw a surface and mark the known depth on a schematic section."""
+    ax.axhline(0.0, color="black")
+    ax.plot([0, 0], [0, depth], "o-", color="firebrick")
+    ax.set(ylabel="Depth", title=f"Initial depth {depth:g}")
+    ax.xaxis.set_visible(False)
+    if not ax.yaxis_inverted():
+        ax.invert_yaxis()
 
 
 @dataclass(repr=False)
@@ -216,11 +228,7 @@ class InfiniteSurface(AbstractCrackGeometry):
     ) -> tuple[Figure, Axes]:
         """Draw a depth-only schematic of the crack at the infinite surface."""
         fig, ax = make_axes(fig, ax)
-        ax.plot([0, 0], [0, self.initial_depth], "o-", color="firebrick")
-        ax.set(ylabel="Depth from surface", title="Infinite surface crack")
-        ax.xaxis.set_visible(False)
-        if not ax.yaxis_inverted():
-            ax.invert_yaxis()
+        plot_surface_depth(ax, self.initial_depth)
         return fig, ax
 
     # @property

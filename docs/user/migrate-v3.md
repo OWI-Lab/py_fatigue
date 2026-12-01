@@ -33,7 +33,6 @@ print(float(damage.sum()))
 | Count or combine stress histories | `CycleCount.from_timeseries()`, `count_a + count_b`, and `solve_lffd()` |
 | Export and reload a cycle histogram | `CycleCount.as_dict()` and `CycleCount.from_rainflow()` |
 | Correct for mean stress or calculate stress–life damage | `CycleCount.mean_stress_correction()`, `calc_pm()`, or the `DataFrame.miner` accessor |
-| Calculate Paris or Walker crack growth | The existing `py_fatigue.damage.crack_growth.get_crack_growth()` with a legacy geometry, or the `DataFrame.cg` accessor |
 
 ## Update code that used Numba helpers
 
@@ -41,7 +40,7 @@ Remove calls to `warmup_numba()`. The Rust kernels ship already compiled.
 Use ordinary Python or NumPy inputs in place of `to_numba_dict()`.
 Replace imports of `jit_sn_curve_residuals` and other removed
 Numba-specific helpers where your own code relied on them. If you call
-low-level helpers directly, check their signatures in the [API index](../api/01-index.md).
+low-level helpers directly, check their signatures in the [API index](../api/index.md).
 
 Compare the outputs of a representative workload in both environments
 before switching a production analysis. Include the counted cycles and
@@ -53,8 +52,33 @@ residuals, plus the damage or final crack size you use downstream.
   a supported measured or generated stress history directly.
 - Continue to use Matplotlib through `.plot()`. Where available,
   `.echarts()` provides an interactive view of the same analysis.
-- Use [ordered crack growth](examples/07-ordered-crack-growth.md) when
-  the inputs are an explicit sequence of load blocks, a NASGRO material
+- Use [crack growth](examples/crack-growth-analysis.md) when
+  the inputs are an explicit sequence of load blocks, a material
   fit, and a supported geometry.
-- Open the [marimo notebook catalogue](examples/08-example-notebooks.md) for
+- Open the [marimo notebook catalogue](notebooks.md) for
   current examples and tutorials.
+
+
+## Move geometry and material imports for 3.1
+
+Import crack growth curves from `py_fatigue.material.crack_growth_curve`.
+Import each ordered geometry from its structural module. Keep
+`LoadBlock`, result types and `simulate_crack_growth` in
+`py_fatigue.crack_growth`.
+
+| Previously imported from `py_fatigue.crack_growth` | Import from |
+| --- | --- |
+| `NasgroCurve`, `ParisCurve`, `WalkerCurve` | `py_fatigue.material.crack_growth_curve` |
+| `CenterThroughCrack`, `EdgeThroughCrack`, `SemiEllipticalSurfaceCrack`, `HoleBoreSurfaceCrack` | `py_fatigue.geometry.plate` |
+| `AxialCylinderThroughCrack`, `CircumferentialCylinderThroughCrack`, `CircumferentialCylinderSurfaceCrack`, `RoundBarSurfaceCrack` | `py_fatigue.geometry.cylinder` |
+| `SphereThroughCrack` | `py_fatigue.geometry.sphere` |
+| `RolledBoltThreadSurfaceCrack` | `py_fatigue.geometry.threaded` |
+
+The top-level imports of `ParisCurve` and `WalkerCurve` still work.
+To migrate trusted pickle files containing moved classes, load them with
+3.0.1 and reconstruct the objects from their parameters in the new
+version. Use Py-Fatigue 3.0.x with the published MCP 0.2.0 wheel. To test
+3.1.0rc2 with MCP, use [MCP 0.3.0rc1](../mcp/run-locally.md) or run
+the companion from the checkout.
+
+Install the candidate explicitly with `pip install py-fatigue==3.1.0rc2`.

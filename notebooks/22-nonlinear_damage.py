@@ -1,4 +1,4 @@
-"""Compare Miner, Pavlou, and Theil under ordered stress blocks."""
+"""Compare every damage formulation under ordered stress blocks."""
 
 import marimo
 
@@ -13,86 +13,134 @@ def introduction():
     mo.md("""
         # Nonlinear damage under ordered loading
 
-        Apply three blocks in increasing stress order, then reverse their
-        order. Miner sums the same contributions in both cases. Compare that
-        with the Pavlou damage curve approach, which weights increments using
-        the accumulated damage.
+        Apply 30 distinct stress ranges, each for 2,000 cycles, then reverse
+        the block sequence. Each damage panel shows both Miner baselines.
+        In the exponent-based panels, the sloped segments add the block's
+        Miner increment and the vertical steps apply the exponent. A drop
+        changes the model's equivalent damage state. The material accumulates
+        fatigue throughout the history.
 
-        The second panel shows a separate calculation, the Theil effective
-        stress history, against the S–N curve. The blocks are teaching inputs
-        supplied in order.
+        Theil's effective-stress panel compares the two applied histories
+        with the S–N curve up to 150 MPa.
         """)
     return (mo,)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def compare(mo):
     import matplotlib.pyplot as plt
     import numpy as np
+    import pandas as pd
     from py_fatigue import SNCurve
     from py_fatigue.damage.stress_life import (
+        calc_nonlinear_damage,
         calc_nonlinear_damage_with_dca,
         calc_pm,
         calc_theil_sn_damage,
     )
     from _examples.charts import plot_views
+    from _examples.synthetic import display_indices as _display_indices
 
-    ranges = np.array([50.0, 100.0, 150.0])
-    counts = np.array([1000.0, 2000.0, 3000.0])
+    ranges = np.linspace(50.0, 150.0, 30)
+    counts = np.full(ranges.size, 2_000)
     curve = SNCurve(slope=[3, 5], intercept=[11.764, 15.606])
     damage_bands = np.array(
         [0, 0.025, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1]
     )
-    fig, (damage, history) = plt.subplots(2, 1, layout="constrained")
-    end_damage = []
-    for label, stress, cycles in (
+    fig, axes = plt.subplots(4, 2, figsize=(10, 15), layout="constrained")
+    panels = axes.flat
+    rules = (
+        ("Manson–Halford", "manson", {"base_exponent": 0.4}),
+        ("Pavlou", "pavlou", {"ultimate_stress": 900, "base_exponent": -0.75}),
+        ("Leve", "leve", {"base_exponent": 2.0}),
+        ("Si–Jian", "si jian", {}),
+        ("Pavlou damage curve approach", "pavlou", {}),
+        ("Theil weighted damage", "theil", {}),
+    )
+    orders = (
         ("Low to high", ranges, counts),
         ("High to low", ranges[::-1], counts[::-1]),
-    ):
-        cumulative_cycles = np.r_[0.0, np.cumsum(cycles)]
-        miner = np.cumsum(calc_pm(stress, cycles, curve))
-        _, pavlou, _, _ = calc_nonlinear_damage_with_dca(
-            "pavlou",
-            stress,
-            cycles,
-            curve,
-            damage_bands,
-            ultimate_stress=900.0,
-            base_exponent=-0.75,
+    )
+    end_damage = []
+    for index, (title, rule, parameters) in enumerate(rules):
+        damage_axis = panels[index]
+        uses_exponent = index < 4
+        for label, stress, cycles in orders:
+            elapsed = np.r_[0.0, np.cumsum(cycles)]
+            increments = calc_pm(stress, cycles, curve)
+            if uses_exponent:
+                damage = calc_nonlinear_damage(
+                    rule, stress, cycles, curve, **parameters
+                )
+                before_exponent = np.r_[0.0, damage[:-1]] + increments
+                plot_cycles = np.r_[0.0, np.repeat(elapsed[1:], 2)]
+                plot_damage = np.r_[
+                    0.0, np.column_stack((before_exponent, damage)).ravel()
+                ]
+            else:
+                _, damage, _, _ = calc_nonlinear_damage_with_dca(
+                    rule,
+                    stress,
+                    cycles,
+                    curve,
+                    damage_bands,
+                    ultimate_stress=900.0,
+                    base_exponent=-0.75,
+                )
+                plot_cycles = elapsed
+                plot_damage = np.r_[0.0, damage]
+            (line,) = damage_axis.plot(plot_cycles, plot_damage, label=label)
+            miner = np.cumsum(increments)
+            damage_axis.plot(
+                elapsed,
+                np.r_[0, miner],
+                "--",
+                color=line.get_color(),
+                label=f"Miner · {label}",
+            )
+            end_damage.append(
+                {
+                    "Model": title,
+                    "Order": label,
+                    "Miner": miner[-1],
+                    "Damage": damage[-1],
+                }
+            )
+        damage_axis.set(
+            title=title,
+            xlabel="Cumulative cycles",
+            ylabel="Equivalent damage" if uses_exponent else "Damage",
         )
-        damage.plot(
-            cumulative_cycles,
-            np.r_[0.0, miner],
-            "o--",
-            label=f"Miner · {label}",
-        )
-        damage.plot(
-            cumulative_cycles,
-            np.r_[0.0, pavlou],
-            "o-",
-            label=f"Pavlou · {label}",
-        )
-        end_damage.append(
-            {
-                "Order": label,
-                "Miner": float(miner[-1]),
-                "Pavlou": float(pavlou[-1]),
-            }
-        )
-    damage.set(xlabel="Cumulative cycles", ylabel="Accumulated damage")
-    damage.legend()
+        damage_axis.set_ylim(bottom=0)
+        damage_axis.legend(fontsize="small")
 
+    history = panels[6]
+    fig.delaxes(panels[7])
     curve.plot(ax=history, scale="semilogx")
     history.lines[-1].set_label("S–N curve")
-    for label, cycles, stress in calc_theil_sn_damage(ranges, counts, curve):
-        history.plot(cycles, stress, label=label)
-    history.set(xlabel="Cumulative cycles", ylabel="Stress range (MPa)")
+    for label, stress, cycles in orders:
+        segments = calc_theil_sn_damage(stress, cycles, curve)
+        elapsed = np.concatenate([segment[1] for segment in segments])
+        effective = np.concatenate([segment[2] for segment in segments])
+        block_ends = np.cumsum([segment[1].size for segment in segments]) - 1
+        samples = np.union1d(_display_indices(elapsed.size), block_ends)
+        history.plot(elapsed[samples], effective[samples], label=label)
+    history.set(
+        title="Theil effective stress",
+        xlabel="Cumulative cycles",
+        ylabel="Stress range (MPa)",
+        ylim=(0, 150),
+    )
     history.legend()
 
     mo.vstack(
         [
-            plot_views(fig, height="830px"),
-            mo.ui.table(end_damage),
+            plot_views(fig, height="1570px"),
+            mo.Html(
+                pd.DataFrame(end_damage).to_html(
+                    index=False, border=0, float_format="{:.8g}".format
+                )
+            ),
         ]
     )
     return curve, damage_bands

@@ -29,7 +29,7 @@ def introduction():
 def calculate(mo):
     import matplotlib.pyplot as plt
     import numpy as np
-    from py_fatigue.crack_growth import NasgroCurve
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
     from _examples.charts import plot_views
 
     curve = NasgroCurve(
@@ -63,7 +63,20 @@ def calculate(mo):
     ratios.set_title("Compare fixed stress ratios")
     ratios.legend()
 
-    plot_views(fig, height="1240px")
+    rate_example = curve.get_growth_rate(length, 20.0, 100.0)
+    inferred_range = curve.get_sif(
+        rate_example, length=length, stress_ratio=0.2
+    )
+    mo.vstack(
+        [
+            plot_views(fig, height="1240px"),
+            mo.md(
+                f"At R = 0.2 and crack length {length:g} mm, "
+                f"the rate {rate_example:.4g} mm/cycle gives "
+                f"an inverse range ΔK of {inferred_range:g} MPa √mm."
+            ),
+        ]
+    )
     return curve, length
 
 
@@ -76,7 +89,7 @@ def long_case(curve, length):
         long_case_view,
         synthetic_peaks,
     )
-    from py_fatigue.crack_growth import CenterThroughCrack
+    from py_fatigue.geometry.plate import CenterThroughCrack
 
     peaks = synthetic_peaks()
     geometry = CenterThroughCrack(half_width=50.0, half_length=length)
@@ -100,7 +113,7 @@ def long_case(curve, length):
     ax.set(xlabel="Growth rate (mm/cycle)", ylabel="Cycles per rate bin")
     long_case_view(
         long_fig,
-        f"Evaluate the NASGRO law for **{peaks.size:,} generated cycles** "
+        f"Evaluate the NASGRO equation for **{peaks.size:,} generated cycles** "
         f"with the center crack held at a **{length:g} mm** half-length. "
         "The histogram shows positive rates. "
         f"**{zero_count:,} cycles** give zero growth at this crack length.",

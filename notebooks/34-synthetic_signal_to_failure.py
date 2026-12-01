@@ -62,13 +62,12 @@ def count_damage(minimum, np, peaks, stress):
 
 @app.cell
 def propagate(minimum, peaks):
-    from py_fatigue.crack_growth import (
-        SemiEllipticalSurfaceCrack,
+    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.geometry.plate import (
         CenterThroughCrack,
-        LoadBlock,
-        NasgroCurve,
-        simulate_crack_growth,
+        SemiEllipticalSurfaceCrack,
     )
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
 
     geometry = CenterThroughCrack(half_width=50.0, half_length=5.0)
     geometry = SemiEllipticalSurfaceCrack(
@@ -117,8 +116,8 @@ def show_results(
     fig, (signal, miner, growth) = plt.subplots(
         3, 1, figsize=(7, 9), layout="constrained"
     )
-    preview = stress[:51]
-    signal.plot(np.arange(preview.size) / 2, preview, "o-")
+    preview = stress[:501]
+    signal.plot(np.arange(preview.size) / 2, preview)
     signal.set(
         xlabel="Cycle position",
         ylabel="Stress (MPa)",

@@ -3,9 +3,12 @@
 
 import pytest
 import numpy as np
-from py_fatigue.material.crack_growth_curve import ParisCurve, WalkerCurve
+from py_fatigue.material.crack_growth_curve import (
+    NasgroCurve,
+    ParisCurve,
+    WalkerCurve,
+)
 from py_fatigue.material.crack_growth_curve import _calc_growth_rate, _calc_sif
-
 
 
 def test_pure_paris_curve():
@@ -482,3 +485,36 @@ def test_walker_curve_change_exponent():
     assert np.allclose(
         wc.get_knee_growth_rate(), pc.get_knee_growth_rate(), rtol=1e-2
     )
+
+
+@pytest.mark.parametrize("ratio", [0.0, 0.35, 0.95])
+def test_nasgro_inverse_recovers_stress_intensity_range(ratio: float) -> None:
+    """A fixed crack dimension and ratio determine the positive branch."""
+    curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)
+    maxima = np.array([160.0, 375.0, 499.9])
+    rates = [curve.get_growth_rate(4.0, ratio * peak, peak) for peak in maxima]
+    rates = np.array(rates)
+    positive = rates > 0
+    np.testing.assert_allclose(
+        curve.get_sif(rates.reshape(1, -1), length=4.0, stress_ratio=ratio),
+        np.where(positive, maxima * (1 - ratio), 0.0).reshape(1, -1),
+        rtol=1e-10,
+    )
+
+
+def test_nasgro_inverse_long_crack_and_unattainable_rate() -> None:
+    """Check an analytic case and the bounded rate when q is zero."""
+    curve = NasgroCurve(1e-10, 2.0, 0.0, 0.0, 0.0, 0.0, 500.0, 2.0, 0.3)
+    rate = curve.get_growth_rate(4.0, 0.0, 175.0)
+    assert curve.get_sif(rate) == pytest.approx(175.0)
+    assert curve.get_sif(0.0) == 0.0
+    with pytest.raises(ValueError, match="below toughness"):
+        curve.get_sif(1.0)
+    for rate, length, ratio in [
+        (np.nan, None, 0.0),
+        (-1.0, None, 0.0),
+        (0.0, None, 1.0),
+        (0.0, -1.0, 0.0),
+    ]:
+        with pytest.raises(ValueError):
+            curve.get_sif(rate, length=length, stress_ratio=ratio)

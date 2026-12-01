@@ -1,12 +1,11 @@
 # -*- coding: utf-8 -*-
 
-"""The [`py_fatigue.ParisCurve`][] module collects all
-functions related to Paris' law definition.
-The main class is ParisCurve.
-"""
+"""Paris, Walker and NASGRO crack growth curves."""
 
 # Standard "from" imports
 from collections.abc import Collection
+from dataclasses import astuple, dataclass
+from functools import partial
 from typing import Any, List, Optional, Tuple, Union
 
 # Standard imports
@@ -20,10 +19,18 @@ import io
 import matplotlib.figure
 import matplotlib.axis
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 # py_fatigue imports
-from .._rust import evaluate_curve
+from .._rust import (
+    evaluate_curve,
+    nasgro_long_crack_rate,
+    nasgro_rate,
+    nasgro_sif,
+)
 from ..plotting import PlotMixin, _CurveScale, _plot_curve
 from ..utils import make_axes, calc_slope_intercept
 from ..material.sn_curve import (
@@ -319,7 +326,7 @@ class AbstractCrackGrowthCurve(metaclass=abc.ABCMeta):
 
 
 class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
-    """Define a crack growth curve inthe form of Paris' law that can
+    """Define a crack growth curve in the form of Paris' law that can
     have an arbitrary number of slopes/intercepts as well as a
     threshold and critical stress intensity factor. For example:
 
@@ -344,17 +351,16 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
     >>> #         │.   *                           .
     >>> # (da/dN)2+----|---------------------------|--------------->
     >>> #             ΔK0                         ΔKc
-    >>> #                          Number of cycles
+    >>> #                          Stress intensity range
 
-    The slope-intercept couples `((m1, log_a1), (m2, log_a2))`, and the
-    endurance value `(Ne)` are the parameters necessary to fully describe this
-    trilinear Paris' law. If the endurance is not set, it defaults to Inf.
+    The slope–intercept pairs `((m1, a1), (m2, a2))` define the
+    Paris segments in log–log space. The threshold and critical stress
+    intensities bound the curve. The critical intensity defaults to infinity.
 
     !!! note
 
-        The curve can account for mean stress effect according to Walker's
-        model. The walker_exponent is set to 0 by default, meaning no
-        correction is applied, i.e. the base curve is valid for R=0.
+        Use `WalkerCurve` to apply a mean stress correction. The default
+        load ratio is zero, so the reference Paris curve is recovered.
 
     Example
     -------
@@ -362,18 +368,20 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
     >>> from py_fatigue import ParisCurve
     >>> import numpy as np
 
-    >>> # Define a Paris' law with 5 slopes and 5 interceps
+    >>> # Define a Paris' law with 5 slopes and 5 intercepts
     >>> SIF = np.linspace(1,2500, 300)
     >>> SLOPE_5 = np.array([2.88, 5.1, 8.16, 5.1, 2.88])
     >>> INTERCEPT_5 = np.array([1E-16, 1E-20, 1E-27, 1E-19, 1E-13])
     >>> THRESHOLD = 20
     >>> CRITICAL = 2000
 
-    >>> pc = ParisCurve(slope=SLOPE_5, intercept=INTERCEPT_5,
-                      threshold=THRESHOLD, critical=CRITICAL, norm="The norm",
-                      environment="Environment", curve="nr. 4")
-    >>> pc_.get_knee_sif()
-    array([ 63.35804993, 193.9017369 , 411.50876026, 504.31594872])
+    >>> pc = ParisCurve(
+    ...     slope=SLOPE_5, intercept=INTERCEPT_5,
+    ...     threshold=THRESHOLD, critical=CRITICAL, norm="The norm",
+    ...     environment="Environment", curve="nr. 4",
+    ... )
+    >>> np.round(pc.get_knee_sif(), 4).tolist()
+    [63.358, 193.9017, 411.5088, 504.3159]
 
     """
 
@@ -408,9 +416,9 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
         critical : Union[int, float]
             critical propagation stress intensity factor, imminent failure
         load_ratio : Union[int, float]
-            load ratio. Used for mean stress-corrected Paris' law
+            Accepted for compatibility. Use WalkerCurve to set the load ratio.
         walker_exponent : Union[int, float]
-            Walker's exponent. Used for mean stress-corrected Paris' law
+            Accepted for compatibility. Use WalkerCurve to set the exponent.
         environment : str, optional
             Paris' law envirnoment, by default None
         curve : str, optional
@@ -621,17 +629,7 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
 
     @property
     def walker_intercept(self) -> np.ndarray:
-        """Walker-corrected intercept.
-
-        $$
-        a_w = \\frac{a}{(1 - R)^{\\frac{m}{1 - \\gamma}}}
-        $$
-
-        Preventing attribute modification outside of constructor
-
-        Returns:
-            np.ndarray: Corrected intercept
-        """
+        """Return the uncorrected intercept of the Paris curve."""
         return self.intercept
 
     @property
@@ -654,6 +652,25 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
         """
         return self.__critical * (1 - self.load_ratio) ** (
             1 - self.walker_exponent
+        )
+
+    def _growth_parameters(
+        self,
+    ) -> tuple[
+        list[float], list[float], list[float], tuple[float, float], float
+    ]:
+        """Prepare the zero-ratio curve for the load-block integrator."""
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+            knees = _growth_knees(self.slope, self.intercept)
+        exponent = (
+            self.walker_exponent if isinstance(self, WalkerCurve) else 1.0
+        )
+        return (
+            self.slope.tolist(),
+            self.intercept.tolist(),
+            knees.tolist(),
+            (self.__threshold, self.__critical),
+            exponent,
         )
 
     @property
@@ -830,7 +847,9 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
 
         Use matplotlib to plot the Paris' law and a da/dN vs ΔK history
 
-        >>> fig, ax = pc.plot()
+        >>> curve = ParisCurve(slope=3.0, intercept=1e-12, threshold=10.0)
+        >>> fig, ax = curve.plot()
+        >>> plt.close(fig)
 
         Parameters
         ----------
@@ -895,7 +914,7 @@ class ParisCurve(AbstractCrackGrowthCurve, PlotMixin):
 
 
 class WalkerCurve(ParisCurve):
-    """Define a crack growth curve inthe form of Paris' law that can
+    """Define a crack growth curve in the form of Paris' law that can
     have an arbitrary number of slopes/intercepts as well as a
     threshold and critical stress intensity factor. For example:
 
@@ -920,36 +939,40 @@ class WalkerCurve(ParisCurve):
     >>> #         │.   *                           .
     >>> # (da/dN)2+----|---------------------------|--------------->
     >>> #             ΔK0                         ΔKc
-    >>> #                          Number of cycles
+    >>> #                          Stress intensity range
 
-    The slope-intercept couples `((m1, log_a1), (m2, log_a2))`, and the
-    endurance value `(Ne)` are the parameters necessary to fully describe this
-    trilinear Paris' law. If the endurance is not set, it defaults to Inf.
+    The slope–intercept pairs `((m1, a1), (m2, a2))` define the
+    Paris segments in log–log space. The threshold and critical stress
+    intensities bound the curve. The critical intensity defaults to infinity.
 
     !!! note
 
-        The curve can account for mean stress effect according to Walker's
-        model. The walker_exponent is set to 0 by default, meaning no
-        correction is applied, i.e. the base curve is valid for R=0.
+        The multiplier on each intercept is
+        `(1 - load_ratio) ** (-slope * (1 - walker_exponent))`.
+        The threshold and critical intensities scale by
+        `(1 - load_ratio) ** (1 - walker_exponent)`.
+        The default load ratio is zero, which recovers the Paris curve.
 
     Example
     -------
 
-    >>> from py_fatigue import ParisCurve
+    >>> from py_fatigue import WalkerCurve
     >>> import numpy as np
 
-    >>> # Define a Paris' law with 5 slopes and 5 interceps
+    >>> # Define a Paris' law with 5 slopes and 5 intercepts
     >>> SIF = np.linspace(1,2500, 300)
     >>> SLOPE_5 = np.array([2.88, 5.1, 8.16, 5.1, 2.88])
     >>> INTERCEPT_5 = np.array([1E-16, 1E-20, 1E-27, 1E-19, 1E-13])
     >>> THRESHOLD = 20
     >>> CRITICAL = 2000
 
-    >>> pc = ParisCurve(slope=SLOPE_5, intercept=INTERCEPT_5,
-                      threshold=THRESHOLD, critical=CRITICAL, norm="The norm",
-                      environment="Environment", curve="nr. 4")
-    >>> pc_.get_knee_sif()
-    array([ 63.35804993, 193.9017369 , 411.50876026, 504.31594872])
+    >>> pc = WalkerCurve(
+    ...     slope=SLOPE_5, intercept=INTERCEPT_5,
+    ...     threshold=THRESHOLD, critical=CRITICAL, norm="The norm",
+    ...     environment="Environment", curve="nr. 4",
+    ... )
+    >>> np.round(pc.get_knee_sif(), 4).tolist()
+    [63.358, 193.9017, 411.5088, 504.3159]
 
     """
 
@@ -1040,12 +1063,8 @@ class WalkerCurve(ParisCurve):
         self.__walker_exponent = value
 
     @property
-    def walker_correction(self) -> bool:
-        """Check if walker correction is applied.
-
-        Returns:
-            bool: True if walker correction is applied
-        """
+    def walker_correction(self) -> np.ndarray:
+        """Return the Walker multiplier for each Paris intercept."""
         return (1 - self.__load_ratio) ** (
             -self.__slope * (1 - self.__walker_exponent)
         )
@@ -1055,7 +1074,7 @@ class WalkerCurve(ParisCurve):
         """Walker-corrected intercept.
 
         $$
-        a_w = \\frac{a}{(1 - R)^{\\frac{m}{1 - \\gamma}}}
+        a_w = \\frac{a}{(1 - R)^{m(1 - \\gamma)}}
         $$
 
         Preventing attribute modification outside of constructor
@@ -1066,15 +1085,196 @@ class WalkerCurve(ParisCurve):
         return self.__intercept * self.walker_correction
 
 
+@dataclass(frozen=True)
+class NasgroCurve(PlotMixin):
+    """NASGRO 3.0 equation for nonnegative stress ratios.
+
+    Supply the calibrated C and n, threshold and toughness exponents p and q,
+    long-crack threshold at R=0, threshold fanning constant, fixed toughness,
+    Newman constraint factor and fitted maximum-to-flow stress ratio. Use
+    MPa sqrt(mm) for stress intensity parameters and mm/cycle for growth rates.
+    """
+
+    coefficient: float
+    exponent: float
+    p: float  # pylint: disable=invalid-name
+    q: float  # pylint: disable=invalid-name
+    threshold_zero: float
+    threshold_fanning: float
+    toughness: float
+    constraint: float
+    peak_to_flow: float
+
+    def get_growth_rate(
+        self, length: float, k_min: float, k_max: float
+    ) -> float:
+        """Evaluate growth at a crack dimension and two stress intensities."""
+        return nasgro_rate(astuple(self), length, k_min, k_max)
+
+    def get_sif(
+        self,
+        growth_rate: ArrayLike,
+        *,
+        length: float | None = None,
+        stress_ratio: float = 0.0,
+    ) -> float | NDArray[np.float64]:
+        """Invert the NASGRO equation for the stress-intensity range ΔK.
+
+        Parameters
+        ----------
+        growth_rate : array_like
+            Finite, nonnegative growth rates in mm per cycle.
+        length : float, optional
+            Fixed crack dimension in mm. Omit for the long-crack limit.
+        stress_ratio : float, optional
+            Fixed ratio K_min / K_max in [0, 1). The default is zero.
+
+        Returns
+        -------
+        float or numpy.ndarray
+            ΔK in MPa √mm, with the shape of the supplied rates. A zero
+            rate returns zero. Recover K_max as ΔK / (1 - stress_ratio).
+
+        Raises
+        ------
+        ValueError
+            An input is outside its domain, or a rate cannot be attained
+            below the material's toughness.
+        ArithmeticError
+            The equation exceeds floating-point range at the solution.
+
+        Examples
+        --------
+        >>> material = NasgroCurve(
+        ...     1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3
+        ... )
+        >>> rate = material.get_growth_rate(4.0, 20.0, 100.0)
+        >>> round(material.get_sif(rate, length=4.0, stress_ratio=0.2), 8)
+        80.0
+        """
+        rates = np.asarray(growth_rate, dtype=np.float64)
+        parameters = astuple(self)
+        if rates.ndim == 0:
+            return nasgro_sif(parameters, length, rates.item(), stress_ratio)
+        values = np.fromiter(
+            (
+                nasgro_sif(parameters, length, rate, stress_ratio)
+                for rate in rates.flat
+            ),
+            dtype=np.float64,
+            count=rates.size,
+        )
+        return values.reshape(rates.shape)
+
+    def plot(
+        self,
+        length: float | None = None,
+        k_min: ArrayLike = 0.0,
+        k_max: ArrayLike | None = None,
+        fig: Figure | None = None,
+        ax: Axes | None = None,
+        *,
+        scale: _CurveScale = "loglog",
+    ) -> tuple[Figure, Axes]:
+        """Plot NASGRO growth rate against maximum stress intensity.
+
+        By default, show the long-crack reference curve at stress ratio R = 0.
+
+        Parameters
+        ----------
+        length : float, optional
+            Fixed crack dimension in mm for the short-crack threshold
+            correction. Omit to use the long-crack limit.
+        k_min : array_like, optional
+            Fixed minimum intensity in MPa √mm, by default zero. With explicit
+            sample arrays, supply one value or one per sample.
+        k_max : array_like, optional
+            Omit to sample up to the curve's toughness. A scalar sets the
+            upper bound of the sweep. An array supplies exact sample points,
+            each strictly below toughness. To plot one point, pass a
+            one-element array.
+        fig, ax : matplotlib.figure.Figure and matplotlib.axes.Axes, optional
+            Existing figure and axes for overlays.
+        scale : {"loglog", "semilogx", "semilogy"}, optional
+            Axis scales, by default "loglog". Use "semilogx" to display
+            zero growth on a linear rate axis.
+
+        Returns
+        -------
+        tuple of Figure and Axes
+            Figure and axes containing the sampled curve.
+        """
+        minimum = np.asarray(k_min, dtype=float)
+        maxima = np.asarray(
+            self.toughness if k_max is None else k_max, dtype=float
+        )
+        sweep = maxima.ndim == 0
+        if sweep:
+            if minimum.ndim != 0:
+                raise ValueError("A sweep requires a scalar k_min.")
+            lower, upper = minimum.item(), maxima.item()
+            if not (
+                np.isfinite(upper) and 0 <= lower < upper <= self.toughness
+            ):
+                raise ValueError(
+                    "Require 0 <= k_min < sweep upper bound <= toughness."
+                )
+            samples = np.linspace(lower, upper, 201)
+            maxima = np.unique(
+                samples[(samples > lower) & (samples < self.toughness)]
+            )
+        if maxima.ndim != 1 or not maxima.size:
+            raise ValueError("k_max must contain at least one intensity")
+        minima = np.broadcast_to(minimum, maxima.shape)
+        if length is None:
+            rate_at = partial(nasgro_long_crack_rate, astuple(self))
+            label = "NASGRO long-crack growth rate"
+        else:
+            rate_at = partial(self.get_growth_rate, length)
+            label = "NASGRO growth rate"
+        rates = [rate_at(lower, upper) for lower, upper in zip(minima, maxima)]
+        fig, ax = make_axes(fig, ax)
+        _plot_curve(
+            ax,
+            maxima,
+            rates,
+            scale,
+            marker="o" if maxima.size == 1 else None,
+            label=label,
+            nonpositive="mask",
+        )
+        ax.set(
+            xlabel="Maximum stress intensity (MPa √mm)",
+            ylabel="Growth rate (mm/cycle)",
+        )
+        if ax.get_yscale() == "linear":
+            ax.set_ylim(bottom=0)
+        if sweep:
+            left = lower if lower > 0 or scale == "semilogy" else None
+            ax.set_xlim(left=left, right=upper)
+            if upper == self.toughness:
+                ax.axvline(
+                    upper, color="0.4", linestyle="--", label="Toughness"
+                )
+        return fig, ax
+
+
 def get_array_min(values):
     """Return the minimum value of a one-dimensional array."""
     return np.min(values)
 
 
+def _growth_knees(
+    slope: NDArray[np.float64], intercept: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Return the intersection intensity between consecutive power laws."""
+    return (intercept[:-1] / intercept[1:]) ** (1 / np.diff(slope))
+
+
 def _calc_growth_rate(sif, slope, intercept, threshold, critical):
     assert intercept.size > 0 and intercept.size == slope.size
     assert 0 <= threshold < critical <= np.inf
-    knees = (intercept[:-1] / intercept[1:]) ** (1 / np.diff(slope))
+    knees = _growth_knees(slope, intercept)
     assert np.all(np.diff(knees) > 0), "Knee(s) are not ordered."
     return evaluate_curve(
         2,

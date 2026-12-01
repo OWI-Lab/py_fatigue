@@ -14,12 +14,10 @@ import numpy as np
 import pandas as pd
 
 from py_fatigue import ParisCurve, WalkerCurve
-from py_fatigue.crack_growth import NasgroCurve
 from py_fatigue.plotting import to_echarts
 
-from .crack_growth import GEOMETRY_TYPES, run_ordered_growth
+from .crack_growth import GEOMETRY_TYPES, NasgroCurve, run_ordered_growth
 from .cycle_count import build_cycle_count
-from .geometry import PLOT_GEOMETRY_TYPES
 from .plot_inputs import (
     CyclePlot,
     GeometryPlot,
@@ -93,7 +91,7 @@ def native_figure(
         return frame.miner.plot()
     if isinstance(request, GeometryPlot):
         spec = request.geometry
-        geometry = PLOT_GEOMETRY_TYPES[spec.case](
+        geometry = GEOMETRY_TYPES[spec.case](
             **spec.model_dump(exclude={"case"})
         )
         return geometry.plot()
@@ -185,7 +183,7 @@ def plot_py_fatigue(
 
     Choose a CycleCount histogram, residuals or half-cycles, an S–N,
     Paris, Walker or NASGRO curve, Miner damage, a geometry sketch, or
-    ordered crack-growth history or profile. Select PNG for an MCP image
+    crack growth history or profile. Select PNG for an MCP image
     or ECharts for an embedded HTML resource.
     """
     return render_native_plot(request, format)

@@ -7,6 +7,8 @@ from textwrap import dedent
 
 from invoke import Context, task
 
+from scripts.assemble_docs import add_doc_redirects
+
 from .system import DOCS_BUILD_DIR
 
 
@@ -67,21 +69,86 @@ def getting_started(context: Context) -> None:
     )
 
 
+def notebook_sources() -> list[Path]:
+    """List the current Handbook notebooks in lesson order."""
+    notebook_root = Path("notebooks")
+    notebooks = sorted(notebook_root.glob("*.py"))
+    notebooks.extend(sorted(notebook_root.glob("tutorials/[0-9][0-9]-*.py")))
+    archived = {
+        "30-legacy_paris_growth.py",
+        "37-afgrow_merc3_growth_sensitivity.py",
+        "20-pipe_paris_growth.py",
+        "40-afgrow_merc3_longeron.py",
+    }
+    return [notebook for notebook in notebooks if notebook.name not in archived]
+
+
+def notebook_slugs() -> dict[Path, str]:
+    """Map notebook source paths to their published names."""
+    return {
+        notebook: notebook.stem.partition("-")[2].replace("_", "-")
+        for notebook in notebook_sources()
+    }
+
+
+@task
+def browser(context: Context) -> None:
+    """Build and export the browser-run Handbook notebooks."""
+    from scripts.wasm_notebooks import export_browser_notebooks
+
+    build_dir = Path(DOCS_BUILD_DIR)
+    destination = build_dir / "notebooks/browser"
+    workspace = destination / "index.html"
+    if (
+        not workspace.is_file()
+        or "<!-- notebook-index -->"
+        not in workspace.read_text(encoding="utf-8")
+    ):
+        context.run("zensical build")
+    starter = build_dir / "user/getting-started-notebook.py"
+    if not starter.is_file():
+        getting_started(context)
+    export_browser_notebooks(
+        context,
+        {starter: "getting-started", **notebook_slugs()},
+        destination,
+    )
+
+
 @task
 def build(context: Context) -> None:
     """Build the documentation and export the example notebooks."""
     context.run("zensical build --clean")
     getting_started(context)
-    notebook_root = Path("notebooks")
-    notebooks = sorted(notebook_root.glob("*.py"))
-    notebooks.extend(sorted(notebook_root.glob("tutorials/[0-9][0-9]-*.py")))
-    for notebook in notebooks:
-        relative_html = notebook.relative_to(notebook_root).with_suffix(".html")
-        destination = Path(DOCS_BUILD_DIR) / relative_html
+    for notebook, title in notebook_slugs().items():
+        relative = notebook.relative_to("notebooks")
+        destination = (
+            Path(DOCS_BUILD_DIR)
+            / "notebooks"
+            / relative.parent
+            / f"{title}.html"
+        )
         destination.parent.mkdir(parents=True, exist_ok=True)
         context.run(
             f'marimo export html "{notebook}" -o "{destination}" --force'
         )
+    browser(context)
+    add_doc_redirects(Path(DOCS_BUILD_DIR))
+
+
+@task
+def notebooks(context: Context) -> None:
+    """Run the Handbook examples in a local marimo gallery."""
+    getting_started(context)
+    sources = [
+        Path(DOCS_BUILD_DIR) / "user/getting-started-notebook.py",
+        *notebook_sources(),
+    ]
+    paths = " ".join(quote(str(path)) for path in sources)
+    context.run(
+        "marimo run --host 127.0.0.1 --port 8766 --headless --include-code "
+        + paths
+    )
 
 
 @task(default=True)

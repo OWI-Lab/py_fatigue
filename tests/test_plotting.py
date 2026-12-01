@@ -1,6 +1,8 @@
 """Check the interactive rendering of existing Py-Fatigue figures."""
 
+from io import BytesIO
 import json
+from xml.etree import ElementTree
 
 from matplotlib import pyplot as plt
 import numpy as np
@@ -8,20 +10,26 @@ from pyecharts.charts import Page
 import pytest
 
 from py_fatigue import CycleCount, ParisCurve, SNCurve, WalkerCurve
-from py_fatigue.crack_growth import (
+from py_fatigue.crack_growth import GrowthPoint, GrowthResult
+from py_fatigue.geometry.cylinder import (
     AxialCylinderThroughCrack,
+    CircumferentialCylinderSurfaceCrack,
     CircumferentialCylinderThroughCrack,
-    SphereThroughCrack,
+    Cylinder,
+    HollowCylinder,
+    RoundBarSurfaceCrack,
+)
+from py_fatigue.geometry.plate import (
     CenterThroughCrack,
     EdgeThroughCrack,
-    GrowthPoint,
-    GrowthResult,
-    NasgroCurve,
-    RoundBarSurfaceCrack,
+    HoleBoreSurfaceCrack,
     SemiEllipticalSurfaceCrack,
 )
+from py_fatigue.geometry.sphere import SphereThroughCrack
+from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+from py_fatigue.material.crack_growth_curve import NasgroCurve
 from py_fatigue.damage import get_crack_growth
-from py_fatigue.geometry import InfiniteSurface
+from py_fatigue.geometry import InfiniteSurface, TabulatedGeometryFactor
 from py_fatigue.mean_stress.corrections import (
     goodman_haigh_mean_stress_correction,
 )
@@ -62,6 +70,49 @@ def test_goodman_plot_callback_captures_both_panels():
         assert html.count("locale: 'EN'") == len(axes)
         for ax in axes:
             assert ax.get_title() in html
+        ratio_chart, mean_chart = (to_echarts(ax) for ax in axes)
+        assert "σₘᵢₙ" in ratio_chart.options["xAxis"][0]["name"]
+        assert "σₘ" in mean_chart.options["xAxis"][0]["name"]
+        for axis in ("xAxis", "yAxis"):
+            assert ratio_chart.options[axis][0]["splitLine"]["show"]
+            assert not mean_chart.options[axis][0]["splitLine"]["show"]
+        rays = [
+            series
+            for series in mean_chart.options["series"]
+            if series["lineStyle"]["type"] == "dotted"
+        ]
+        assert len(rays) == 9
+        assert all(ray["data"][-1][1] <= axes[1].get_ylim()[1] for ray in rays)
+        for panel in (ratio_chart, mean_chart):
+            assert any(
+                "Aᵢₙ" in label for label in panel.options["legend"]["data"]
+            )
+            original = next(
+                series
+                for series in panel.options["series"]
+                if series["name"] == "Original Data"
+            )
+            assert original["itemStyle"] == {
+                "color": "#ffff00",
+                "borderColor": "#000000",
+                "borderWidth": 1,
+            }
+    finally:
+        plt.close(fig)
+
+
+def test_bar_chart_keeps_cumulative_line_on_right_axis():
+    """Keep the per-bin and cumulative series on the same x coordinates."""
+    fig, axis = plt.subplots()
+    right = axis.twinx()
+    axis.bar([1, 2, 3], [1.5, 0, 3], label="Per bin")
+    right.plot([1, 2, 3], [1.5, 1.5, 4.5], label="Cumulative")
+    try:
+        bar, cumulative = to_echarts(fig).options["series"]
+        assert bar["type"] == "bar"
+        assert bar["data"] == [[1, 1.5], [2, 0], [3, 3]]
+        assert cumulative["yAxisIndex"] == 1
+        assert cumulative["data"][-1] == [3, 4.5]
     finally:
         plt.close(fig)
 
@@ -106,7 +157,7 @@ def test_nasgro_plots_the_long_crack_reference_by_default() -> None:
         growth, limit = ax.lines
         samples = growth.get_xydata()
         below_threshold = samples[:, 0] <= curve.threshold_zero
-        assert ax.get_yscale() == "log"
+        assert (ax.get_xscale(), ax.get_yscale()) == ("log", "log")
         assert np.all(samples[below_threshold, 1] == 0.0)
         assert np.all(samples[~below_threshold, 1] > 0.0)
         assert samples[-1, 0] < curve.toughness
@@ -333,3 +384,63 @@ def test_through_shell_plot_uses_crack_length_in_mm(geometry) -> None:
                 100 * np.arctan2(data[[0, -1], 1], data[[0, -1], 0]),
                 [-half_length, half_length],
             )
+
+
+@pytest.mark.parametrize(
+    "geometry, dimension",
+    [
+        (CenterThroughCrack(50.0, 4.0), "Width 100 mm"),
+        (EdgeThroughCrack(100.0, 4.0), "initial length 4 mm"),
+        (SemiEllipticalSurfaceCrack(50.0, 15.0, 4.0, 8.0), "thickness 15 mm"),
+        (
+            HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 2),
+            "bore diameter 12 mm",
+        ),
+        (RoundBarSurfaceCrack(20.0, 2.0), "Diameter 20 mm"),
+        (
+            CircumferentialCylinderSurfaceCrack(20.0, 10.0, 4.0, 5.0),
+            "outer arc half-length 5 mm",
+        ),
+        (AxialCylinderThroughCrack(100.0, 1.0, 4.0), "Mid-wall radius 100 mm"),
+        (
+            CircumferentialCylinderThroughCrack(100.0, 1.0, 4.0, 2500.0, 0.3),
+            "arc half-length 4 mm",
+        ),
+        (SphereThroughCrack(100.0, 1.0, 4.0), "wall thickness 1 mm"),
+        (RolledBoltThreadSurfaceCrack(12.0, 10.0, 1.5), "Root diameter 10 mm"),
+        (InfiniteSurface(initial_depth=1.0), "Initial depth 1"),
+        (
+            TabulatedGeometryFactor(1.5, [1.0, 2.0], [1.2, 1.3]),
+            "Initial depth 1.5",
+        ),
+        (
+            Cylinder(initial_depth=1.0, diameter=20.0, height=10.0),
+            "Diameter 20",
+        ),
+        (
+            HollowCylinder(
+                initial_depth=1.0,
+                outer_diameter=20.0,
+                height=10.0,
+                thickness=2.0,
+                width_to_depth_ratio=2.0,
+                crack_position="external",
+            ),
+            "Outer diameter 20",
+        ),
+    ],
+)
+def test_geometry_schematic_exports_svg(geometry, dimension: str) -> None:
+    """Export the schematic and preserve labels and supplied axes."""
+    fig, ax = plt.subplots()
+    try:
+        assert geometry.plot(ax=ax) == (fig, ax)
+        buffer = BytesIO()
+        fig.savefig(buffer, format="svg", bbox_inches="tight")
+        svg = buffer.getvalue()
+        assert (
+            ElementTree.fromstring(svg).tag == "{http://www.w3.org/2000/svg}svg"
+        )
+        assert dimension.encode() in svg
+    finally:
+        plt.close(fig)

@@ -1,4 +1,4 @@
-"""MCP tool for ordered NASGRO crack growth."""
+"""MCP tool for load-history crack growth."""
 
 from typing import Annotated, Iterator, Literal, Sequence
 
@@ -6,21 +6,34 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field, FiniteFloat, StrictBool
 
 from py_fatigue.crack_growth import (
-    AxialCylinderThroughCrack,
-    CenterThroughCrack,
-    CircumferentialCylinderSurfaceCrack,
-    CircumferentialCylinderThroughCrack,
-    EdgeThroughCrack,
     GrowthPoint,
     GrowthResult,
-    HoleBoreSurfaceCrack,
     LoadBlock,
-    NasgroCurve,
-    RolledBoltThreadSurfaceCrack,
-    RoundBarSurfaceCrack,
-    SemiEllipticalSurfaceCrack,
-    SphereThroughCrack,
     simulate_crack_growth,
+)
+
+from py_fatigue.geometry.plate import (
+    CenterThroughCrack,
+    EdgeThroughCrack,
+    HoleBoreSurfaceCrack,
+    OffsetHoleThroughCrack,
+    PlateSurfaceCrackWithStressProfile,
+    SemiEllipticalSurfaceCrack,
+)
+from py_fatigue.geometry.cylinder import (
+    AnnularCylinderSurfaceCrack,
+    AxialCylinderSurfaceCrack,
+    AxialCylinderThroughCrack,
+    CircumferentialCylinderSurfaceCrack,
+    CircumferentialCylinderThroughCrack,
+    RoundBarSurfaceCrack,
+)
+from py_fatigue.geometry.sphere import SphereThroughCrack
+from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
+from py_fatigue.material.crack_growth_curve import (
+    NasgroCurve,
+    ParisCurve,
+    WalkerCurve,
 )
 
 from .csv_io import CsvExport, CsvFile, read_csv_rows, write_csv_rows
@@ -49,6 +62,16 @@ class TC02(InputModel):
 
     case: Literal["TC02"]
     width: Positive
+    length: Positive
+
+
+class TC03(InputModel):
+    """Single radial crack from a plate hole under remote tension."""
+
+    case: Literal["TC03"]
+    width: Positive
+    hole_diameter: Positive
+    edge_distance: Positive
     length: Positive
 
 
@@ -90,14 +113,49 @@ class SC01(InputModel):
     half_length: Positive
 
 
+class SC02(InputModel):
+    """Plate surface crack under a proportional cubic opening profile."""
+
+    case: Literal["SC02"]
+    half_width: Positive
+    thickness: Positive
+    depth: Positive
+    half_length: Positive
+    profile: Annotated[
+        tuple[Number, Number, Number, Number], Field(strict=False)
+    ] = (1.0, 0.0, 0.0, 0.0)
+
+
+class SC04(InputModel):
+    """Axial surface crack in a cylinder under bore pressure."""
+
+    case: Literal["SC04"]
+    inner_radius: Positive
+    thickness: Positive
+    depth: Positive
+    half_length: Positive
+    internal: bool = True
+
+
 class SC05(InputModel):
-    """External circumferential pipe surface crack under axial tension."""
+    """Circumferential pipe surface crack under axial tension."""
 
     case: Literal["SC05"]
     inner_radius: Positive
     thickness: Positive
     depth: Positive
     half_length: Positive
+    internal: bool = False
+
+
+class SC06(InputModel):
+    """Annular surface crack in a pipe under uniform axial tension."""
+
+    case: Literal["SC06"]
+    inner_radius: Positive
+    thickness: Positive
+    depth: Positive
+    internal: bool = False
 
 
 class SC07(InputModel):
@@ -130,18 +188,35 @@ class SC11(InputModel):
 
 
 CrackGeometry = Annotated[
-    TC01 | TC02 | TC06 | TC07 | TC08 | SC01 | SC05 | SC07 | SC08 | SC11,
+    TC01
+    | TC02
+    | TC03
+    | TC06
+    | TC07
+    | TC08
+    | SC01
+    | SC02
+    | SC04
+    | SC05
+    | SC06
+    | SC07
+    | SC08
+    | SC11,
     Field(discriminator="case"),
 ]
 
 GEOMETRY_TYPES = {
     "TC01": CenterThroughCrack,
     "TC02": EdgeThroughCrack,
+    "TC03": OffsetHoleThroughCrack,
     "TC06": SphereThroughCrack,
     "TC07": AxialCylinderThroughCrack,
     "TC08": CircumferentialCylinderThroughCrack,
     "SC01": SemiEllipticalSurfaceCrack,
+    "SC02": PlateSurfaceCrackWithStressProfile,
+    "SC04": AxialCylinderSurfaceCrack,
     "SC05": CircumferentialCylinderSurfaceCrack,
+    "SC06": AnnularCylinderSurfaceCrack,
     "SC07": RoundBarSurfaceCrack,
     "SC08": RolledBoltThreadSurfaceCrack,
     "SC11": HoleBoreSurfaceCrack,
@@ -160,6 +235,81 @@ class NasgroParameters(InputModel):
     toughness: Positive
     constraint: Annotated[Number, Field(ge=1, le=3)]
     peak_to_flow: Annotated[Number, Field(ge=0, lt=1)]
+
+
+PositiveSeries = Annotated[list[Positive], Field(min_length=2, max_length=1000)]
+
+
+class ParisCoefficients(InputModel):
+    """Common inputs for the single-slope power laws."""
+
+    slope: Positive
+    intercept: Positive
+    threshold: Nonnegative = 0.0
+    critical: Positive | None = None
+
+    def toughness(self) -> float:
+        """Return the supplied fracture limit or an unbounded limit."""
+        return self.critical if self.critical is not None else float("inf")
+
+
+class ParisParameters(ParisCoefficients):
+    """Paris law inputs for a single slope and coefficient."""
+
+    law: Literal["paris"]
+
+    def material(self) -> ParisCurve:
+        """Build the corresponding Python material curve."""
+        return ParisCurve(
+            self.slope,
+            self.intercept,
+            threshold=self.threshold,
+            critical=self.toughness(),
+        )
+
+
+class WalkerParameters(ParisCoefficients):
+    """Walker law inputs with the ratio taken from each load block."""
+
+    law: Literal["walker"]
+    walker_exponent: Annotated[Number, Field(ge=0, le=1)]
+
+    def material(self) -> WalkerCurve:
+        """Build the corresponding Python material curve."""
+        return WalkerCurve(
+            self.slope,
+            self.intercept,
+            threshold=self.threshold,
+            critical=self.toughness(),
+            walker_exponent=self.walker_exponent,
+        )
+
+
+class PiecewiseParisParameters(InputModel):
+    """Log-linear Paris branches defined by increasing knee points."""
+
+    law: Literal["piecewise_paris"]
+    knee_sif: PositiveSeries
+    knee_growth_rate: PositiveSeries
+
+    def material(self) -> ParisCurve:
+        """Build a Paris curve after validating the knee pairs."""
+        if len(self.knee_sif) != len(self.knee_growth_rate) or any(
+            high <= low
+            for values in (self.knee_sif, self.knee_growth_rate)
+            for low, high in zip(values, values[1:])
+        ):
+            raise ValueError(
+                "Supply equal numbers of strictly increasing intensities and rates."
+            )
+        return ParisCurve.from_knee_points(self.knee_sif, self.knee_growth_rate)
+
+
+PowerLawParameters = Annotated[
+    ParisParameters | WalkerParameters | PiecewiseParisParameters,
+    Field(discriminator="law"),
+]
+GrowthCurveParameters = NasgroParameters | PowerLawParameters
 
 
 InlineLoads = (
@@ -208,7 +358,7 @@ def growth_csv_rows(
 
 def run_ordered_growth(
     geometry: CrackGeometry,
-    curve: NasgroParameters,
+    curve: GrowthCurveParameters,
     loads: LoadInput,
     controls: SolverControls,
 ) -> GrowthResult:
@@ -241,9 +391,14 @@ def run_ordered_growth(
                 "with positive maximum and cycles."
             )
     try:
+        new_material = (
+            NasgroCurve(**curve.model_dump())
+            if isinstance(curve, NasgroParameters)
+            else curve.material()
+        )
         return simulate_crack_growth(
             crack,
-            NasgroCurve(**curve.model_dump()),
+            new_material,
             blocks,
             **controls.model_dump(),
         )
@@ -253,15 +408,16 @@ def run_ordered_growth(
 
 def ordered_crack_growth(
     geometry: CrackGeometry,
-    curve: NasgroParameters,
+    curve: GrowthCurveParameters,
     loads: LoadInput,
     controls: SolverControls,
     export_csv: StrictBool = False,
 ) -> CrackGrowthSummary:
-    """Simulate ordered tensile crack growth with a calibrated NASGRO law.
+    """Simulate crack growth using a calibrated material curve.
 
     Supply applied blocks, a local CSV, or a synthetic load specification.
-    Use MPa, mm, and MPa sqrt(mm). A final state at a toughness or geometry
+    Use MPa, mm, and MPa sqrt(mm). Use bore pressure for SC04 and
+    the profile scale for SC02. A final state at a toughness or geometry
     limit is the last accepted point on the admissible side.
     """
     result = run_ordered_growth(geometry, curve, loads, controls)

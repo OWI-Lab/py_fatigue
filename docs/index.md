@@ -17,23 +17,23 @@ Count stress cycles, estimate fatigue damage, and predict crack growth with Pyth
 
 <div class="home-links" markdown="1">
 
-- **[Cycle counting](user/examples/03-count-stress-cycles.md)**
+- **[Cycle counting](user/guide/cycle-counting.md)**
 
     Cycle-count time series and combine counting windows.
 
-- **[Stress–life analysis](user/examples/06-stress-life-damage.md)**
+- **[Stress–life analysis](user/guide/stress-life.md)**
 
     Perform (non)linear damage accumulation analysis.
 
-- **[Crack growth](user/examples/07-ordered-crack-growth.md)**
+- **[Crack growth](user/guide/crack-propagation.md)**
 
     Perform complex crack propagation analysis.
 
-- **[Interactive notebooks](user/examples/08-example-notebooks.md)**
+- **[Interactive notebooks](user/notebooks.md)**
 
     Run complete analyses and compare results with AFGROW examples.
 
-- **[MCP for fatigue analysis](mcp/01-overview.md){ .home-wide-link }**
+- **[MCP for fatigue analysis](mcp/overview.md){ .home-wide-link }**
 
     Run fatigue calculations through an MCP client using inline data or local CSV files.
 
@@ -51,7 +51,7 @@ Count stress cycles, estimate fatigue damage, and predict crack growth with Pyth
 
 Pass a stress history to `CycleCount` and inspect the stress range and count of each cycle.
 
-[Follow the beginner’s guide](user/01-absolute-noob.md)
+[Work through the cycle counting examples](user/guide/cycle-counting/examples.md)
 
 </div>
 
@@ -76,7 +76,7 @@ print(cycles.count_cycle)
 
 Count cycles in a stress history and use an illustrative S–N curve to sum the Palmgren–Miner damage.
 
-[Explore stress-life analysis](user/examples/06-stress-life-damage.md)
+[Calculate linear fatigue damage](user/guide/stress-life/linear-damage/index.md)
 
 </div>
 
@@ -104,16 +104,15 @@ print(f"Total Miner damage: {damage.sum():.3g}")
 
 Grow a through crack in a plate under repeated tensile loading. This example uses an illustrative NASGRO fit and returns the final crack half-length in mm.
 
-[Explore ordered crack growth](user/examples/07-ordered-crack-growth.md)
+[Work through a crack growth analysis](user/guide/crack-propagation/analysis/index.md)
 
 </div>
 
 ```python
 from math import ceil
-from py_fatigue.crack_growth import (
-    CenterThroughCrack, LoadBlock, NasgroCurve,
-    simulate_crack_growth,
-)
+from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.geometry.plate import CenterThroughCrack
+from py_fatigue.material.crack_growth_curve import NasgroCurve
 
 plate = CenterThroughCrack(half_width=50, half_length=4)
 curve = NasgroCurve(
@@ -146,9 +145,9 @@ print(f"Final crack half-length: {result.history[-1].sizes[0]:.3f} mm")
 
 ## Run py-fatigue via MCP client
 
-Use the companion package to count cycles, calculate Miner damage, recover cycles across windows, or simulate ordered crack growth.
+Use the companion package to count cycles, calculate Miner damage, recover cycles across windows, or simulate crack growth.
 
-[Set up MCP and try an example](mcp/01-overview.md)
+[Set up MCP and try an example](mcp/overview.md)
 
 </div>
 
@@ -167,9 +166,9 @@ rows and the total cycle weight.
 
 ## Reference and background
 
-- [API reference](api/01-index.md)
+- [API reference](api/index.md)
 - [Glossary](user/additional/glossary.md)
-- [Engineering guidelines](user/additional/relevant_guidelines.md)
+- [Engineering guidelines](user/additional/engineering-guidelines.md)
 - [Architecture](architecture.md)
 - [Development guidelines](development.md)
 

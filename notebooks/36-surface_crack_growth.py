@@ -38,21 +38,18 @@ def introduction():
 
 @app.cell
 def propagate(ceil):
-    from py_fatigue.crack_growth import (
-        LoadBlock,
-        NasgroCurve,
-        SemiEllipticalSurfaceCrack,
-        simulate_crack_growth,
-    )
+    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.geometry.plate import SemiEllipticalSurfaceCrack
+    from py_fatigue.material.crack_growth_curve import NasgroCurve
 
     geometry = SemiEllipticalSurfaceCrack(
         half_width=50.0, thickness=15.0, depth=4.0, half_length=8.0
     )
     curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)
     loads = [
-        LoadBlock(10.0, 70.0, 50_000),
-        LoadBlock(20.0, 90.0, 25_005),
-        LoadBlock(10.0, 60.0, 25_000),
+        LoadBlock(10.0, 70.0, 500_000),
+        LoadBlock(20.0, 90.0, 250_050),
+        LoadBlock(10.0, 60.0, 250_000),
     ]
     step = 10.0
     trial_budget = 2 * sum(ceil(block.cycles / step) for block in loads)
@@ -106,7 +103,7 @@ def round_bar_case(
     simulate_crack_growth,
     plot_views,
 ):
-    from py_fatigue.crack_growth import RoundBarSurfaceCrack
+    from py_fatigue.geometry.cylinder import RoundBarSurfaceCrack
 
     bar = RoundBarSurfaceCrack(diameter=100.0, depth=4.0)
     bar_step = 10.0
@@ -141,11 +138,9 @@ def round_bar_case(
 
 @app.cell
 def additional_geometries():
-    from py_fatigue.crack_growth import (
-        CircumferentialCylinderSurfaceCrack,
-        HoleBoreSurfaceCrack,
-        RolledBoltThreadSurfaceCrack,
-    )
+    from py_fatigue.geometry.cylinder import CircumferentialCylinderSurfaceCrack
+    from py_fatigue.geometry.plate import HoleBoreSurfaceCrack
+    from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
 
     surface_cases = {
         "SC05 · Pipe": CircumferentialCylinderSurfaceCrack(
@@ -230,44 +225,62 @@ def long_case(
     LoadBlock,
     curve,
     geometry,
+    mo,
     plt,
     simulate_crack_growth,
     surface_cases,
 ):
-    from _examples.synthetic import (
-        MINIMUM_STRESS,
-        long_case_view,
-        synthetic_peaks,
-    )
+    import sys
 
-    peaks = synthetic_peaks()
-    schedule = [LoadBlock(MINIMUM_STRESS, float(peak), 1.0) for peak in peaks]
-    long_fig, _axes = plt.subplots(2, 2, figsize=(10, 8), layout="constrained")
-    _summary = []
-    for (_name, _geometry), _ax in zip(
-        {"SC01 · Plate": geometry, **surface_cases}.items(), _axes.flat
-    ):
-        _result = simulate_crack_growth(
-            _geometry,
-            curve,
-            schedule,
-            max_cycle_step=1.0,
-            length_tolerance=1e-6,
-            cycle_tolerance=1e-4,
-            max_trials=2 * len(schedule),
+    if sys.platform == "emscripten":
+        _output = mo.md("""
+            ## Long synthetic signal
+
+            Run this calculation in a local Python environment with enough
+            memory for the full crack histories.
+            [Run locally](../../user/notebooks.html#run-long-calculations-locally)
+            or [view the saved results](../surface-crack-growth.html).
+            """)
+    else:
+        from _examples.synthetic import (
+            MINIMUM_STRESS,
+            long_case_view,
+            synthetic_peaks,
         )
-        _geometry.plot(ax=_ax, result=_result)
-        _summary.append(
-            f"- **{_name}** · {_result.final_cycles:,.2f} cycles, "
-            f"{_result.termination.replace('_', ' ')}."
+
+        peaks = synthetic_peaks()
+        schedule = [
+            LoadBlock(MINIMUM_STRESS, float(peak), 1.0) for peak in peaks
+        ]
+        long_fig, _axes = plt.subplots(
+            2, 2, figsize=(10, 8), layout="constrained"
         )
-    long_case_view(
-        long_fig,
-        f"Apply up to **{peaks.size:,} tensile cycles** to each geometry in "
-        "their generated order, and compare the last accepted profiles.\n\n"
-        + "\n".join(_summary),
-        height="1640px",
-    )
+        _summary = []
+        for (_name, _geometry), _ax in zip(
+            {"SC01 · Plate": geometry, **surface_cases}.items(), _axes.flat
+        ):
+            _result = simulate_crack_growth(
+                _geometry,
+                curve,
+                schedule,
+                max_cycle_step=1.0,
+                length_tolerance=1e-6,
+                cycle_tolerance=1e-4,
+                max_trials=2 * len(schedule),
+            )
+            _geometry.plot(ax=_ax, result=_result)
+            _summary.append(
+                f"- **{_name}** · {_result.final_cycles:,.2f} cycles, "
+                f"{_result.termination.replace('_', ' ')}."
+            )
+        _output = long_case_view(
+            long_fig,
+            f"Apply up to **{peaks.size:,} tensile cycles** to each geometry in "
+            "their generated order, and compare the last accepted profiles.\n\n"
+            + "\n".join(_summary),
+            height="1640px",
+        )
+    _output
 
 
 if __name__ == "__main__":

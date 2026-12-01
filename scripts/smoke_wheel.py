@@ -5,12 +5,9 @@ from importlib.util import find_spec
 import math
 
 from py_fatigue import CycleCount, SNCurve
-from py_fatigue.crack_growth import (
-    CenterThroughCrack,
-    LoadBlock,
-    NasgroCurve,
-    simulate_crack_growth,
-)
+from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.geometry.plate import CenterThroughCrack
+from py_fatigue.material.crack_growth_curve import NasgroCurve
 from py_fatigue.cycle_count.rainflow import findcross_indices
 
 import numpy as np

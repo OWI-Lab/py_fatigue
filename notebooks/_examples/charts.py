@@ -12,10 +12,10 @@ from py_fatigue.plotting import to_echarts
 
 def configure_plots() -> None:
     """Use the documentation font and transparent Matplotlib surfaces."""
-    font = (
-        Path(__file__).resolve().parents[2]
-        / "docs/stylesheets/fonts/IBMPlexMono-Regular.ttf"
-    )
+    module = Path(__file__).resolve()
+    font = module.with_name("IBMPlexMono-Regular.ttf")
+    if not font.is_file():
+        font = module.parents[2] / "docs/stylesheets/fonts" / font.name
     font_manager.fontManager.addfont(str(font))
     mpl.rcParams.update(
         {
@@ -31,6 +31,9 @@ _ECHARTS_FONT = """
 <style>
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap");
 html, body { margin: 0; background: transparent; }
+@media (max-width: 900px) {
+  .box > .chart-container { width: 100% !important; }
+}
 </style>
 """
 
@@ -65,14 +68,18 @@ function styleCharts() {
         const colors = {};
         if (neutralInk.test(lineStyle?.color)) colors.lineStyle = lineStyle.color;
         if (neutralInk.test(itemStyle?.color)) colors.itemStyle = itemStyle.color;
+        if (itemStyle?.borderColor === "#000000") colors.borderColor = itemStyle.borderColor;
         return colors;
       }));
     }
-    const series = originalInks.get(chart).map((colors) => Object.fromEntries(
-      Object.entries(colors).map(([key, color]) => [
-        key, { color: dark || color.toLowerCase() === "#ffffff" ? ink : color },
-      ]),
-    ));
+    const contrasted = color => dark || color === "#ffffff" ? ink : color;
+    const series = originalInks.get(chart).map(colors => ({
+      ...(colors.lineStyle && { lineStyle: { color: contrasted(colors.lineStyle) } }),
+      itemStyle: {
+        ...(colors.itemStyle && { color: contrasted(colors.itemStyle) }),
+        ...(colors.borderColor && { borderColor: dark ? "#ffffff" : "#000000" }),
+      },
+    }));
     const axes = (list) => list.map(() => ({
       axisLabel: text,
       nameTextStyle: text,
@@ -82,7 +89,7 @@ function styleCharts() {
     chart.setOption({
       backgroundColor: "transparent",
       textStyle: text,
-      title: { textStyle: text },
+      title: { textStyle: { ...text, fontSize: 13, fontWeight: "normal" } },
       legend: { textStyle: text },
       tooltip: { textStyle: text, backgroundColor: dark ? "#202a36" : "#fcfcfb" },
       toolbox: { iconStyle: { borderColor: ink } },
