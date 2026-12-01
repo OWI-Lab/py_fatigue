@@ -359,7 +359,7 @@ body:has(.marimo-workspace) .md-sidebar__scrollwrap { overscroll-behavior-y: con
   display: flex;
   align-items: center;
   gap: .45rem;
-  margin-inline: 1.55rem .65rem;
+  margin-inline: 1rem;
   color: var(--md-default-fg-color--light);
   font: italic .65rem/1.35 var(--md-code-font-family);
 }
@@ -371,7 +371,10 @@ body:has(.marimo-workspace) .md-sidebar__scrollwrap { overscroll-behavior-y: con
 }
 
 .md-nav__item.marimo-notebook-topic { margin-block-end: 1rem; }
-.marimo-notebook-topic > .md-nav__list { padding-inline: 0; }
+.md-sidebar--primary .md-nav__list:has(> .marimo-notebook-topic),
+.md-sidebar--primary .marimo-notebook-topic > .md-nav__list {
+  margin-inline-start: 0;
+}
 
 .docs-notebook-page h1 {
   position: absolute;
