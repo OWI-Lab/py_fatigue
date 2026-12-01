@@ -1,4 +1,4 @@
-"""Check the handbook's blend-out repair life using Py-Fatigue."""
+"""Check the handbook's blend-out repair life from its Paris fit."""
 
 import marimo
 
@@ -11,14 +11,13 @@ def inputs():
     import marimo as mo
     import matplotlib.pyplot as plt
     import numpy as np
-    from notebooks._examples.afgrow import crack_history, native_paris_growth
+    from notebooks._examples.afgrow import crack_history, paris_reference_cycles
     from notebooks._examples.synthetic import (
         display_indices,
         plot_views,
         synthetic_peaks,
     )
     from py_fatigue import ParisCurve
-    from py_fatigue.geometry import TabulatedGeometryFactor
 
     mo.md("""
         # AFGROW handbook · Edge crack after a blend-out repair
@@ -31,7 +30,7 @@ def inputs():
 
         Use the handbook's Paris fit and its reported terminal crack
         sizes of 0.325 in and 0.245 in. Compare the reported lives,
-        the analytic integral and Py-Fatigue's cycle-by-cycle result.
+        the analytic integral and the integral on a crack-length grid.
         [USAF DTD Handbook, Example 9.6.1](https://www.afgrow.net/applications/DTDHandbook/pdfs/sec9_6.pdf)
         """)
     coefficient, exponent = 5.84e-10, 4.09
@@ -43,7 +42,6 @@ def inputs():
     concentration = 1.16
     peaks = stress * synthetic_peaks() / 100
     return (
-        TabulatedGeometryFactor,
         blueprint_limit,
         coefficient,
         concentration,
@@ -53,8 +51,8 @@ def inputs():
         exponent,
         initial,
         mo,
-        native_paris_growth,
         np,
+        paris_reference_cycles,
         peaks,
         plot_views,
         plt,
@@ -65,7 +63,6 @@ def inputs():
 
 @app.cell
 def analysis(
-    TabulatedGeometryFactor,
     blueprint_limit,
     coefficient,
     concentration,
@@ -75,8 +72,8 @@ def analysis(
     exponent,
     initial,
     mo,
-    native_paris_growth,
     np,
+    paris_reference_cycles,
     peaks,
     plot_views,
     plt,
@@ -124,32 +121,20 @@ def analysis(
             reference = short_life / concentration**exponent + long_life
             printed_life = short_life[-1] / concentration**2 + long_life[-1]
 
-        geometry = TabulatedGeometryFactor(initial, length, factor)
         (line,) = beta_plot.plot(length, factor, label=case)
         color = line.get_color()
-        native_constant = native_paris_growth(
-            geometry, curve, np.full_like(peaks, stress)
+        delta_k = stress * factor * np.sqrt(np.pi * length)
+        integrated = paris_reference_cycles(
+            length, delta_k, coefficient, exponent
         )
-        native_variable = native_paris_growth(geometry, curve, peaks)
-        history, _ = crack_history(length, reference, peaks / stress, exponent)
+        history, reached = crack_history(
+            length, integrated, peaks / stress, exponent
+        )
         saved = display_indices(history.size)
-        constant.plot(reference, length, "--", color=color)
-        variable.plot(saved, history[saved], "--", color=color)
-        for axis, result in (
-            (constant, native_constant),
-            (variable, native_variable),
-        ):
-            depth_history = result.crack_depth
-            if result.termination == "geometry_limit":
-                depth_history = np.r_[depth_history, limit]
-            saved = display_indices(depth_history.size)
-            axis.plot(saved, depth_history[saved], color=color, label=case)
+        constant.plot(reference, length, color=color, label=case)
+        variable.plot(saved, history[saved], color=color, label=case)
 
-        final = (
-            limit
-            if native_variable.termination == "geometry_limit"
-            else native_variable.crack_depth[-1]
-        )
+        final = history[-1]
         profile.plot(
             [offset, offset + final],
             [index, index],
@@ -170,8 +155,11 @@ def analysis(
                 "Handbook reported cycles": published,
                 "Handbook printed integral": round(printed_life),
                 "Paris equation integral": round(reference[-1]),
-                "Py-Fatigue cycles": int(native_constant.final_cycles),
-                "Variable Py-Fatigue cycles": int(native_variable.final_cycles),
+                "Integrated cycles": round(integrated[-1]),
+                "Applied variable cycles": history.size - 1,
+                "Variable outcome": (
+                    "Target length" if reached else "Spectrum ended"
+                ),
             }
         )
     beta_plot.set(xlabel="Crack length (in)", ylabel="Geometry factor")
@@ -201,10 +189,11 @@ def analysis(
                 handbook’s reported terminal sizes. The printed
                 integrals also differ from the reported cycle counts.
 
-                Dashed lines show the analytic histories using 1/kₜⁿ.
-                Solid lines show Py-Fatigue. The variable-load run
-                makes **{peaks.size:,} synthetic cycles** available and
-                uses the same crack-length endpoints for comparison.
+                The constant-load chart uses the analytic history with
+                1/kₜⁿ. For the variable-load chart, integrate the same
+                law on the crack-length grid and advance it by the
+                equivalent number of reference cycles. The history
+                supplies up to **{peaks.size:,} synthetic cycles**.
                 """),
             mo.ui.table(rows),
             plot_views(_fig),

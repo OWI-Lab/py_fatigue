@@ -110,7 +110,7 @@ Grow a through crack in a plate under repeated tensile loading. This example use
 
 ```python
 from math import ceil
-from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
 from py_fatigue.geometry.plate import CenterThroughCrack
 from py_fatigue.material.crack_growth_curve import NasgroCurve
 
@@ -123,7 +123,7 @@ curve = NasgroCurve(
 load = LoadBlock(minimum=10, maximum=70, cycles=50_000)
 step = 10.0  # cycles
 
-result = simulate_crack_growth(
+result = calc_crack_growth(
     plate, curve, [load],
     max_cycle_step=step,
     length_tolerance=1e-6,
@@ -145,7 +145,7 @@ print(f"Final crack half-length: {result.history[-1].sizes[0]:.3f} mm")
 
 ## Run py-fatigue via MCP client
 
-Use the companion package to count cycles, calculate Miner damage, recover cycles across windows, or simulate crack growth.
+Use the companion package to count cycles, calculate Miner damage, recover cycles across windows, or calculate crack growth.
 
 [Set up MCP and try an example](mcp/overview.md)
 

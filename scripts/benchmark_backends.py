@@ -2,7 +2,8 @@
 
 Run this file from outside a checkout with the desired interpreter. Use a
 fresh NUMBA_CACHE_DIR for the v2 cold measurement. The inputs are synthetic.
-The peak memory figure uses the Unix resource API.
+The benchmark covers calls shared by both versions. The peak memory figure
+uses the Unix resource API.
 """
 
 from contextlib import redirect_stdout
@@ -17,9 +18,7 @@ import numpy as np
 
 started = perf_counter()
 from py_fatigue import CycleCount, ParisCurve, SNCurve, __version__
-from py_fatigue.damage.crack_growth import get_crack_growth
 from py_fatigue.damage.stress_life import calc_theil_sn_damage, get_pm
-from py_fatigue.geometry import InfiniteSurface
 from py_fatigue.mean_stress.corrections import (
     goodman_haigh_mean_stress_correction,
 )
@@ -52,9 +51,6 @@ def run():
             ult_s=400,
             correction_exponent=2.0,
         ),
-        "legacy_growth": lambda: get_crack_growth(
-            cycle_count, paris, InfiniteSurface(initial_depth=0.8)
-        ),
     }
     timings = {}
     compare = {}
@@ -75,13 +71,6 @@ def run():
                 result.mean_stress,
                 result.count_cycle,
                 result.residuals_sequence,
-            ]
-        if name == "legacy_growth":
-            result = [
-                result.crack_depth,
-                result.sif,
-                result.geometry_factor,
-                result.final_cycles,
             ]
         if name == "theil":
             result = [(cycles, stress) for _, cycles, stress in result]

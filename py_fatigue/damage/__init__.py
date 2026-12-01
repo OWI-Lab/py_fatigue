@@ -9,7 +9,7 @@ from .stress_life import (
     get_nonlinear_damage,
 )
 
-from .crack_growth import get_crack_growth, CalcCrackGrowth
+from ..crack_growth import calc_crack_growth, get_crack_growth
 
 __all__ = [
     "calc_dem",
@@ -20,6 +20,6 @@ __all__ = [
     "get_pm",
     "calc_nonlinear_damage",
     "get_nonlinear_damage",
+    "calc_crack_growth",
     "get_crack_growth",
-    "CalcCrackGrowth",
 ]

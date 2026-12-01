@@ -38,7 +38,7 @@ def introduction():
 
 @app.cell
 def propagate(ceil):
-    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
     from py_fatigue.geometry.plate import SemiEllipticalSurfaceCrack
     from py_fatigue.material.crack_growth_curve import NasgroCurve
 
@@ -53,7 +53,7 @@ def propagate(ceil):
     ]
     step = 10.0
     trial_budget = 2 * sum(ceil(block.cycles / step) for block in loads)
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         geometry,
         curve,
         loads,
@@ -68,7 +68,7 @@ def propagate(ceil):
         geometry,
         loads,
         result,
-        simulate_crack_growth,
+        calc_crack_growth,
         step,
     )
 
@@ -100,14 +100,14 @@ def round_bar_case(
     loads,
     mo,
     plt,
-    simulate_crack_growth,
+    calc_crack_growth,
     plot_views,
 ):
     from py_fatigue.geometry.cylinder import RoundBarSurfaceCrack
 
     bar = RoundBarSurfaceCrack(diameter=100.0, depth=4.0)
     bar_step = 10.0
-    bar_result = simulate_crack_growth(
+    bar_result = calc_crack_growth(
         bar,
         curve,
         loads,
@@ -168,14 +168,14 @@ def additional_growth(
     loads,
     mo,
     plt,
-    simulate_crack_growth,
+    calc_crack_growth,
     step,
     surface_cases,
     plot_views,
 ):
     _cases = {}
     for _name, _geometry in surface_cases.items():
-        _result = simulate_crack_growth(
+        _result = calc_crack_growth(
             _geometry,
             curve,
             loads,
@@ -227,7 +227,7 @@ def long_case(
     geometry,
     mo,
     plt,
-    simulate_crack_growth,
+    calc_crack_growth,
     surface_cases,
 ):
     import sys
@@ -259,7 +259,7 @@ def long_case(
         for (_name, _geometry), _ax in zip(
             {"SC01 · Plate": geometry, **surface_cases}.items(), _axes.flat
         ):
-            _result = simulate_crack_growth(
+            _result = calc_crack_growth(
                 _geometry,
                 curve,
                 schedule,

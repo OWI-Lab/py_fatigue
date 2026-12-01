@@ -1,14 +1,7 @@
 """Data and calculations for the FAC-1 and MERC-3 handbook lessons."""
 
-from math import ceil
-
 import numpy as np
 from numpy.typing import NDArray
-
-from py_fatigue import CycleCount, ParisCurve
-from py_fatigue.damage import get_crack_growth
-from py_fatigue.damage.crack_growth import CalcCrackGrowth
-from py_fatigue.geometry import InfiniteSurface, TabulatedGeometryFactor
 
 # Figure MERC-3.1, 7075-T6 Al at R = 0, with lengths in inches.
 MERC3_COEFFICIENT = 2.5e-9
@@ -52,32 +45,16 @@ MERC3_PUBLISHED_CYCLES = {
 
 
 def merc3_constant_beta(
-    beta: float,
-) -> tuple[float, CalcCrackGrowth]:
-    """Compare Eq. (11) with the native constant-factor Paris solver."""
+    beta: float, length: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    """Evaluate the exact constant-beta life from Eq. (11) of MERC-3."""
     effective_stress = beta * MERC3_STRESS_RANGE
     power = 1 - MERC3_EXPONENT / 2
-    exact_cycles = (MERC3_FINAL_LENGTH**power - MERC3_INITIAL_LENGTH**power) / (
+    return (length**power - MERC3_INITIAL_LENGTH**power) / (
         power
         * MERC3_COEFFICIENT
         * (effective_stress * np.sqrt(np.pi)) ** MERC3_EXPONENT
     )
-    curve = ParisCurve(
-        MERC3_EXPONENT,
-        MERC3_COEFFICIENT,
-        critical=effective_stress * np.sqrt(np.pi * MERC3_FINAL_LENGTH),
-        unit_string="ksi √in",
-    )
-    cycles = CycleCount(
-        stress_range=np.array([effective_stress]),
-        mean_stress=np.array([effective_stress / 2]),
-        count_cycle=np.array([ceil(1.01 * exact_cycles)], dtype=float),
-        unit="ksi",
-    )
-    result = get_crack_growth(
-        cycles, curve, InfiniteSurface(initial_depth=MERC3_INITIAL_LENGTH)
-    )
-    return float(exact_cycles), result
 
 
 def merc3_geometry_factors(
@@ -107,21 +84,6 @@ def paris_reference_cycles(
     inverse = 1 / rate
     increments = np.diff(length) * (inverse[:-1] + inverse[1:]) / 2
     return np.r_[0.0, np.cumsum(increments)]
-
-
-def native_paris_growth(
-    geometry: TabulatedGeometryFactor,
-    curve: ParisCurve,
-    stress_ranges: NDArray[np.float64],
-) -> CalcCrackGrowth:
-    """Run Py-Fatigue on the handbook inputs, one R = 0 cycle per step."""
-    cycles = CycleCount(
-        stress_range=stress_ranges,
-        mean_stress=stress_ranges / 2,
-        count_cycle=np.ones_like(stress_ranges),
-        unit="ksi",
-    )
-    return get_crack_growth(cycles, curve, geometry)
 
 
 def crack_history(

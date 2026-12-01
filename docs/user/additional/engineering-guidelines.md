@@ -5,7 +5,7 @@
 | Available inputs and analysis goal | Entry point |
 | --- | --- |
 | Stress history and an S–N curve for fatigue usage or equivalent loads | Use `CycleCount.from_timeseries()` or a stress-history connector, then the [stress–life API](../../api/damage/stress_life.md). |
-| Ordered tensile loading, a supported geometry, and material inputs for a NASGRO model | Use [`simulate_crack_growth()`](../../api/damage/crack-growth.md) with `NasgroCurve` and a sequence of `LoadBlock` instances. |
+| Ordered tensile loading, a supported geometry, and material inputs for a NASGRO model | Use [`calc_crack_growth()`](../../api/damage/crack-growth.md) with `NasgroCurve` and a sequence of `LoadBlock` instances. |
 
 <span id="set-up-and-check-ordered-crack-growth"></span>
 

@@ -1,11 +1,13 @@
 # Crack growth
 
 <span id="ordered-crack-growth"></span>
+<span id="py_fatigue.crack_growth.simulate_crack_growth"></span>
 
-Use `simulate_crack_growth` with a Paris, Walker or NASGRO material curve,
+Use `calc_crack_growth` with a Paris, Walker or NASGRO material curve,
 a crack geometry, and a sequence of tensile `LoadBlock` instances. See
-[Simulate crack growth](../../user/examples/crack-growth-analysis.md) for a walkthrough.
+[Calculate crack growth](../../user/examples/crack-growth-analysis.md) for a walkthrough.
 For the equations, see [How crack growth works](../../user/additional/crack-growth.md).
+`get_crack_growth` calls the same solver with the same arguments.
 
 ## Geometry cases and public objects { #what-each-new-name-does }
 
@@ -34,7 +36,7 @@ maps each class to its module.
 | `HoleBoreSurfaceCrack(width, thickness, hole_diameter, depth, half_length, crack_count)` | [SC11](../../user/guide/crack-propagation/geometries/sc11.md) one or two symmetric cracks at a plate hole. Give the full plate dimensions. Intensities are ordered as radial tip, bore tip. |
 | `NasgroCurve` | Stores calibrated material inputs. `get_growth_rate(length, k_min, k_max)` evaluates one growth rate in mm/cycle at a crack-front point. This is a material calculation without integration. |
 | `LoadBlock(minimum, maximum, cycles)` | Represents repeated loading between two stress extrema. A sequence of blocks preserves the applied order. |
-| `simulate_crack_growth(geometry, curve, loads, ...)` | Advances the crack under the load history using `NasgroCurve`, `ParisCurve`, `WalkerCurve`, or a piecewise Paris curve built with `ParisCurve.from_knee_points()`. |
+| `calc_crack_growth(geometry, curve, loads, ...)` | Advances the crack under the load history using `NasgroCurve`, `ParisCurve`, `WalkerCurve`, or a piecewise Paris curve built with `ParisCurve.from_knee_points()`. |
 | `GrowthResult` and `GrowthPoint` | The result contains accepted points and a termination reason. A point records cycles, crack dimensions, per-tip intensities, and the zero-based block index. |
 
 [Open the plate intensity example](../../notebooks/plate-stress-intensity.html) or
@@ -185,7 +187,7 @@ limit. `final_cycles` reports the last accepted cycle count, or zero if no state
 was accepted. At a stop inside a step, it reports the admissible side of the
 bracket. Treat the output accordingly when comparing against a reference life.
 
-Use `simulate_crack_growth` for an ordered sequence of tensile membrane load
+Use `calc_crack_growth` for an ordered sequence of tensile membrane load
 blocks. Each block carries a minimum stress, a maximum stress, and a fractional
 cycle count. Preserve the order in which the blocks occur. A binned cycle count
 does not establish that order.

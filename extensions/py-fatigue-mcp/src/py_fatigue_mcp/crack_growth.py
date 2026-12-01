@@ -9,7 +9,7 @@ from py_fatigue.crack_growth import (
     GrowthPoint,
     GrowthResult,
     LoadBlock,
-    simulate_crack_growth,
+    calc_crack_growth,
 )
 
 from py_fatigue.geometry.plate import (
@@ -396,7 +396,7 @@ def run_ordered_growth(
             if isinstance(curve, NasgroParameters)
             else curve.material()
         )
-        return simulate_crack_growth(
+        return calc_crack_growth(
             crack,
             new_material,
             blocks,

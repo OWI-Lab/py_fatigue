@@ -5,7 +5,7 @@ from importlib.util import find_spec
 import math
 
 from py_fatigue import CycleCount, SNCurve
-from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
 from py_fatigue.geometry.plate import CenterThroughCrack
 from py_fatigue.material.crack_growth_curve import NasgroCurve
 from py_fatigue.cycle_count.rainflow import findcross_indices
@@ -41,7 +41,7 @@ assert CenterThroughCrack(100.0, 10.0).stress_intensity(
 
 geometry = CenterThroughCrack(100.0, 10.0)
 curve = NasgroCurve(1e-12, 2.0, 0.0, 0.0, 0.0, 0.0, 1000.0, 3.0, 0.6)
-growth = simulate_crack_growth(
+growth = calc_crack_growth(
     geometry,
     curve,
     [LoadBlock(0.0, 20.0, 10.0)],

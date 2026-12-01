@@ -16,24 +16,23 @@ from notebooks._examples.afgrow import (
     fac1_totals,
     merc3_beta_histories,
     merc3_constant_beta,
-    native_paris_growth,
     paris_reference_cycles,
 )
-from py_fatigue import ParisCurve
-from py_fatigue.geometry import TabulatedGeometryFactor
 
 
 def test_merc3_constant_beta_life() -> None:
-    """The native Paris history reaches the length used in Eq. (11)."""
-    reference, growth = merc3_constant_beta(1.0)
-    increased, faster_growth = merc3_constant_beta(1.1)
-
-    for exact, result in [(reference, growth), (increased, faster_growth)]:
-        assert result.failure
-        assert result.final_cycles == pytest.approx(exact, rel=5e-5)
-        assert result.crack_depth[-1] == pytest.approx(
-            MERC3_FINAL_LENGTH, abs=5e-4
+    """The reference quadrature reproduces Eq. (11)."""
+    length = np.linspace(MERC3_INITIAL_LENGTH, MERC3_FINAL_LENGTH, 4801)
+    exact_lives = []
+    for beta in (1.0, 1.1):
+        delta_k = beta * MERC3_STRESS_RANGE * np.sqrt(np.pi * length)
+        cycles = paris_reference_cycles(
+            length, delta_k, MERC3_COEFFICIENT, MERC3_EXPONENT
         )
+        exact = merc3_constant_beta(beta, length)
+        assert cycles[-1] == pytest.approx(exact[-1], rel=5e-5)
+        exact_lives.append(exact[-1])
+    reference, increased = exact_lives
     assert increased / reference == pytest.approx(1.1**-3.6)
 
 
@@ -45,21 +44,11 @@ def test_merc3_digitized_beta_life() -> None:
         np.linspace(MERC3_INITIAL_LENGTH, MERC3_FINAL_LENGTH, 2401)
     )
 
-    curve = ParisCurve(MERC3_EXPONENT, MERC3_COEFFICIENT, unit_string="ksi √in")
-    stress = np.full(
-        max(MERC3_PUBLISHED_CYCLES.values()) * 2, MERC3_STRESS_RANGE
-    )
     for case, published in MERC3_PUBLISHED_CYCLES.items():
-        beta, cycles = histories[case]
+        _, cycles = histories[case]
         assert np.all(np.diff(cycles) > 0)
         assert cycles[-1] == pytest.approx(finer[case][1][-1], abs=1)
         assert cycles[-1] == pytest.approx(published, rel=0.02)
-        geometry = TabulatedGeometryFactor(length[0], length, beta)
-        native = native_paris_growth(geometry, curve, stress)
-        assert native.termination == "geometry_limit"
-        assert not native.failure
-        assert native.final_cycles == pytest.approx(cycles[-1], abs=5)
-        assert native.final_cycles == pytest.approx(published, rel=0.02)
 
 
 @pytest.mark.parametrize("source", list(FAC1_SIF))
@@ -87,34 +76,32 @@ def test_paris_growth_under_proportionally_scaled_loads() -> None:
 
 
 @pytest.mark.parametrize("source", list(FAC1_SIF))
-def test_fac1_variable_paris_life_matches_native(source: str) -> None:
-    """Compare the two solvers under proportional bypass and bearing loads."""
+def test_fac1_variable_paris_life(source: str) -> None:
+    """Compare the gridded life with the exact piecewise-linear K integral."""
     table_length = FAC1_CRACK_RATIOS
     length = np.union1d(
         np.linspace(table_length[0], table_length[-1], 1001), table_length
     )
     total = fac1_totals()[source]
     delta_k = np.interp(length, table_length, total)
-    bypass_stress = 10.0
-    geometry = TabulatedGeometryFactor(
-        length[0], length, delta_k / (bypass_stress * np.sqrt(np.pi * length))
-    )
-    curve = ParisCurve(MERC3_EXPONENT, MERC3_COEFFICIENT, unit_string="ksi √in")
     load_fraction = np.tile([0.5, 0.75, 1.0], 20_000)
     reference = paris_reference_cycles(
         length, delta_k, MERC3_COEFFICIENT, MERC3_EXPONENT
     )
+    power = 1 - MERC3_EXPONENT
+    gradient = np.diff(total) / np.diff(table_length)
+    exact_life = np.sum(
+        np.diff(total**power) / (power * MERC3_COEFFICIENT * gradient)
+    )
+    assert reference[-1] == pytest.approx(exact_life, rel=1e-6)
     history, reached = crack_history(
         length, reference, load_fraction, MERC3_EXPONENT
     )
-    native = native_paris_growth(geometry, curve, bypass_stress * load_fraction)
     assert reached
-    assert native.termination == "geometry_limit"
-    assert native.final_cycles == pytest.approx(history.size - 1, abs=2)
-    recorded = native.sif / load_fraction[: native.sif.size]
-    np.testing.assert_allclose(
-        recorded,
-        np.interp(native.crack_depth, table_length, total),
-        atol=3e-4,
-        rtol=0,
-    )
+    assert history[0] == length[0] and history[-1] == length[-1]
+    equivalent_cycles = 0.0
+    for applied, load in enumerate(load_fraction, start=1):
+        equivalent_cycles += load**MERC3_EXPONENT
+        if equivalent_cycles >= exact_life:
+            break
+    assert history.size - 1 == applied

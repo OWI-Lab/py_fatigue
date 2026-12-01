@@ -1,4 +1,4 @@
-# Simulate crack growth { #ordered-plate-crack-propagation }
+# Calculate crack growth { #ordered-plate-crack-propagation }
 
 [Jump to the worked notebook](#worked-notebook)
 
@@ -37,7 +37,7 @@ The following center-cracked plate example uses two tensile load blocks
 and a synthetic NASGRO curve.
 
 ```python
-from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
 from py_fatigue.geometry.plate import CenterThroughCrack
 from py_fatigue.material.crack_growth_curve import NasgroCurve
 
@@ -48,7 +48,7 @@ curve = NasgroCurve(
     constraint=2, peak_to_flow=0.3,
 )
 loads = [LoadBlock(0, 40, 85), LoadBlock(10, 50, 100)]
-result = simulate_crack_growth(
+result = calc_crack_growth(
     geometry, curve, loads,
     max_cycle_step=1, length_tolerance=1e-6,
     cycle_tolerance=1e-4, max_trials=400,

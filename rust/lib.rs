@@ -2,7 +2,6 @@
 
 pub mod crack_growth;
 pub mod curves;
-pub mod legacy_growth;
 pub mod rainflow;
 pub mod stress_life;
 

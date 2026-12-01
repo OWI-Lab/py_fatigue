@@ -201,25 +201,21 @@ def test_from_sep005_requires_units_and_sampling_in_record(
         CycleCount.from_sep005(record, **override)
 
 
-def test_from_pyexsi_and_sep005_feed_paris_growth() -> None:
-    from py_fatigue import ParisCurve
-    from py_fatigue.crack_growth import get_crack_growth
-    from py_fatigue.geometry import InfiniteSurface
+def test_from_pyexsi_and_sep005_feed_miner_damage() -> None:
+    from py_fatigue import SNCurve
+    from py_fatigue.damage import get_pm
 
     stress = np.tile([0.0, 20.0, 3.0, 40.0], 5)
     expected = CycleCount.from_timeseries(stress)
-    material = ParisCurve(3.0, 1e-10, unit_string="MPa √mm")
-    geometry = InfiniteSurface(initial_depth=1.0)
-    reference = get_crack_growth(expected, material, geometry)
-    assert reference.crack_depth[-1] > geometry.initial_depth
+    material = SNCurve(3.0, 12.0)
+    reference = get_pm(expected, material)
+    assert reference.sum() > 0
     for count in (
         CycleCount.from_sep005({"data": stress / 1e3, "fs": 20, "unit_str": "GPa"}),
         CycleCount.from_pyexsi(stress * 1e3, fs=20, unit="kPa"),
     ):
         assert count.unit == "MPa"
-        result = get_crack_growth(count, material, geometry)
-        np.testing.assert_allclose(result.crack_depth, reference.crack_depth)
-        assert result.final_cycles == reference.final_cycles
+        np.testing.assert_allclose(get_pm(count, material), reference)
 
 
 @pytest.mark.parametrize(
