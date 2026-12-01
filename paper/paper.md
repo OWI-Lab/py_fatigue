@@ -135,8 +135,7 @@ and add the authors' verification of the AI-assisted work after review. -->
 
 # Acknowledgements
 
-Py-Fatigue was originally developed within the MAXWind project, funded
-through Belgium's Energy Transition Fund by the Federal Public Service
-Economy, SMEs, Self-Employed and Energy. [MAXWind project](https://www.owi-lab.be/projects/maxwind)
+Belgium's Federal Public Service Economy funded the original development of
+Py-Fatigue through the Energy Transition Fund and the [MAXWind project](https://www.owi-lab.be/projects/maxwind).
 
 # References
