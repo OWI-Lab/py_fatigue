@@ -126,13 +126,16 @@ and predicted tower bending moments on the TetraSpar floating wind turbine.
 
 # AI usage disclosure
 
-OpenAI Codex (GPT-6) drafted and revised the manuscript, assembled the
-bibliography and configured the PDF workflow. Codex checked claims against
-cited sources, release documentation and regression tests, then built the
-draft with the Open Journals renderer.
+OpenAI Codex (GPT-6) assisted with the Numba-to-Rust migration, code
+documentation, unit tests, feature-parity tests against Numba, and the
+documentation website redesign. Codex also drafted and checked the
+manuscript and compiled the PDF. Pietro D'Antuono made the architectural
+decisions, reviewed the work, prepared the integration tests and usage
+examples, revised the manuscript, assembled the bibliography and configured
+the PDF workflow.
 
-<!-- Before submission, record any earlier AI use in software or documentation
-and add the authors' verification of the AI-assisted work after review. -->
+<!-- Before submission, confirm the authors' review, editing and validation
+of the AI-assisted software and documentation. -->
 
 # Acknowledgements
 
