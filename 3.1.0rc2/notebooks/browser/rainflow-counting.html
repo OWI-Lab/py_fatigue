@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" class="docs-browser-notebook">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="./favicon.ico" />
+    <!-- Preload is necessary because we show these images when we disconnect from the server,
+    but at that point we cannot load these images from the server -->
+    <link rel="preload" href="./assets/gradient-yHQUC_QB.png" as="image" />
+    <link rel="preload" href="./assets/noise-60BoTA8O.png" as="image" />
+    <!-- Preload the fonts -->
+    <link rel="preload" href="./assets/Lora-VariableFont_wght-CZceb_kH.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Regular-Bam3NpBI.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/PTSans-Bold-C_DwAp7Z.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Regular-CEsLFVD9.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Medium-D5MAsWEG.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="./assets/FiraMono-Bold-C6PDArdf.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="a marimo app" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
+
+    <script data-marimo="true">
+      function __resizeIframe(obj) {
+        const scrollbarHeight = 20; // Max between windows, mac, and linux
+
+        function setHeight() {
+          // Guard against race condition where iframe isn't ready
+          if (!obj.contentWindow?.document?.documentElement) {
+            return;
+          }
+          const element = obj.contentWindow.document.documentElement;
+          // If there is no vertical scrollbar, we don't need to resize the iframe
+          if (element.scrollHeight === element.clientHeight) {
+            return;
+          }
+
+          // Create a new height that includes the scrollbar height if it's visible
+          const hasHorizontalScrollbar = element.scrollWidth > element.clientWidth;
+          const newHeight = element.scrollHeight + (hasHorizontalScrollbar ? scrollbarHeight : 0);
+
+          // Only update the height if it's different from the current height
+          if (obj.style.height !== `${newHeight}px`) {
+            obj.style.height = `${newHeight}px`;
+          }
+        }
+
+        // Resize the iframe to the height of the content and bottom scrollbar height
+        setHeight();
+
+        // Resize the iframe when the content changes
+        const resizeObserver = new ResizeObserver((_entries) => {
+          setHeight();
+        });
+        // Only observe if iframe content is ready
+        if (obj.contentWindow?.document?.body) {
+          resizeObserver.observe(obj.contentWindow.document.body);
+        }
+      }
+    </script>
+    <marimo-filename hidden>notebook.py</marimo-filename>
+    <!-- TODO(Trevor): Legacy, required by VS Code plugin. Remove when plugin is updated (see marimo/server/_templates/template.py) -->
+    <marimo-version data-version="0.26.0" hidden></marimo-version>
+    <marimo-user-config data-config="{&quot;completion&quot;: {&quot;activate_on_typing&quot;: true, &quot;signature_hint_on_typing&quot;: false, &quot;copilot&quot;: false, &quot;auto_close_pairs&quot;: true}, &quot;display&quot;: {&quot;theme&quot;: &quot;light&quot;, &quot;code_editor_font_size&quot;: 14, &quot;cell_output&quot;: &quot;below&quot;, &quot;default_width&quot;: &quot;medium&quot;, &quot;dataframes&quot;: &quot;rich&quot;, &quot;default_table_page_size&quot;: 10, &quot;default_table_max_columns&quot;: 50, &quot;reference_highlighting&quot;: true, &quot;code_lens&quot;: true}, &quot;formatting&quot;: {&quot;line_length&quot;: 79, &quot;infer_types&quot;: &quot;off&quot;}, &quot;keymap&quot;: {&quot;preset&quot;: &quot;default&quot;, &quot;overrides&quot;: {}}, &quot;runtime&quot;: {&quot;auto_instantiate&quot;: false, &quot;auto_reload&quot;: &quot;off&quot;, &quot;reactive_tests&quot;: true, &quot;on_cell_change&quot;: &quot;autorun&quot;, &quot;watcher_on_save&quot;: &quot;lazy&quot;, &quot;output_max_bytes&quot;: 50000000, &quot;serve_cached_sessions_in_apps&quot;: false, &quot;std_stream_max_bytes&quot;: 1000000, &quot;pythonpath&quot;: [], &quot;default_sql_output&quot;: &quot;auto&quot;, &quot;default_auto_download&quot;: [], &quot;default_csv_encoding&quot;: &quot;utf-8&quot;, &quot;show_tracebacks&quot;: false, &quot;cache_cells&quot;: false, &quot;pin_modules&quot;: true}, &quot;save&quot;: {&quot;autosave&quot;: &quot;off&quot;, &quot;autosave_delay&quot;: 1000, &quot;format_on_save&quot;: false}, &quot;server&quot;: {&quot;host&quot;: &quot;127.0.0.1&quot;, &quot;port&quot;: null, &quot;proxy&quot;: null, &quot;base_url&quot;: &quot;&quot;, &quot;allow_origins&quot;: [], &quot;headless&quot;: false, &quot;watch&quot;: false, &quot;skew_protection&quot;: true, &quot;timeout&quot;: null, &quot;token_password&quot;: null, &quot;token_password_file&quot;: null, &quot;include_code&quot;: false, &quot;redirect_console_to_browser&quot;: false, &quot;skip_update_check&quot;: false, &quot;session_cookie_secure&quot;: false, &quot;session_cookie_partitioned&quot;: false, &quot;session_secret&quot;: null, &quot;browser&quot;: &quot;default&quot;, &quot;follow_symlink&quot;: false, &quot;disable_file_downloads&quot;: false}, &quot;package_management&quot;: {&quot;manager&quot;: &quot;uv&quot;}, &quot;ai&quot;: {&quot;enabled&quot;: true, &quot;rules&quot;: &quot;&quot;, &quot;max_tokens&quot;: null, &quot;mode&quot;: &quot;ask&quot;, &quot;allow_provider_config&quot;: true, &quot;models&quot;: {&quot;chat_model&quot;: null, &quot;edit_model&quot;: null, &quot;autocomplete_model&quot;: null, &quot;displayed_models&quot;: [], &quot;custom_models&quot;: []}, &quot;custom_providers&quot;: {}}, &quot;language_servers&quot;: {&quot;pylsp&quot;: {&quot;enabled&quot;: false, &quot;enable_mypy&quot;: true, &quot;enable_ruff&quot;: true, &quot;enable_flake8&quot;: false, &quot;enable_pydocstyle&quot;: false, &quot;enable_pylint&quot;: false, &quot;enable_pyflakes&quot;: false}}, &quot;diagnostics&quot;: {&quot;sql_linter&quot;: true}, &quot;lint&quot;: {&quot;select&quot;: [], &quot;ignore&quot;: []}, &quot;experimental&quot;: {&quot;isolate_apps&quot;: false, &quot;debugger&quot;: false, &quot;line_timing&quot;: false, &quot;execution_type&quot;: &quot;relaxed&quot;}, &quot;snippets&quot;: {&quot;custom_paths&quot;: [], &quot;include_default_snippets&quot;: true}, &quot;datasources&quot;: {}, &quot;file_browser&quot;: null, &quot;sharing&quot;: null, &quot;mcp&quot;: {&quot;mcpServers&quot;: {}, &quot;presets&quot;: []}, &quot;venv&quot;: {&quot;path&quot;: null, &quot;writable&quot;: false}, &quot;cache&quot;: {&quot;verification&quot;: &quot;off&quot;, &quot;store&quot;: null, &quot;loader&quot;: &quot;lazy&quot;}, &quot;signing&quot;: {&quot;trusted_signers&quot;: {}, &quot;private_key_path&quot;: null}}" hidden></marimo-user-config>
+    <marimo-server-token data-token="unused" hidden></marimo-server-token>
+    <!-- /TODO -->
+    <title>rainflow-counting</title>
+    <script type="module" crossorigin src="./assets/index-Bz0PTGK3.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BWaJ3C7D.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-CaKr0epQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-dom-D1vpmnA3.js">
+    <link rel="modulepreload" crossorigin href="./assets/compiler-runtime-9wvElW8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/isArrayLikeObject-DH7ctiDt.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseSet-DAbS0RDv.js">
+    <link rel="modulepreload" crossorigin href="./assets/objects-rLPlQ3X_.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEventListener-C20Iz_A4.js">
+    <link rel="modulepreload" crossorigin href="./assets/jsx-runtime-lTuChwRC.js">
+    <link rel="modulepreload" crossorigin href="./assets/fullscreen-BFh3RA8N.js">
+    <link rel="modulepreload" crossorigin href="./assets/now-CtjbmM3c.js">
+    <link rel="modulepreload" crossorigin href="./assets/debounce-BepPU2MG.js">
+    <link rel="modulepreload" crossorigin href="./assets/session-BqIuHOII.js">
+    <link rel="modulepreload" crossorigin href="./assets/Deferred-CrTnjj37.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-8BMsATQ3.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-toast-B1oMBlNq.js">
+    <link rel="modulepreload" crossorigin href="./assets/clsx-DB0hHKMi.js">
+    <link rel="modulepreload" crossorigin href="./assets/cn-BKfX5HOQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Bj41tEAo.js">
+    <link rel="modulepreload" crossorigin href="./assets/menu-items-WftlCX9O.js">
+    <link rel="modulepreload" crossorigin href="./assets/use-restore-focus-Bw4Kf_7p.js">
+    <link rel="modulepreload" crossorigin href="./assets/createLucideIcon-DrOsZ82w.js">
+    <link rel="modulepreload" crossorigin href="./assets/circle-DxuLh0go.js">
+    <link rel="modulepreload" crossorigin href="./assets/button-9vH6TxbD.js">
+    <link rel="modulepreload" crossorigin href="./assets/check-IdgX_tPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/I18nProvider-VRzthBPr.js">
+    <link rel="modulepreload" crossorigin href="./assets/useNumberFormatter-DR41YWqt.js">
+    <link rel="modulepreload" crossorigin href="./assets/select-De22ygvN.js">
+    <link rel="modulepreload" crossorigin href="./assets/toast-BKd-k1EC.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-HEXc6Dw2.js">
+    <link rel="modulepreload" crossorigin href="./assets/paths-Dy0H32lC.js">
+    <link rel="modulepreload" crossorigin href="./assets/useLifecycle-BY8rdx0o.js">
+    <link rel="modulepreload" crossorigin href="./assets/toDate-BBTzZCr5.js">
+    <link rel="modulepreload" crossorigin href="./assets/database-zap-Doxb5Eic.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-dialog-CAqi94sn.js">
+    <link rel="modulepreload" crossorigin href="./assets/arrays-4uUR2vlM.js">
+    <link rel="modulepreload" crossorigin href="./assets/once-BBpw5_AD.js">
+    <link rel="modulepreload" crossorigin href="./assets/numbers-Bd_MVRmP.js">
+    <link rel="modulepreload" crossorigin href="./assets/useEvent-9NY2PKGK.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDebounce-Cy1nZyqW.js">
+    <link rel="modulepreload" crossorigin href="./assets/input-8a8wH4d9.js">
+    <link rel="modulepreload" crossorigin href="./assets/requests-B0mIrY5g.js">
+    <link rel="modulepreload" crossorigin href="./assets/uuid-k9DpjH68.js">
+    <link rel="modulepreload" crossorigin href="./assets/write-secret-modal-E5FF4ZYz.js">
+    <link rel="modulepreload" crossorigin href="./assets/plus-aeAS4GoK.js">
+    <link rel="modulepreload" crossorigin href="./assets/trash-2-D7BpN5uv.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-CRzLMJPS.js">
+    <link rel="modulepreload" crossorigin href="./assets/purify.es-BXhPiKO5.js">
+    <link rel="modulepreload" crossorigin href="./assets/connection-B9M8IBL7.js">
+    <link rel="modulepreload" crossorigin href="./assets/errors-CgJw--tR.js">
+    <link rel="modulepreload" crossorigin href="./assets/cjs-B2XXOp2p.js">
+    <link rel="modulepreload" crossorigin href="./assets/createReducer-CPRNMZbX.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-9uo8aAYM.js">
+    <link rel="modulepreload" crossorigin href="./assets/assertNever-BspUgErw.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BRDTfwM_.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-C8YdlBpC.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-OYFcNAop.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-Bje8Vi4y.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-BCSYBEKQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-CFglPSNQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-EFOfG5j6.js">
+    <link rel="modulepreload" crossorigin href="./assets/stex-DunGacnT.js">
+    <link rel="modulepreload" crossorigin href="./assets/capabilities-ML2ieXdx.js">
+    <link rel="modulepreload" crossorigin href="./assets/marked.esm-BPviFSZ1.js">
+    <link rel="modulepreload" crossorigin href="./assets/lru-BNKejxTA.js">
+    <link rel="modulepreload" crossorigin href="./assets/dist-5WwcIZ_2.js">
+    <link rel="modulepreload" crossorigin href="./assets/badge-DmF4MVYo.js">
+    <link rel="modulepreload" crossorigin href="./assets/useAsyncData-DBOHsKov.js">
+    <link rel="modulepreload" crossorigin href="./assets/cells-ctKB1VsK.js">
+    <link rel="modulepreload" crossorigin href="./assets/_baseFlatten-Fcj9_CzB.js">
+    <link rel="modulepreload" crossorigin href="./assets/_flatRest-BUIHfcAF.js">
+    <link rel="modulepreload" crossorigin href="./assets/hasIn-BaGBDzqj.js">
+    <link rel="modulepreload" crossorigin href="./assets/config-CswxPZ-H.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-DNZJCFCv.js">
+    <link rel="modulepreload" crossorigin href="./assets/reload-safe-BrMEn0Sy.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DoSmp4Cr.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-DOSmiv_1.js">
+    <link rel="modulepreload" crossorigin href="./assets/copy-icon-2gZyR-6V.js">
+    <link rel="modulepreload" crossorigin href="./assets/ErrorBoundary-CZ6dbcr6.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-right-DhBKN7P7.js">
+    <link rel="modulepreload" crossorigin href="./assets/dropdown-menu-Daw1s8v2.js">
+    <link rel="modulepreload" crossorigin href="./assets/html-to-image-DE731toM.js">
+    <link rel="modulepreload" crossorigin href="./assets/download-VhWHgc65.js">
+    <link rel="modulepreload" crossorigin href="./assets/switch-BdikBGMr.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-CQHYYAuY.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-C3OYYCDi.js">
+    <link rel="modulepreload" crossorigin href="./assets/chevron-left-Bt4RwxPa.js">
+    <link rel="modulepreload" crossorigin href="./assets/eye-off-McXkW3zb.js">
+    <link rel="modulepreload" crossorigin href="./assets/refresh-cw-BihnsYRY.js">
+    <link rel="modulepreload" crossorigin href="./assets/tree-actions-C1niuGCI.js">
+    <link rel="modulepreload" crossorigin href="./assets/ellipsis-HzuwI-0E.js">
+    <link rel="modulepreload" crossorigin href="./assets/external-link-BiPpzChy.js">
+    <link rel="modulepreload" crossorigin href="./assets/package-Bh6oTnly.js">
+    <link rel="modulepreload" crossorigin href="./assets/terminal-Bk8l_Y5Q.js">
+    <link rel="modulepreload" crossorigin href="./assets/multi-map-Dyt-qqHB.js">
+    <link rel="modulepreload" crossorigin href="./assets/datasource-BogZ-WNy.js">
+    <link rel="modulepreload" crossorigin href="./assets/useRunCells-CgzcIASr.js">
+    <link rel="modulepreload" crossorigin href="./assets/RenderHTML-CaBHAguM.js">
+    <link rel="modulepreload" crossorigin href="./assets/kbd-BY6yDCM9.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-entries-CPxBSEgV.js">
+    <link rel="modulepreload" crossorigin href="./assets/alert-D4hrJkEE.js">
+    <link rel="modulepreload" crossorigin href="./assets/useInstallPackage-DfOFvxcJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/state-P-9rcRyb.js">
+    <link rel="modulepreload" crossorigin href="./assets/MarimoErrorOutput-DjItE1Hw.js">
+    <link rel="modulepreload" crossorigin href="./assets/spinner-mSpDhQjr.js">
+    <link rel="modulepreload" crossorigin href="./assets/en-US-DaWkDyqR.js">
+    <link rel="modulepreload" crossorigin href="./assets/isValid-BJuAEzD-.js">
+    <link rel="modulepreload" crossorigin href="./assets/dates-C4Dsal0e.js">
+    <link rel="modulepreload" crossorigin href="./assets/useDateFormatter-tmCCedT6.js">
+    <link rel="modulepreload" crossorigin href="./assets/micromark-factory-space-DpF9uukC.js">
+    <link rel="modulepreload" crossorigin href="./assets/chunk-7TTQLYRW-CMusWEwW.js">
+    <link rel="modulepreload" crossorigin href="./assets/LazyAnyLanguageCodeMirror-BILojvhx.js">
+    <link rel="modulepreload" crossorigin href="./assets/markdown-renderer-DzgJacpY.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-CNPGWpMu.js">
+    <link rel="modulepreload" crossorigin href="./assets/precisionRound-Bq_nmf5u.js">
+    <link rel="modulepreload" crossorigin href="./assets/defaultLocale-D5bOh7g6.js">
+    <link rel="modulepreload" crossorigin href="./assets/vega-loader.browser-rkCEl7-e.js">
+    <link rel="modulepreload" crossorigin href="./assets/tooltip-Dvfb7jX_.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-icons.esm-Bk00LeT5.js">
+    <link rel="modulepreload" crossorigin href="./assets/extends-CvVTau-c.js">
+    <link rel="modulepreload" crossorigin href="./assets/objectWithoutPropertiesLoose-Do6ywDBO.js">
+    <link rel="modulepreload" crossorigin href="./assets/useIframeCapabilities-DDE5DsH_.js">
+    <link rel="modulepreload" crossorigin href="./assets/error-banner-BANU8Ey6.js">
+    <link rel="modulepreload" crossorigin href="./assets/utils-DfElfBpz.js">
+    <link rel="modulepreload" crossorigin href="./assets/formats-B7r5icML.js">
+    <link rel="modulepreload" crossorigin href="./assets/table-BlqJUGTJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-resizable-panels.browser.esm-CBPhkuD1.js">
+    <link rel="modulepreload" crossorigin href="./assets/useStateForKey-C9MNFTF1.js">
+    <link rel="modulepreload" crossorigin href="./assets/JsonOutput-BkvT8nb6.js">
+    <link rel="modulepreload" crossorigin href="./assets/file-headphone-Dw3n4EW9.js">
+    <link rel="modulepreload" crossorigin href="./assets/semaphore-DDThflM1.js">
+    <link rel="stylesheet" crossorigin href="./assets/cells-0PFKL3SH.css">
+    <link rel="stylesheet" crossorigin href="./assets/markdown-renderer-DjIHoF9Z.css">
+    <link rel="stylesheet" crossorigin href="./assets/JsonOutput-wjAPD6xX.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CPEJVejy.css">
+  <marimo-wasm hidden=""></marimo-wasm>
+    <script>
+        if (window.location.protocol === 'file:') {
+            alert('Warning: This file must be served by an HTTP server to function correctly.');
+        }
+    </script>
+    
+    <style>
+        #save-button {
+            display: none !important;
+        }
+        #filename-input {
+            display: none !important;
+        }
+    </style>
+    
+<script data-marimo="true">
+    Object.defineProperty(window, "__MARIMO_EXPORT_CONTEXT__", {
+        value: Object.freeze({
+            trusted: true,
+            notebookCode: "# /// script\n# dependencies = [\"py-fatigue @ ../public/wheels/py_fatigue-3.1.0rc2-cp314-cp314-pyemscripten_2026_0_wasm32.whl\", \"py-fatigue-examples @ ../public/wheels/py_fatigue_examples-0.1.0-py3-none-any.whl\"]\n# \n# [tool.marimo.export]\n# lock_kind = \"observed\"\n# ///\n\n\"\"\"Example of rainflow counting.\"\"\"\n\nimport marimo\n\n__generated_with = \"0.26.0\"\napp = marimo.App()\n\n\n@app.cell\ndef introduction():\n    import marimo as mo\n\n    mo.md(\"\"\"\n        # Rainflow counting\n\n        Count 120 randomly generated integer stresses and inspect the full\n        and half cycles. The dashed trace joins the residual turning points\n        that remain after the closed cycles are removed.\n        Export the spectrum as a sparse dictionary with `as_dict()`, then\n        rebuild it with `CycleCount.from_rainflow()`. Compare the summed\n        counts by range before and after binning. The bars show the cycle\n        weight in each bin and the lines show the cumulative cycle weight.\n        Each half cycle contributes 0.5.\n        \"\"\")\n    return (mo,)\n\n\n@app.cell\ndef calculate(mo):\n    import matplotlib.pyplot as plt\n    import numpy as np\n    from py_fatigue import CycleCount\n    from py_fatigue.cycle_count.rainflow import rainflow\n    from py_fatigue.testing import get_random_data, get_sampled_time\n    from py_fatigue_examples.charts import plot_views\n\n    time = get_sampled_time(fs=1, duration=120)\n    stress = get_random_data(\n        time, seed=0, random_type=\"integers\", low=1, high=13, min_=1, range_=11\n    )\n    cycles = CycleCount.from_timeseries(\n        stress, unit=\"MPa\", range_bin_width=1.0, mean_bin_width=1.0\n    )\n    exported = cycles.as_dict()\n    restored = CycleCount.from_rainflow(exported, unit=cycles.unit)\n\n    fig, (signal, counted) = plt.subplots(2, 1, layout=\"constrained\")\n    _, residuals, indices = rainflow(stress)\n    signal.plot(time, stress, label=\"Full history\")\n    signal.plot(time[indices], residuals, \"s--\", label=\"Residuals\")\n    signal.set(\n        xlabel=\"Time (s)\",\n        ylabel=\"Stress (MPa)\",\n        title=f\"Input history \u00b7 {stress.size} samples\",\n    )\n    signal.legend()\n\n    edges = np.arange(0, 13)\n    centres = (edges[:-1] + edges[1:]) / 2\n    cumulative = counted.twinx()\n    for spectrum, label, offset, color in (\n        (cycles, \"Original\", -0.2, \"C0\"),\n        (restored, \"Reloaded\", 0.2, \"C1\"),\n    ):\n        counts, _ = np.histogram(\n            spectrum.stress_range, bins=edges, weights=spectrum.count_cycle\n        )\n        counted.bar(\n            centres + offset, counts, width=0.36, color=color, label=label\n        )\n        cumulative.plot(\n            edges,\n            np.r_[0, counts.cumsum()],\n            \"--\",\n            color=color,\n            label=f\"Cumulative \u00b7 {label.lower()}\",\n        )\n    counted.set(\n        xlabel=\"Stress range (MPa)\", ylabel=\"Cycles per bin\", ylim=(0, None)\n    )\n    cumulative.set(ylabel=\"Cumulative cycles\", ylim=(0, None))\n    counted.legend(\n        handles=[*counted.containers, *cumulative.lines], loc=\"upper left\"\n    )\n\n    mo.vstack(\n        [\n            plot_views(fig, height=\"830px\"),\n            mo.md(\n                f\"**{cycles.count_cycle.sum():g}** cycles from the signal, \"\n                f\"**{restored.count_cycle.sum():g}** after reloading. \"\n                \"Binned cycles are represented by their bin centres.\"\n            ),\n            mo.ui.table(\n                cycles.to_df()[[\"stress_range\", \"mean_stress\", \"count_cycle\"]]\n            ),\n        ]\n    )\n\n\n@app.cell\ndef long_case():\n    import matplotlib.pyplot as _plt\n    import numpy as _np\n    from py_fatigue_examples.synthetic import (\n        long_case_view,\n        synthetic_peaks,\n        tensile_waveform,\n    )\n    from py_fatigue import CycleCount as _CycleCount\n\n    peaks = synthetic_peaks()\n    waveform = tensile_waveform(peaks)\n    original = _CycleCount.from_timeseries(waveform)\n    long_restored = _CycleCount.from_rainflow(original.as_dict())\n    _edges = _np.histogram_bin_edges(\n        _np.r_[original.stress_range, long_restored.stress_range], bins=60\n    )\n    _centres = (_edges[:-1] + _edges[1:]) / 2\n    long_fig, ax = _plt.subplots()\n    for long_label, long_spectrum in (\n        (\"Rainflow\", original),\n        (\"After sparse reload\", long_restored),\n    ):\n        _counts, _ = _np.histogram(\n            long_spectrum.stress_range,\n            bins=_edges,\n            weights=long_spectrum.count_cycle,\n        )\n        ax.plot(_centres, _counts, label=long_label)\n    ax.set(xlabel=\"Stress range (MPa)\", ylabel=\"Counted cycles per bin\")\n    ax.legend()\n    original_count = original.count_cycle.sum()\n    restored_count = long_restored.count_cycle.sum()\n    long_case_view(\n        long_fig,\n        f\"Count **{waveform.size:,} samples** and repeat the round-trip. \"\n        f\"The original contains **{original_count:,g} cycles** \"\n        f\"and the reloaded spectrum contains **{restored_count:,g}**. \"\n        \"Compare the two distributions on the same display bins.\",\n    )\n\n\nif __name__ == \"__main__\":\n    app.run()\n",
+        }),
+        writable: false,
+        configurable: false,
+    });
+</script>
+<marimo-code hidden="">%23%20%2F%2F%2F%20script%0A%23%20dependencies%20%3D%20%5B%22py-fatigue%20%40%20..%2Fpublic%2Fwheels%2Fpy_fatigue-3.1.0rc2-cp314-cp314-pyemscripten_2026_0_wasm32.whl%22%2C%20%22py-fatigue-examples%20%40%20..%2Fpublic%2Fwheels%2Fpy_fatigue_examples-0.1.0-py3-none-any.whl%22%5D%0A%23%20%0A%23%20%5Btool.marimo.export%5D%0A%23%20lock_kind%20%3D%20%22observed%22%0A%23%20%2F%2F%2F%0A%0A%22%22%22Example%20of%20rainflow%20counting.%22%22%22%0A%0Aimport%20marimo%0A%0A__generated_with%20%3D%20%220.26.0%22%0Aapp%20%3D%20marimo.App()%0A%0A%0A%40app.cell%0Adef%20introduction()%3A%0A%20%20%20%20import%20marimo%20as%20mo%0A%0A%20%20%20%20mo.md(%22%22%22%0A%20%20%20%20%20%20%20%20%23%20Rainflow%20counting%0A%0A%20%20%20%20%20%20%20%20Count%20120%20randomly%20generated%20integer%20stresses%20and%20inspect%20the%20full%0A%20%20%20%20%20%20%20%20and%20half%20cycles.%20The%20dashed%20trace%20joins%20the%20residual%20turning%20points%0A%20%20%20%20%20%20%20%20that%20remain%20after%20the%20closed%20cycles%20are%20removed.%0A%20%20%20%20%20%20%20%20Export%20the%20spectrum%20as%20a%20sparse%20dictionary%20with%20%60as_dict()%60%2C%20then%0A%20%20%20%20%20%20%20%20rebuild%20it%20with%20%60CycleCount.from_rainflow()%60.%20Compare%20the%20summed%0A%20%20%20%20%20%20%20%20counts%20by%20range%20before%20and%20after%20binning.%20The%20bars%20show%20the%20cycle%0A%20%20%20%20%20%20%20%20weight%20in%20each%20bin%20and%20the%20lines%20show%20the%20cumulative%20cycle%20weight.%0A%20%20%20%20%20%20%20%20Each%20half%20cycle%20contributes%200.5.%0A%20%20%20%20%20%20%20%20%22%22%22)%0A%20%20%20%20return%20(mo%2C)%0A%0A%0A%40app.cell%0Adef%20calculate(mo)%3A%0A%20%20%20%20import%20matplotlib.pyplot%20as%20plt%0A%20%20%20%20import%20numpy%20as%20np%0A%20%20%20%20from%20py_fatigue%20import%20CycleCount%0A%20%20%20%20from%20py_fatigue.cycle_count.rainflow%20import%20rainflow%0A%20%20%20%20from%20py_fatigue.testing%20import%20get_random_data%2C%20get_sampled_time%0A%20%20%20%20from%20py_fatigue_examples.charts%20import%20plot_views%0A%0A%20%20%20%20time%20%3D%20get_sampled_time(fs%3D1%2C%20duration%3D120)%0A%20%20%20%20stress%20%3D%20get_random_data(%0A%20%20%20%20%20%20%20%20time%2C%20seed%3D0%2C%20random_type%3D%22integers%22%2C%20low%3D1%2C%20high%3D13%2C%20min_%3D1%2C%20range_%3D11%0A%20%20%20%20)%0A%20%20%20%20cycles%20%3D%20CycleCount.from_timeseries(%0A%20%20%20%20%20%20%20%20stress%2C%20unit%3D%22MPa%22%2C%20range_bin_width%3D1.0%2C%20mean_bin_width%3D1.0%0A%20%20%20%20)%0A%20%20%20%20exported%20%3D%20cycles.as_dict()%0A%20%20%20%20restored%20%3D%20CycleCount.from_rainflow(exported%2C%20unit%3Dcycles.unit)%0A%0A%20%20%20%20fig%2C%20(signal%2C%20counted)%20%3D%20plt.subplots(2%2C%201%2C%20layout%3D%22constrained%22)%0A%20%20%20%20_%2C%20residuals%2C%20indices%20%3D%20rainflow(stress)%0A%20%20%20%20signal.plot(time%2C%20stress%2C%20label%3D%22Full%20history%22)%0A%20%20%20%20signal.plot(time%5Bindices%5D%2C%20residuals%2C%20%22s--%22%2C%20label%3D%22Residuals%22)%0A%20%20%20%20signal.set(%0A%20%20%20%20%20%20%20%20xlabel%3D%22Time%20(s)%22%2C%0A%20%20%20%20%20%20%20%20ylabel%3D%22Stress%20(MPa)%22%2C%0A%20%20%20%20%20%20%20%20title%3Df%22Input%20history%20%C2%B7%20%7Bstress.size%7D%20samples%22%2C%0A%20%20%20%20)%0A%20%20%20%20signal.legend()%0A%0A%20%20%20%20edges%20%3D%20np.arange(0%2C%2013)%0A%20%20%20%20centres%20%3D%20(edges%5B%3A-1%5D%20%2B%20edges%5B1%3A%5D)%20%2F%202%0A%20%20%20%20cumulative%20%3D%20counted.twinx()%0A%20%20%20%20for%20spectrum%2C%20label%2C%20offset%2C%20color%20in%20(%0A%20%20%20%20%20%20%20%20(cycles%2C%20%22Original%22%2C%20-0.2%2C%20%22C0%22)%2C%0A%20%20%20%20%20%20%20%20(restored%2C%20%22Reloaded%22%2C%200.2%2C%20%22C1%22)%2C%0A%20%20%20%20)%3A%0A%20%20%20%20%20%20%20%20counts%2C%20_%20%3D%20np.histogram(%0A%20%20%20%20%20%20%20%20%20%20%20%20spectrum.stress_range%2C%20bins%3Dedges%2C%20weights%3Dspectrum.count_cycle%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20counted.bar(%0A%20%20%20%20%20%20%20%20%20%20%20%20centres%20%2B%20offset%2C%20counts%2C%20width%3D0.36%2C%20color%3Dcolor%2C%20label%3Dlabel%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20cumulative.plot(%0A%20%20%20%20%20%20%20%20%20%20%20%20edges%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20np.r_%5B0%2C%20counts.cumsum()%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%22--%22%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20color%3Dcolor%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20label%3Df%22Cumulative%20%C2%B7%20%7Blabel.lower()%7D%22%2C%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20counted.set(%0A%20%20%20%20%20%20%20%20xlabel%3D%22Stress%20range%20(MPa)%22%2C%20ylabel%3D%22Cycles%20per%20bin%22%2C%20ylim%3D(0%2C%20None)%0A%20%20%20%20)%0A%20%20%20%20cumulative.set(ylabel%3D%22Cumulative%20cycles%22%2C%20ylim%3D(0%2C%20None))%0A%20%20%20%20counted.legend(%0A%20%20%20%20%20%20%20%20handles%3D%5B*counted.containers%2C%20*cumulative.lines%5D%2C%20loc%3D%22upper%20left%22%0A%20%20%20%20)%0A%0A%20%20%20%20mo.vstack(%0A%20%20%20%20%20%20%20%20%5B%0A%20%20%20%20%20%20%20%20%20%20%20%20plot_views(fig%2C%20height%3D%22830px%22)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.md(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22**%7Bcycles.count_cycle.sum()%3Ag%7D**%20cycles%20from%20the%20signal%2C%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20f%22**%7Brestored.count_cycle.sum()%3Ag%7D**%20after%20reloading.%20%22%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%22Binned%20cycles%20are%20represented%20by%20their%20bin%20centres.%22%0A%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20mo.ui.table(%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20cycles.to_df()%5B%5B%22stress_range%22%2C%20%22mean_stress%22%2C%20%22count_cycle%22%5D%5D%0A%20%20%20%20%20%20%20%20%20%20%20%20)%2C%0A%20%20%20%20%20%20%20%20%5D%0A%20%20%20%20)%0A%0A%0A%40app.cell%0Adef%20long_case()%3A%0A%20%20%20%20import%20matplotlib.pyplot%20as%20_plt%0A%20%20%20%20import%20numpy%20as%20_np%0A%20%20%20%20from%20py_fatigue_examples.synthetic%20import%20(%0A%20%20%20%20%20%20%20%20long_case_view%2C%0A%20%20%20%20%20%20%20%20synthetic_peaks%2C%0A%20%20%20%20%20%20%20%20tensile_waveform%2C%0A%20%20%20%20)%0A%20%20%20%20from%20py_fatigue%20import%20CycleCount%20as%20_CycleCount%0A%0A%20%20%20%20peaks%20%3D%20synthetic_peaks()%0A%20%20%20%20waveform%20%3D%20tensile_waveform(peaks)%0A%20%20%20%20original%20%3D%20_CycleCount.from_timeseries(waveform)%0A%20%20%20%20long_restored%20%3D%20_CycleCount.from_rainflow(original.as_dict())%0A%20%20%20%20_edges%20%3D%20_np.histogram_bin_edges(%0A%20%20%20%20%20%20%20%20_np.r_%5Boriginal.stress_range%2C%20long_restored.stress_range%5D%2C%20bins%3D60%0A%20%20%20%20)%0A%20%20%20%20_centres%20%3D%20(_edges%5B%3A-1%5D%20%2B%20_edges%5B1%3A%5D)%20%2F%202%0A%20%20%20%20long_fig%2C%20ax%20%3D%20_plt.subplots()%0A%20%20%20%20for%20long_label%2C%20long_spectrum%20in%20(%0A%20%20%20%20%20%20%20%20(%22Rainflow%22%2C%20original)%2C%0A%20%20%20%20%20%20%20%20(%22After%20sparse%20reload%22%2C%20long_restored)%2C%0A%20%20%20%20)%3A%0A%20%20%20%20%20%20%20%20_counts%2C%20_%20%3D%20_np.histogram(%0A%20%20%20%20%20%20%20%20%20%20%20%20long_spectrum.stress_range%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20bins%3D_edges%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20weights%3Dlong_spectrum.count_cycle%2C%0A%20%20%20%20%20%20%20%20)%0A%20%20%20%20%20%20%20%20ax.plot(_centres%2C%20_counts%2C%20label%3Dlong_label)%0A%20%20%20%20ax.set(xlabel%3D%22Stress%20range%20(MPa)%22%2C%20ylabel%3D%22Counted%20cycles%20per%20bin%22)%0A%20%20%20%20ax.legend()%0A%20%20%20%20original_count%20%3D%20original.count_cycle.sum()%0A%20%20%20%20restored_count%20%3D%20long_restored.count_cycle.sum()%0A%20%20%20%20long_case_view(%0A%20%20%20%20%20%20%20%20long_fig%2C%0A%20%20%20%20%20%20%20%20f%22Count%20**%7Bwaveform.size%3A%2C%7D%20samples**%20and%20repeat%20the%20round-trip.%20%22%0A%20%20%20%20%20%20%20%20f%22The%20original%20contains%20**%7Boriginal_count%3A%2Cg%7D%20cycles**%20%22%0A%20%20%20%20%20%20%20%20f%22and%20the%20reloaded%20spectrum%20contains%20**%7Brestored_count%3A%2Cg%7D**.%20%22%0A%20%20%20%20%20%20%20%20%22Compare%20the%20two%20distributions%20on%20the%20same%20display%20bins.%22%2C%0A%20%20%20%20)%0A%0A%0Aif%20__name__%20%3D%3D%20%22__main__%22%3A%0A%20%20%20%20app.run()%0A</marimo-code><link rel="stylesheet" href="../../stylesheets/custom.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script data-marimo="true">
+      Object.defineProperty(window, "__MARIMO_MOUNT_CONFIG__", {
+        value: Object.freeze({
+            "filename": "notebook.py",
+            "cwd": "",
+            "lspWorkspace": null,
+            "mode": "edit",
+            "version": "0.26.0",
+            "serverToken": "unused",
+            "config": {"ai": {"allow_provider_config": true, "custom_providers": {}, "enabled": true, "max_tokens": null, "mode": "ask", "models": {"autocomplete_model": null, "chat_model": null, "custom_models": [], "displayed_models": [], "edit_model": null}, "rules": ""}, "cache": {"loader": "lazy", "store": null, "verification": "off"}, "completion": {"activate_on_typing": true, "auto_close_pairs": true, "copilot": false, "signature_hint_on_typing": false}, "datasources": {}, "diagnostics": {"sql_linter": true}, "display": {"cell_output": "below", "code_editor_font_size": 14, "code_lens": true, "dataframes": "rich", "default_table_max_columns": 50, "default_table_page_size": 10, "default_width": "medium", "reference_highlighting": true, "theme": "light"}, "experimental": {"debugger": false, "execution_type": "relaxed", "isolate_apps": false, "line_timing": false}, "file_browser": null, "formatting": {"infer_types": "off", "line_length": 79}, "keymap": {"overrides": {}, "preset": "default"}, "language_servers": {"pylsp": {"enable_flake8": false, "enable_mypy": true, "enable_pydocstyle": false, "enable_pyflakes": false, "enable_pylint": false, "enable_ruff": true, "enabled": false}}, "lint": {"ignore": [], "select": []}, "mcp": {"mcpServers": {}, "presets": []}, "package_management": {"manager": "uv"}, "runtime": {"auto_instantiate": false, "auto_reload": "off", "cache_cells": false, "default_auto_download": [], "default_csv_encoding": "utf-8", "default_sql_output": "auto", "on_cell_change": "autorun", "output_max_bytes": 50000000, "pin_modules": true, "pythonpath": [], "reactive_tests": true, "serve_cached_sessions_in_apps": false, "show_tracebacks": false, "std_stream_max_bytes": 1000000, "watcher_on_save": "lazy"}, "save": {"autosave": "off", "autosave_delay": 1000, "format_on_save": false}, "server": {"allow_origins": [], "base_url": "", "browser": "default", "disable_file_downloads": false, "follow_symlink": false, "headless": false, "host": "127.0.0.1", "include_code": false, "port": null, "proxy": null, "redirect_console_to_browser": false, "session_cookie_partitioned": false, "session_cookie_secure": false, "session_secret": null, "skew_protection": true, "skip_update_check": false, "timeout": null, "token_password": null, "token_password_file": null, "watch": false}, "sharing": null, "signing": {"private_key_path": null, "trusted_signers": {}}, "snippets": {"custom_paths": [], "include_default_snippets": true}, "venv": {"path": null, "writable": false}},
+            "configOverrides": {},
+            "appConfig": {"sql_output": "auto", "width": "compact"},
+            "layout": null,
+            "view": {"showAppCode": false},
+            "notebook": null,
+            "session": null,
+            "runtimeConfig": null,
+            "pairConfig": {"command": "uvx marimo@latest", "hostEnabled": true, "templates": {"notebook": "Notebook: {notebook} (use --notebook for execution)\n", "prompt": "Pair with me on this running marimo notebook.\n\nURL: {url}\n{notebook}{session}\nRun `{command} pair --help` first.\nUse `{command}` for all marimo commands.{authentication}", "session": "Session: {session}\n", "token": "\n\nFor explicit server authentication, set `export MARIMO_TOKEN={token}` in the shell that runs marimo.", "token_file": "\n\nFor explicit server authentication, pass `--token-file {token_file}`."}}
+        }),
+        writable: false,
+        configurable: false,
+      });
+    </script>
+  </body>
+</html>
