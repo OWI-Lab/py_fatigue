@@ -30,6 +30,6 @@ jobs:
       - name: Upload draft PDF
         uses: actions/upload-artifact@v7
         with:
+          name: paper
           path: paper/paper.pdf
           if-no-files-found: error
-          archive: false
