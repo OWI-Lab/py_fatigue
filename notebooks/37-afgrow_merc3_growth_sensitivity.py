@@ -32,23 +32,33 @@ def introduction():
 
 
 @app.cell
-def constant_factor(display_indices, mo, plt, plot_views):
-    from _examples.afgrow import merc3_constant_beta
+def constant_factor(mo, np, plt, plot_views):
+    from _examples.afgrow import (
+        MERC3_COEFFICIENT,
+        MERC3_EXPONENT as _EXPONENT,
+        MERC3_FINAL_LENGTH as _FINAL_LENGTH,
+        MERC3_INITIAL_LENGTH as _INITIAL_LENGTH,
+        MERC3_STRESS_RANGE as _STRESS_RANGE,
+        merc3_constant_beta,
+        paris_reference_cycles,
+    )
 
     _fig, _ax = plt.subplots(figsize=(7, 4), layout="constrained")
+    _length = np.linspace(_INITIAL_LENGTH, _FINAL_LENGTH, 1201)
     _rows = []
     for _beta in (1.0, 1.1):
-        _exact, _result = merc3_constant_beta(_beta)
-        _indices = display_indices(_result.crack_depth.size)
-        _ax.plot(
-            _indices, _result.crack_depth[_indices], label=f"β = {_beta:g}"
+        _exact = merc3_constant_beta(_beta, _length)
+        _delta_k = _beta * _STRESS_RANGE * np.sqrt(np.pi * _length)
+        _cycles = paris_reference_cycles(
+            _length, _delta_k, MERC3_COEFFICIENT, _EXPONENT
         )
+        _ax.plot(_exact, _length, label=f"β = {_beta:g}")
         _rows.append(
             {
                 "β": _beta,
-                "Eq. (11), cycles": round(_exact, 1),
-                "py-fatigue, cycles": int(_result.final_cycles),
-                "Difference, cycles": round(_result.final_cycles - _exact, 1),
+                "Eq. (11), cycles": round(_exact[-1], 1),
+                "Integrated cycles": round(_cycles[-1], 1),
+                "Difference, cycles": round(_cycles[-1] - _exact[-1], 1),
             }
         )
     _ax.set(xlabel="Cycles", ylabel="Crack length (in)")
@@ -60,11 +70,8 @@ def constant_factor(display_indices, mo, plt, plot_views):
                 "## Constant geometry factor\n\n"
                 "With constant β, ΔK = β Δσ √(πa). The exact life in "
                 "Eq. (11) comes from integrating the inverse Paris rate. "
-                "In py-fatigue, the unit-factor `InfiniteSurface` takes the "
-                "effective range β Δσ. Set `ParisCurve.critical` to the "
-                "intensity at 1.25 in so the native solver reaches the same "
-                "end criterion. Give it a stress history 1% longer than the "
-                "analytical life to let the stop occur with one-cycle steps.\n\n"
+                "Integrating on a length grid gives a numerical check on "
+                "the equation at the target length of 1.25 in.\n\n"
                 f"Increasing β by 10% shortens the exact life by "
                 f"{_drop:.1%}. The handbook's −3.6 sensitivity gives "
                 "the first-order estimate of a 36% reduction."
@@ -120,8 +127,7 @@ def longeron(mo, np, plt, plot_views):
                 Follow the handbook's 10% increases at β ≥ 3 and β ≤ 1,
                 with linear transitions between those values. Calculate
                 each local rate from the published Paris equation and
-                integrate its reciprocal over crack length. Tutorial 40
-                compares this calculation with `get_crack_growth`.
+                integrate its reciprocal over crack length.
 
                 Compare the resulting lives with Figure MERC-3.5. The
                 small-β correction has a larger effect because the crack
@@ -171,7 +177,7 @@ def long_case(display_indices, histories, length, np, plt):
     long_case_view(
         _fig,
         "Use the same β curves and R = 0 Paris fit with the package's "
-        "300,000 synthetic stress ranges converted to ksi. Each range "
+        f"{_stress_range.size:,} synthetic stress ranges converted to ksi. Each range "
         "advances the constant-range model by (Δσ / 10 ksi)³·⁶ equivalent "
         "cycles. This follows from the separable Paris law. It treats "
         "growth as a function of ΔK alone. All cycles contribute to the "

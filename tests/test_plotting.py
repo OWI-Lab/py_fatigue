@@ -15,8 +15,6 @@ from py_fatigue.geometry.cylinder import (
     AxialCylinderThroughCrack,
     CircumferentialCylinderSurfaceCrack,
     CircumferentialCylinderThroughCrack,
-    Cylinder,
-    HollowCylinder,
     RoundBarSurfaceCrack,
 )
 from py_fatigue.geometry.plate import (
@@ -28,8 +26,6 @@ from py_fatigue.geometry.plate import (
 from py_fatigue.geometry.sphere import SphereThroughCrack
 from py_fatigue.geometry.threaded import RolledBoltThreadSurfaceCrack
 from py_fatigue.material.crack_growth_curve import NasgroCurve
-from py_fatigue.damage import get_crack_growth
-from py_fatigue.geometry import InfiniteSurface, TabulatedGeometryFactor
 from py_fatigue.mean_stress.corrections import (
     goodman_haigh_mean_stress_correction,
 )
@@ -301,23 +297,6 @@ def test_crack_profile_with_no_accepted_state_uses_the_initial_geometry() -> (
     ]
 
 
-def test_legacy_plot_uses_cycle_counts_at_start_of_each_step():
-    """The last recorded depth precedes completion of the last step."""
-    cycles = CycleCount(
-        stress_range=np.array([50.0, 70.0]),
-        mean_stress=np.zeros(2),
-        count_cycle=np.array([3.0, 2.0]),
-    )
-    curve = ParisCurve(slope=3.0, intercept=1e-10)
-    crack = InfiniteSurface(initial_depth=1.0)
-    result = get_crack_growth(cycles, curve, crack)
-    plotted = np.asarray(result.echarts().options["series"][0]["data"])
-    np.testing.assert_array_equal(
-        plotted[:, 0], np.r_[0.0, np.cumsum(result.count_cycle[:-1])]
-    )
-    np.testing.assert_array_equal(plotted[:, 1], result.crack_depth)
-
-
 def test_surface_crack_sketch_uses_the_specified_dimensions():
     """Show the crack tips and draw depth increasing downwards."""
     chart = SemiEllipticalSurfaceCrack(50.0, 15.0, 4.0, 8.0).echarts()
@@ -408,26 +387,6 @@ def test_through_shell_plot_uses_crack_length_in_mm(geometry) -> None:
         ),
         (SphereThroughCrack(100.0, 1.0, 4.0), "wall thickness 1 mm"),
         (RolledBoltThreadSurfaceCrack(12.0, 10.0, 1.5), "Root diameter 10 mm"),
-        (InfiniteSurface(initial_depth=1.0), "Initial depth 1"),
-        (
-            TabulatedGeometryFactor(1.5, [1.0, 2.0], [1.2, 1.3]),
-            "Initial depth 1.5",
-        ),
-        (
-            Cylinder(initial_depth=1.0, diameter=20.0, height=10.0),
-            "Diameter 20",
-        ),
-        (
-            HollowCylinder(
-                initial_depth=1.0,
-                outer_diameter=20.0,
-                height=10.0,
-                thickness=2.0,
-                width_to_depth_ratio=2.0,
-                crack_position="external",
-            ),
-            "Outer diameter 20",
-        ),
     ],
 )
 def test_geometry_schematic_exports_svg(geometry, dimension: str) -> None:

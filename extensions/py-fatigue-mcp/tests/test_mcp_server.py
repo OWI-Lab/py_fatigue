@@ -311,7 +311,7 @@ async def test_ordered_crack_growth(client, tmp_path: Path) -> None:
             if case == "SC04"
             else LOADS
         )
-        direct = cg.simulate_crack_growth(geometry, CURVE, loads, **CONTROLS)
+        direct = cg.calc_crack_growth(geometry, CURVE, loads, **CONTROLS)
         uses_file = case == "SC01"
         result = await call(
             client,

@@ -53,7 +53,7 @@ intensity samples to evaluate a NASGRO curve.
 | `CycleCount` | Rainflow histogram. Use `plot_type` to select the axes. |
 | `SNCurve`, `ParisCurve`, `WalkerCurve`, `NasgroCurve` | The material curve, including any supplied measurement overlay for S–N, Paris, or Walker curves. |
 | Plate, cylinder and infinite-surface geometries | A sketch using the dimensions supplied to the geometry. |
-| `GrowthResult` from `simulate_crack_growth` | Accepted crack dimensions against cumulative cycles. |
+| `GrowthResult` from `calc_crack_growth` | Accepted crack dimensions against cumulative cycles. |
 | `df.miner` and `df.gassner` | Contributions by stress range after calculating Miner damage or Gassner shift factors. |
 
 ```python
@@ -115,11 +115,10 @@ In the following example, starting from a randomly generated signal, we will:
 - reconstruct the CycleCount object from the exported matrix
 - define the SN curve
 - calculate the Palmgren-Miner damage
-- define the Paris' law
-- define a crack geometry
-- run a crack growth analysis.
 
-The damage and crack growth analyses will be also executed by means of the pandas DataFrame accessors that Py-Fatigue implements.
+The example also calculates damage with the pandas `miner` accessor. For
+crack growth with tensile load blocks, see the
+[crack growth walkthrough](examples/crack-growth-analysis.md).
 
 ### Random signal simulation
 

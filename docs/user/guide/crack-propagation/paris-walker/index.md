@@ -90,7 +90,7 @@ The printed rates lie on either side of the middle knee at 50 MPa √mm.
 
 ## Use a curve with a load history
 
-For `simulate_crack_growth`, Paris and piecewise Paris use the range
+For `calc_crack_growth`, Paris and piecewise Paris use the range
 $\Delta K$. Walker uses $R$ from each load block in the equivalent
 range and applies the zero-ratio fit to that range. Set the Walker
 exponent between zero and one. The `load_ratio` stored on `WalkerCurve`
@@ -104,14 +104,14 @@ If you have a separate fracture toughness, pass it as `critical` when
 constructing a curve from the fitted slopes and intercepts.
 
 ```python
-from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
 from py_fatigue.geometry.plate import CenterThroughCrack
 from py_fatigue.material.crack_growth_curve import WalkerCurve
 
 crack = CenterThroughCrack(half_width=50.0, half_length=2.0)
 curve = WalkerCurve(2.0, 1e-8, threshold=20.0, critical=500.0, walker_exponent=0.5)
 loads = [LoadBlock(0.0, 60.0, 120.0), LoadBlock(35.0, 95.0, 180.0)]
-result = simulate_crack_growth(
+result = calc_crack_growth(
     crack, curve, loads, max_cycle_step=1.0, length_tolerance=1e-7,
     cycle_tolerance=1e-4, max_trials=2000,
 )

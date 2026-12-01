@@ -3,6 +3,7 @@
 
 import pytest
 import numpy as np
+from matplotlib import pyplot as plt
 from py_fatigue.material.crack_growth_curve import (
     NasgroCurve,
     ParisCurve,
@@ -127,6 +128,31 @@ def test_paris_curve_from_knee_points():
     assert np.allclose(
         pc.get_knee_growth_rate(), knee_growth_rate[1:-1], rtol=1e-2
     )
+
+
+def test_paris_curve_equality_compares_parameters_and_type() -> None:
+    curve = ParisCurve(3.0, 1e-12, color="blue")
+    assert curve == ParisCurve(3.0, 1e-12, color="blue")
+    assert curve != ParisCurve(4.0, 1e-12, color="blue")
+    assert curve != WalkerCurve(3.0, 1e-12, color="blue")
+
+
+@pytest.mark.parametrize(
+    "threshold, critical, lower, upper",
+    [(0.0, 200.0, 2.0, 200.0), (12.0, np.inf, 12.0, 1200.0)],
+)
+def test_paris_plot_uses_single_configured_limit(
+    threshold: float, critical: float, lower: float, upper: float
+) -> None:
+    curve = ParisCurve(3.0, 1e-12, threshold=threshold, critical=critical)
+    fig, axis = curve.plot()
+    try:
+        intensities = axis.lines[0].get_xdata()
+        assert intensities[0] == pytest.approx(lower)
+        assert intensities[-1] == pytest.approx(upper)
+        assert np.all(np.isfinite(axis.lines[0].get_ydata()))
+    finally:
+        plt.close(fig)
 
 
 def test_paris_curve_get_growth_rate():
@@ -518,3 +544,19 @@ def test_nasgro_inverse_long_crack_and_unattainable_rate() -> None:
     ]:
         with pytest.raises(ValueError):
             curve.get_sif(rate, length=length, stress_ratio=ratio)
+
+
+@pytest.mark.parametrize(
+    "k_min, k_max, message",
+    [
+        ([0.0, 10.0], 100.0, "A sweep requires a scalar k_min"),
+        (0.0, 501.0, "sweep upper bound <= toughness"),
+        (0.0, [], "k_max must contain at least one intensity"),
+    ],
+)
+def test_nasgro_plot_rejects_invalid_sample_domains(
+    k_min: float | list[float], k_max: float | list[float], message: str
+) -> None:
+    curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)
+    with pytest.raises(ValueError, match=message):
+        curve.plot(k_min=k_min, k_max=k_max)

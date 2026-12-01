@@ -12,7 +12,7 @@ Install the companion package from PyPI with uv. If uv asks you to add its
 tool directory to `PATH`, run `uv tool update-shell` and open a new shell.
 
 ```sh
-uv tool install --with py-fatigue==3.1.0rc2 py-fatigue-mcp==0.3.0rc1
+uv tool install py-fatigue-mcp==0.3.0
 ```
 
 ## Connect a stdio client
@@ -26,7 +26,7 @@ codex mcp add py-fatigue -- "$(command -v py-fatigue-mcp)"
 ```
 
 Check tool discovery in your client. In a new Codex session, use `/mcp`.
-MCP 0.3.0rc1 requires Py-Fatigue 3.1.0rc2 or later. It adds
+MCP 0.3.0 requires Py-Fatigue 3.1.0 or later. It adds
 TC03, SC02, SC04, and SC06, supports both SC05 wall locations in
 axial tension, and accepts Paris, Walker, piecewise Paris, and NASGRO
 inputs. Use the [tool reference](tool-reference.md) for the full list.

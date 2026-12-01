@@ -7,7 +7,6 @@ use pyo3::prelude::*;
 
 use crate::crack_growth::{self, Controls, GrowthError, Load, Material, Nasgro, Plate};
 use crate::curves::{self, Curve, CurveKind};
-use crate::legacy_growth::{FactorTable, Geometry, LegacyGrowth, Stop};
 use crate::rainflow;
 use crate::stress_life::{self, Goodman, StressLifeError};
 
@@ -136,98 +135,6 @@ fn sn_intersection(
         control.1,
     )
     .map_err(curve_error)
-}
-
-#[pyfunction]
-fn hollow_cylinder_factor(depth: f64, dimensions: [f64; 3]) -> f64 {
-    cylinder(dimensions).factor(depth)
-}
-
-fn cylinder(dimensions: [f64; 3]) -> Geometry<'static> {
-    let [diameter, thickness, width_to_depth] = dimensions;
-    Geometry::HollowCylinder {
-        diameter,
-        thickness,
-        width_to_depth,
-    }
-}
-
-type GrowthOutput<'py> = (
-    Bound<'py, PyArray1<f64>>,
-    Bound<'py, PyArray1<f64>>,
-    Bound<'py, PyArray1<f64>>,
-    &'static str,
-    &'static str,
-);
-
-#[pyfunction]
-#[pyo3(signature = (loads, curve, initial_depth, dimensions, factor_table = None))]
-fn legacy_growth<'py>(
-    py: Python<'py>,
-    loads: (PyReadonlyArray1<'_, f64>, PyReadonlyArray1<'_, f64>),
-    curve: (
-        PyReadonlyArray1<'_, f64>,
-        PyReadonlyArray1<'_, f64>,
-        PyReadonlyArray1<'_, f64>,
-        [f64; 2],
-    ),
-    initial_depth: f64,
-    dimensions: Option<[f64; 3]>,
-    factor_table: Option<(PyReadonlyArray1<'_, f64>, PyReadonlyArray1<'_, f64>)>,
-) -> PyResult<GrowthOutput<'py>> {
-    let geometry = if let Some((depths, factors)) = factor_table.as_ref() {
-        if dimensions.is_some() {
-            return Err(PyValueError::new_err("select one crack geometry"));
-        }
-        Geometry::Tabulated(
-            FactorTable::new(depths.as_slice()?, factors.as_slice()?).map_err(curve_error)?,
-        )
-    } else {
-        dimensions.map_or(Geometry::Infinite, cylinder)
-    };
-    let input = LegacyGrowth {
-        stress: loads.0.as_slice()?,
-        counts: loads.1.as_slice()?,
-        slopes: curve.0.as_slice()?,
-        intercepts: curve.1.as_slice()?,
-        knees: curve.2.as_slice()?,
-        limits: curve.3,
-        geometry,
-        initial_depth,
-    };
-    let mut output = Vec::new();
-    output
-        .try_reserve_exact(input.stress.len())
-        .map_err(|_| PyMemoryError::new_err("could not allocate crack history"))?;
-    output.resize(input.stress.len(), [0.0; 3]);
-    let (count, reason) = input.simulate(&mut output).map_err(curve_error)?;
-    let extract = |index| {
-        let values: Vec<_> = output[..count].iter().map(|row| row[index]).collect();
-        values.into_pyarray(py)
-    };
-    let (stop, message) = match reason {
-        Stop::Spectrum => (
-            "spectrum_exhausted",
-            "Fatigue spectrum applied w/o failure. Stopping calculation",
-        ),
-        Stop::Thickness => (
-            "thickness",
-            "Crack depth is greater than or equal to the thickness.Stopping calculation.",
-        ),
-        Stop::Critical => (
-            "critical_sif",
-            "Critical SIF reached. Stopping calculation.",
-        ),
-        Stop::Increment => (
-            "increment",
-            "Crack size increased by more than 10x in the last iteration. Stopping calculation.",
-        ),
-        Stop::GeometryLimit => (
-            "geometry_limit",
-            "Reached the end of the geometry-factor table.",
-        ),
-    };
-    Ok((extract(0), extract(1), extract(2), stop, message))
 }
 
 #[pyfunction]
@@ -608,8 +515,6 @@ fn _rust(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(astm_cycles, module)?)?;
     module.add_function(wrap_pyfunction!(evaluate_curve, module)?)?;
     module.add_function(wrap_pyfunction!(sn_intersection, module)?)?;
-    module.add_function(wrap_pyfunction!(hollow_cylinder_factor, module)?)?;
-    module.add_function(wrap_pyfunction!(legacy_growth, module)?)?;
     module.add_function(wrap_pyfunction!(solve_goodman, module)?)?;
     module.add_function(wrap_pyfunction!(solve_goodman_batch, module)?)?;
     module.add_function(wrap_pyfunction!(theil_history, module)?)?;

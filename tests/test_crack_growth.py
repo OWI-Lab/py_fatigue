@@ -7,8 +7,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from py_fatigue import CycleCount, SNCurve
-from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue import CycleCount, SNCurve, damage
+from py_fatigue.crack_growth import (
+    GrowthPoint,
+    GrowthResult,
+    LoadBlock,
+    calc_crack_growth,
+    get_crack_growth,
+)
 from py_fatigue.geometry.cylinder import (
     AnnularCylinderSurfaceCrack,
     AxialCylinderSurfaceCrack,
@@ -57,6 +63,41 @@ def test_existing_classes_keep_identity():
     assert StressLifeCurve is SNCurve
 
 
+def test_crack_growth_exports_share_the_load_history_solver() -> None:
+    assert get_crack_growth is calc_crack_growth
+    assert damage.calc_crack_growth is calc_crack_growth
+    assert damage.get_crack_growth is calc_crack_growth
+
+
+@pytest.mark.parametrize(
+    "geometry, curve, message",
+    [
+        (object(), ParisCurve(3.0, 1e-10), "supported crack geometry"),
+        (CenterThroughCrack(50.0, 5.0), SNCurve(3.0, 12.0), "ParisCurve"),
+    ],
+)
+def test_crack_growth_rejects_unsupported_inputs(
+    geometry: object, curve: object, message: str
+) -> None:
+    with pytest.raises(TypeError, match=message):
+        calc_crack_growth(
+            geometry,
+            curve,
+            [LoadBlock(0.0, 50.0, 10.0)],
+            max_cycle_step=1.0,
+            length_tolerance=1e-6,
+            cycle_tolerance=1e-4,
+            max_trials=20,
+        )
+
+
+def test_geometry_plot_rejects_mismatched_growth_history() -> None:
+    crack = CenterThroughCrack(50.0, 5.0)
+    history = (GrowthPoint(0.0, (6.0,), (0.0,), (50.0,), 0),)
+    with pytest.raises(ValueError, match="initial crack dimensions"):
+        crack.plot(result=GrowthResult(history, "spectrum_exhausted"))
+
+
 def test_center_crack_finite_width_reference():
     # NASA TM X-72709 center-cracked tension specimen and secant correction.
     geometry = CenterThroughCrack(half_width=50.0, half_length=25.0)
@@ -71,7 +112,7 @@ def test_ordered_paris_matches_constant_amplitude_solution() -> None:
     stress_range = 60.0
     cycles = 300.0
     coefficient = 1e-8
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         CenterThroughCrack(1e9, initial),
         ParisCurve(2, coefficient),
         [LoadBlock(10.0, 10.0 + stress_range, cycles)],
@@ -96,7 +137,7 @@ def test_ordered_walker_uses_each_block_ratio() -> None:
         2, coefficient, load_ratio=0.1, walker_exponent=exponent
     )
     loads = [LoadBlock(0.0, 60.0, 120.0), LoadBlock(35.0, 95.0, 180.0)]
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         CenterThroughCrack(1e9, initial),
         curve,
         loads,
@@ -135,7 +176,7 @@ def test_ordered_piecewise_paris_crosses_a_knee() -> None:
             knee_rate * (300.0 / knee_range) ** 4,
         ],
     )
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         CenterThroughCrack(1e9, initial),
         curve,
         [LoadBlock(0.0, stress, cycle_count)],
@@ -170,7 +211,7 @@ def test_ordered_paris_activation_depends_on_load_sequence() -> None:
         ([low, high], initial * math.exp(rates[0])),
         ([high, low], initial * math.exp(sum(rates))),
     ):
-        result = simulate_crack_growth(
+        result = calc_crack_growth(
             CenterThroughCrack(1e9, initial),
             curve,
             loads,
@@ -189,7 +230,7 @@ def test_ordered_power_law_toughness_uses_applied_peak() -> None:
     limit = (
         geometry.stress_intensity(60.0) + geometry.stress_intensity(55.0)
     ) / 2
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         geometry,
         ParisCurve(2, 1e-8, critical=limit),
         [load],
@@ -204,7 +245,7 @@ def test_ordered_power_law_toughness_uses_applied_peak() -> None:
 
 def test_ordered_power_law_rejects_invalid_walker_exponent() -> None:
     with pytest.raises(ValueError, match="Material"):
-        simulate_crack_growth(
+        calc_crack_growth(
             CenterThroughCrack(50.0, 2.0),
             WalkerCurve(2, 1e-8, walker_exponent=1.2),
             [LoadBlock(0.0, 60.0, 100.0)],
@@ -219,7 +260,7 @@ def test_ordered_paris_preserves_sc01_tip_range_correction() -> None:
     geometry = SemiEllipticalSurfaceCrack(50.0, 15.0, 2.0, 4.0)
     load = LoadBlock(10.0, 50.0, 1e-4)
     coefficient = 1e-8
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         geometry,
         ParisCurve(2, coefficient),
         [load],
@@ -258,7 +299,7 @@ def test_tc01_life_against_published_nasgro_run() -> None:
         constraint=1.9,
         peak_to_flow=0.3,
     )
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         CenterThroughCrack(5.5 * inch, 0.1 * inch),
         curve,
         [LoadBlock(0.0, 10.0 * ksi, 200_000)],
@@ -354,7 +395,7 @@ def test_sc06_annular_tension(internal: bool, reference: float) -> None:
 def test_new_catalogue_cases_grow_and_plot(crack) -> None:
     """Run each geometry through the same load-history and plot API."""
     load = LoadBlock(0.5, 2.0, 10.0)
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         crack,
         ParisCurve(2.0, 1e-9),
         [load],
@@ -452,6 +493,21 @@ def test_sc11_single_bore_crack_matches_published_curve() -> None:
     )
 
 
+def test_sc11_single_crack_plot_preserves_the_front_coordinates() -> None:
+    crack = HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 1)
+    fig, ax = crack.plot()
+    try:
+        coordinates = ax.lines[-1].get_xydata()
+        assert np.isfinite(coordinates).all()
+        np.testing.assert_allclose(
+            coordinates[[0, len(coordinates) // 2, -1]],
+            [[6.0, -2.5], [8.2, 0.0], [6.0, 2.5]],
+            atol=1e-12,
+        )
+    finally:
+        plt.close(fig)
+
+
 @pytest.mark.parametrize(
     "crack",
     [
@@ -494,7 +550,7 @@ def test_ordered_surface_growth_and_profiles(
 ) -> None:
     curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)
     loads = [LoadBlock(10.0, 70.0, 1_000), LoadBlock(20.0, 90.0, 1_000)]
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         crack,
         curve,
         loads,
@@ -528,7 +584,7 @@ def test_sc11_stops_on_the_admissible_side_of_the_aspect_limit() -> None:
     crack = HoleBoreSurfaceCrack(80.0, 12.0, 12.0, 2.2, 2.5, 2)
     curve = NasgroCurve(1e-10, 2.0, 0.5, 1.0, 25.0, 0.0, 500.0, 2.0, 0.3)
     loads = [LoadBlock(10.0, 70.0, 50_000), LoadBlock(20.0, 90.0, 25_005)]
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         crack,
         curve,
         loads,
@@ -559,7 +615,7 @@ def test_edge_crack_uniform_tension_reference(
 
 def test_edge_crack_grows_and_checks_the_solution_domain() -> None:
     crack = EdgeThroughCrack(50.0, 5.0)
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         crack,
         a357_curve(),
         [LoadBlock(20.0, 115.0, 150.0)],
@@ -648,7 +704,7 @@ def test_sc01_growth_shape_against_newman_raju() -> None:
         constraint=2.0,
         peak_to_flow=0.3,
     )
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         SemiEllipticalSurfaceCrack(10.0, 1.0, 0.08, 0.08),
         curve,
         [LoadBlock(0.0, 1.0, 100)],
@@ -695,7 +751,7 @@ def test_sc01_depth_history_against_nasa_flagro() -> None:
     walker_rate = coefficient * (k_max - k_min) ** exponent
     nasgro_rate = curve.get_growth_rate(geometry.depth, k_min, k_max)
     curve = replace(curve, coefficient=coefficient * walker_rate / nasgro_rate)
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         geometry,
         curve,
         [LoadBlock(minimum, maximum, 40_000)],
@@ -745,13 +801,13 @@ def test_ordered_loads_and_convergence(geometry, dimensions):
     controls = dict(
         length_tolerance=1e-6, cycle_tolerance=1e-4, max_trials=10000
     )
-    coarse = simulate_crack_growth(
+    coarse = calc_crack_growth(
         geometry, curve, schedule, max_cycle_step=1.0, **controls
     )
-    fine = simulate_crack_growth(
+    fine = calc_crack_growth(
         geometry, curve, schedule, max_cycle_step=0.5, **controls
     )
-    reverse = simulate_crack_growth(
+    reverse = calc_crack_growth(
         geometry, curve, schedule[::-1], max_cycle_step=0.5, **controls
     )
     assert fine.termination == "spectrum_exhausted"
@@ -791,12 +847,23 @@ def test_budget_and_initial_toughness():
         RuntimeError,
         match=r"1-trial budget in load block 1 after 1 cumulative cycles.*max_trials",
     ):
-        simulate_crack_growth(geometry, curve, loads, **controls)
-    immediate = simulate_crack_growth(
+        calc_crack_growth(geometry, curve, loads, **controls)
+    immediate = calc_crack_growth(
         geometry, replace(curve, toughness=1.0), loads, **controls
     )
     assert immediate.termination == "toughness"
     assert immediate.final_cycles == 0
+    fig, ax = immediate.plot()
+    try:
+        assert not ax.has_data()
+        assert ax.get_title() == "No accepted crack states"
+        (line,) = ax.plot([0, 1], [5, 5.1])
+        ax.set_title("Existing calculation")
+        assert immediate.plot(ax=ax) == (fig, ax)
+        assert list(ax.lines) == [line]
+        assert ax.get_title() == "Existing calculation"
+    finally:
+        plt.close(fig)
 
 
 def test_center_crack_life_against_separated_integral():
@@ -831,7 +898,7 @@ def test_center_crack_life_against_separated_integral():
     expected = width * math.fsum(
         integrand(start + (i + 0.5) * width) for i in range(segments)
     )
-    coarse = simulate_crack_growth(
+    coarse = calc_crack_growth(
         CenterThroughCrack(half_width, start),
         curve,
         [LoadBlock(minimum, maximum, 2 * expected)],
@@ -840,7 +907,7 @@ def test_center_crack_life_against_separated_integral():
         cycle_tolerance=1.0,
         max_trials=20_000,
     )
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         CenterThroughCrack(half_width, start),
         curve,
         [LoadBlock(minimum, maximum, 2 * expected)],
@@ -862,7 +929,7 @@ def test_center_crack_life_against_separated_integral():
 def test_toughness_crossing_at_start_of_next_block():
     geometry = CenterThroughCrack(50.0, 5.0)
     curve = replace(a357_curve(), toughness=geometry.stress_intensity(60.0))
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         geometry,
         curve,
         [LoadBlock(10.0, 10.0, 50.5), LoadBlock(10.0, 80.0, 100.0)],
@@ -880,7 +947,7 @@ def test_cycle_resolution_error_is_distinct_from_trial_budget():
     geometry = CenterThroughCrack(50.0, 5.0)
     result_curve = a357_curve()
     with pytest.raises(RuntimeError, match="too small.*load block 2"):
-        simulate_crack_growth(
+        calc_crack_growth(
             geometry,
             result_curve,
             [LoadBlock(1.0, 1.0, 2.0**54), LoadBlock(1.0, 1.0, 0.5)],
@@ -967,7 +1034,7 @@ def test_sc07_geometry_against_flagro_life_prediction(
 
 def test_sc07_propagates_depth_and_rejects_diameter_midpoint() -> None:
     crack = RoundBarSurfaceCrack(100.0, 4.0)
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         crack,
         replace(a357_curve(), threshold_zero=0.0),
         [LoadBlock(20.0, 120.0, 150.0)],
@@ -1028,7 +1095,7 @@ def test_tc08_tension_factor_against_shell_finite_elements(
     ],
 )
 def test_through_shell_growth_and_domain(geometry, invalid) -> None:
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         geometry,
         replace(a357_curve(), threshold_zero=0.0),
         [LoadBlock(0.0, 40.0, 10.0), LoadBlock(10.0, 50.0, 10.0)],

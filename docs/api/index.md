@@ -7,7 +7,7 @@ class and function reference, including parameters and return values.
 | --- | --- | --- |
 | Count cycles from a measured signal | [`CycleCount`][py_fatigue.cycle_count.cycle_count.CycleCount] | Stress samples and optional time values produce ranges, means, counts, and residuals. |
 | Estimate cumulative fatigue damage | [`SNCurve`][py_fatigue.material.sn_curve.SNCurve] and [`calc_pm`][py_fatigue.damage.stress_life.calc_pm] | Combine a material or weld detail curve with counted cycles to get a damage contribution per range. |
-| Grow a crack under ordered loads | [`NasgroCurve`][py_fatigue.material.crack_growth_curve.NasgroCurve], [`LoadBlock`][py_fatigue.crack_growth.LoadBlock], and [`simulate_crack_growth`][py_fatigue.crack_growth.simulate_crack_growth] | Supply stress extrema in order and obtain accepted crack profiles, per-tip stress intensities, and the stop reason. |
+| Grow a crack under ordered loads | [`NasgroCurve`][py_fatigue.material.crack_growth_curve.NasgroCurve], [`LoadBlock`][py_fatigue.crack_growth.LoadBlock], and [`calc_crack_growth`][py_fatigue.crack_growth.calc_crack_growth] | Supply stress extrema in order and obtain accepted crack profiles, per-tip stress intensities, and the stop reason. |
 
 ## Modules
 

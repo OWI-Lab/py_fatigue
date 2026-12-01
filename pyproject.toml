@@ -3,7 +3,7 @@ line-length = 80 # Code length, not docstrings
 
 [project]
 name = "py_fatigue"
-version = "3.1.0-rc.2"
+version = "3.1.0"
 description = "Py-fatigue bundles the main functionality for performing cyclic stress (fatigue) analysis and cycle-counting."
 authors = [
     {name = "Pietro D'Antuono", email = "pietro.dantuono@vub.be"},
@@ -33,7 +33,6 @@ dependencies = [
     "pyecharts>=2.1",
     "pandas>2.2",
     "matplotlib",
-    "pydantic<3.0.0",
 ]
 
 [dependency-groups]

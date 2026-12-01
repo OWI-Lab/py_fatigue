@@ -210,7 +210,7 @@ gross-section stress as the input to their mode-I intensity solutions.
 
 A [`LoadBlock`][py_fatigue.crack_growth.LoadBlock] contains the minimum and
 maximum tensile stress in MPa and a possibly fractional cycle count.
-[`simulate_crack_growth`][py_fatigue.crack_growth.simulate_crack_growth] applies
+[`calc_crack_growth`][py_fatigue.crack_growth.calc_crack_growth] applies
 the blocks in the supplied order. A binned rainflow histogram cannot recover
 that sequence.
 

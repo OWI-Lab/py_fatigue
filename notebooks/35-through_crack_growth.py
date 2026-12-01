@@ -28,7 +28,7 @@ def introduction():
 def propagate():
     from math import ceil
 
-    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
     from py_fatigue.geometry.plate import CenterThroughCrack, EdgeThroughCrack
     from py_fatigue.material.crack_growth_curve import NasgroCurve
 
@@ -46,7 +46,7 @@ def propagate():
     # Start with the steps needed to cover each block and allow for retries.
     trial_budget = 2 * sum(ceil(block.cycles / step) for block in loads)
     results = {
-        name: simulate_crack_growth(
+        name: calc_crack_growth(
             geometry,
             curve,
             loads,
@@ -57,7 +57,7 @@ def propagate():
         )
         for name, geometry in geometries.items()
     }
-    return LoadBlock, curve, geometries, loads, results, simulate_crack_growth
+    return LoadBlock, curve, geometries, loads, results, calc_crack_growth
 
 
 @app.cell
@@ -86,7 +86,7 @@ def ordered_profiles(geometries, loads, mo, results):
 
 
 @app.cell
-def shell_cases(curve, loads, mo, simulate_crack_growth):
+def shell_cases(curve, loads, mo, calc_crack_growth):
     from math import ceil as _ceil
     import matplotlib.pyplot as _shell_plt
     from py_fatigue.geometry.cylinder import (
@@ -117,7 +117,7 @@ def shell_cases(curve, loads, mo, simulate_crack_growth):
     for (_case, _shell), _profile in zip(
         zip(("TC06", "TC07", "TC08"), shells), shell_axes.flat
     ):
-        _run = simulate_crack_growth(
+        _run = calc_crack_growth(
             _shell,
             curve,
             loads,
@@ -148,7 +148,7 @@ def shell_cases(curve, loads, mo, simulate_crack_growth):
 
 
 @app.cell
-def long_case(LoadBlock, curve, geometries, simulate_crack_growth):
+def long_case(LoadBlock, curve, geometries, calc_crack_growth):
     import matplotlib.pyplot as _plt
     from _examples.synthetic import (
         MINIMUM_STRESS,
@@ -163,7 +163,7 @@ def long_case(LoadBlock, curve, geometries, simulate_crack_growth):
     )
     outcomes = []
     for (case, crack), long_profile in zip(geometries.items(), long_axes):
-        long_result = simulate_crack_growth(
+        long_result = calc_crack_growth(
             crack,
             curve,
             schedule,

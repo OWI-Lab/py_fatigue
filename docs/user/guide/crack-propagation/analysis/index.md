@@ -31,7 +31,7 @@ cause an immediate jump in $K$ at the same crack size.
 ## Worked example
 
 ```python
-from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
 from py_fatigue.geometry.plate import CenterThroughCrack
 from py_fatigue.material.crack_growth_curve import NasgroCurve
 
@@ -45,10 +45,10 @@ controls = dict(
     max_cycle_step=1.0, length_tolerance=1e-6,
     cycle_tolerance=1e-4, max_trials=25_000,
 )
-result = simulate_crack_growth(crack, curve, loads, **controls)
+result = calc_crack_growth(crack, curve, loads, **controls)
 print(result.termination, result.final_cycles, result.history[-1].sizes)
 
-forecast = simulate_crack_growth(
+forecast = calc_crack_growth(
     crack, curve, [*loads, LoadBlock(10, 120, 20_000)], **controls
 )
 print(forecast.termination, forecast.final_cycles - result.final_cycles)

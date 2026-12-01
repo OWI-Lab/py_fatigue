@@ -40,8 +40,9 @@ individual contributions. Pass the original stress history or full counted
 data when you need total damage for a large dataset.
 
 <span id="simulate-ordered-crack-growth"></span>
+<span id="simulate-crack-growth"></span>
 
-## Simulate crack growth
+## Calculate crack growth
 
 Call `ordered_crack_growth` with a geometry, calibrated curve, load blocks
 in applied order, and solver controls. Use MPa for the applied load, mm

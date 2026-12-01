@@ -62,7 +62,7 @@ def count_damage(minimum, np, peaks, stress):
 
 @app.cell
 def propagate(minimum, peaks):
-    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
     from py_fatigue.geometry.plate import (
         CenterThroughCrack,
         SemiEllipticalSurfaceCrack,
@@ -85,7 +85,7 @@ def propagate(minimum, peaks):
         peak_to_flow=0.3,
     )
     loads = [LoadBlock(minimum, float(peak), 1.0) for peak in peaks]
-    result = simulate_crack_growth(
+    result = calc_crack_growth(
         geometry,
         curve,
         loads,

@@ -9,28 +9,17 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 from ._rust import ordered_growth
-from .damage.crack_growth import (
-    CalcCrackGrowth,
-    CrackGrowth,
-    get_crack_growth,
-    get_geometry_factor,
-    get_sif,
-)
 from .geometry._ordered import OrderedCrackGeometry
 from .material.crack_growth_curve import NasgroCurve, ParisCurve
 from .plotting import PlotMixin
 from .utils import make_axes
 
 __all__ = [
-    "CalcCrackGrowth",
-    "CrackGrowth",
     "GrowthPoint",
     "GrowthResult",
     "LoadBlock",
+    "calc_crack_growth",
     "get_crack_growth",
-    "get_geometry_factor",
-    "get_sif",
-    "simulate_crack_growth",
 ]
 
 
@@ -107,7 +96,7 @@ class GrowthResult(PlotMixin):
         return fig, ax
 
 
-def simulate_crack_growth(
+def calc_crack_growth(
     geometry: OrderedCrackGeometry,
     curve: NasgroCurve | ParisCurve,
     loads: Sequence[LoadBlock],
@@ -166,3 +155,6 @@ def simulate_crack_growth(
         for cycles, sizes, k_min, k_max, block in raw
     )
     return GrowthResult(history, termination, names)
+
+
+get_crack_growth = calc_crack_growth

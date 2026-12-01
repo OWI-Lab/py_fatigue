@@ -19,7 +19,7 @@ def inputs():
         plot_views,
         synthetic_peaks,
     )
-    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
     from py_fatigue.geometry.plate import (
         CenterThroughCrack,
         SemiEllipticalSurfaceCrack,
@@ -66,7 +66,7 @@ def inputs():
         peaks,
         plot_views,
         plt,
-        simulate_crack_growth,
+        calc_crack_growth,
     )
 
 
@@ -105,14 +105,14 @@ def analysis(
     mo,
     plot_views,
     plt,
-    simulate_crack_growth,
+    calc_crack_growth,
 ):
     _fig, _axes = plt.subplots(2, 3, figsize=(15, 7), layout="constrained")
     rows = []
     for (case, geometry), (profile, evolution, intensity) in zip(
         geometries.items(), _axes
     ):
-        result = simulate_crack_growth(
+        result = calc_crack_growth(
             geometry,
             curve,
             loads,

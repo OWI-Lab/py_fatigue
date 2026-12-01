@@ -6,11 +6,11 @@ available at package level.
 
 ## Install in a separate environment
 
-Py-Fatigue 3.0.0 supports 64-bit CPython 3.10–3.15. A compatible wheel
+Py-Fatigue 3.1.0 supports 64-bit CPython 3.10–3.15. A compatible wheel
 includes the Rust extension. Install Rust if pip needs to build from source.
 
 ```bash
-python -m pip install "py-fatigue==3.0.0"
+python -m pip install "py-fatigue==3.1.0"
 ```
 
 ## Run an existing v2 analysis
@@ -62,8 +62,8 @@ residuals, plus the damage or final crack size you use downstream.
 ## Move geometry and material imports for 3.1
 
 Import crack growth curves from `py_fatigue.material.crack_growth_curve`.
-Import each ordered geometry from its structural module. Keep
-`LoadBlock`, result types and `simulate_crack_growth` in
+Import each crack geometry from its structural module. Keep
+`LoadBlock`, result types and both crack growth functions in
 `py_fatigue.crack_growth`.
 
 | Previously imported from `py_fatigue.crack_growth` | Import from |
@@ -77,8 +77,27 @@ Import each ordered geometry from its structural module. Keep
 The top-level imports of `ParisCurve` and `WalkerCurve` still work.
 To migrate trusted pickle files containing moved classes, load them with
 3.0.1 and reconstruct the objects from their parameters in the new
-version. Use Py-Fatigue 3.0.x with the published MCP 0.2.0 wheel. To test
-3.1.0rc2 with MCP, use [MCP 0.3.0rc1](../mcp/run-locally.md) or run
-the companion from the checkout.
+version. Use [MCP 0.3.0](../mcp/run-locally.md) with Py-Fatigue 3.1.0
+or MCP 0.2.0 with Py-Fatigue 3.0.x.
 
-Install the candidate explicitly with `pip install py-fatigue==3.1.0rc2`.
+## Migrate crack growth to load blocks
+
+Replace `simulate_crack_growth` with `calc_crack_growth`. The arguments
+and `GrowthResult` are the same. `get_crack_growth` is another name for
+the same function. Both names are also available from `py_fatigue.damage`.
+
+The cycle-counted solver, `CalcCrackGrowth`, and the pandas `.cg`
+accessor are removed. Pass a supported geometry, a material curve,
+and `LoadBlock(minimum, maximum, cycles)` values in the order they
+occur. Use opening stress or pressure in MPa as defined by the
+geometry, and crack dimensions in mm. A binned `CycleCount` has no load
+order. Use the original load record to build the sequence.
+
+`InfiniteSurface`, `TabulatedGeometryFactor`, `Cylinder` and
+`HollowCylinder` are removed. Select the matching
+[geometry](guide/crack-propagation/geometries/index.md) and check its
+load and dimension limits. For example, use
+`CircumferentialCylinderSurfaceCrack` for a pipe surface crack under
+axial tension, with `internal=True` for an inner-wall crack.
+For a complete example and the solver controls, see
+[Crack growth analysis](guide/crack-propagation/analysis/index.md).

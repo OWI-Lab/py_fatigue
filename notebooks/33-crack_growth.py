@@ -32,7 +32,7 @@ def introduction():
 def propagate():
     from math import ceil
 
-    from py_fatigue.crack_growth import LoadBlock, simulate_crack_growth
+    from py_fatigue.crack_growth import LoadBlock, calc_crack_growth
     from py_fatigue.geometry.plate import (
         CenterThroughCrack,
         SemiEllipticalSurfaceCrack,
@@ -69,7 +69,7 @@ def propagate():
     }
     results = {
         name: (
-            simulate_crack_growth(
+            calc_crack_growth(
                 geometry,
                 curve,
                 loads,
@@ -164,7 +164,7 @@ def long_case(cases, curve):
     from py_fatigue.crack_growth import (
         GrowthResult,
         LoadBlock as _LoadBlock,
-        simulate_crack_growth as _simulate,
+        calc_crack_growth as _calc_growth,
     )
 
     peaks = synthetic_peaks()
@@ -172,7 +172,7 @@ def long_case(cases, curve):
     long_fig, ax = _plt.subplots()
     outcomes = []
     for label, (long_geometry, _) in cases.items():
-        long_result = _simulate(
+        long_result = _calc_growth(
             long_geometry,
             curve,
             schedule,

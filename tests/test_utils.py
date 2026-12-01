@@ -541,8 +541,8 @@ def test_py_newton():
     assert np.isclose(root, 2.0, atol=1e-5)
 
 
-def test_package_lazy_exports_and_scalar_coercion():
-    """Test package-level lazy exports and scalar-coercible array behavior."""
+def test_package_exports_and_scalar_coercion():
+    """Test package-level exports and scalar-coercible array behavior."""
 
     from py_fatigue import SNCurve
 

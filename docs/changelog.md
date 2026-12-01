@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.0
+
+- Calculate crack growth from load blocks with `calc_crack_growth` or
+  `get_crack_growth`. Both names use the same solver.
+- Remove the cycle-counted solver, its pandas `.cg` accessor, and the
+  legacy geometries. See [the crack growth migration](user/migrate-v3.md#migrate-crack-growth-to-load-blocks).
+- Drop Pydantic from the core package after removing the legacy geometries.
+- Document the source equations and coefficient tables used for the
+  supported geometries, including both SC05 tension branches.
+- Pair this release with [Py-Fatigue MCP 0.3.0](mcp/run-locally.md).
+
 ## 3.1.0rc2
 
 - Pair this candidate with Py-Fatigue MCP 0.3.0rc1. The MCP server
