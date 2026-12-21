@@ -53,6 +53,8 @@
   supported load and geometry limits.
 - Add SEP005 and pyExSi stress-history connectors for cycle counting and
   fatigue analysis.
+- Replace `SNCurve.plotly()` with the native `SNCurve.echarts()` chart.
+  See the [Plotly migration example](user/migrate-v3.md#replace-the-plotly-sn-chart).
 - Preserve the input unit when summing cycle counts or recovering residual
   cycles. [Discussion #27](https://github.com/OWI-Lab/py_fatigue/discussions/27)
 - Move the documentation to Zensical and the examples to marimo. The

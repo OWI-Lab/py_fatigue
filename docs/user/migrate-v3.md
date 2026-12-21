@@ -46,6 +46,21 @@ Compare the outputs of a representative workload in both environments
 before switching a production analysis. Include the counted cycles and
 residuals, plus the damage or final crack size you use downstream.
 
+## Replace the Plotly S–N chart
+
+Py-Fatigue 3 removes `SNCurve.plotly()`. Use `SNCurve.echarts()` for an
+interactive S–N chart. It accepts the same cycle counts, stress ranges,
+dataset name and color. The result is a pyecharts chart. Call `render()`
+to save it as HTML or `render_embed()` to embed it.
+
+```python
+chart = curve.echarts(cycles=[200], stress_range=[60])
+chart.render("sn-curve.html")
+```
+
+Replace any unpacking of the old `(data, layout)` pair and any subsequent
+`plotly.graph_objects.Figure` construction with the chart calls above.
+
 ## Adopt new features when needed
 
 - Use `CycleCount.from_sep005()` or `CycleCount.from_pyexsi()` to pass
